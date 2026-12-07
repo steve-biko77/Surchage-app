@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "test": "node --import tsx --test \"lib/domain/*.test.ts\"",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "verifier-base": "node --import tsx scripts/verifier-base.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.1.0",
