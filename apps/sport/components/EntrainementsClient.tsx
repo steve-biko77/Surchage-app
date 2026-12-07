@@ -3,13 +3,20 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
-  Search, Plus, X, ChevronUp, ChevronDown, Save, Trash2, GripVertical, CalendarPlus, Check,
+  Search, Plus, X, ChevronUp, ChevronDown, Save, Trash2, GripVertical, CalendarPlus, Check, Pencil,
 } from "lucide-react";
 import { Card, CardContent } from "./ui/card";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import MuscleSilhouette from "./MuscleSilhouette";
 import { todayISO } from "@/lib/domain/services";
+import {
+  type ModeleDTO,
+  chargerModeles,
+  creerModele as apiCreer,
+  renommerModele as apiRenommer,
+  supprimerModele as apiSupprimer,
+} from "./modelesClient";
 
 type Exercice = {
   id: string;
@@ -21,7 +28,7 @@ type Exercice = {
   repPlafond: number;
 };
 type Programme = { id: string; nom: string };
-type Modele = { nom: string; exerciceIds: string[] };
+type Modele = ModeleDTO;
 
 const GROUPES = ["dos", "biceps", "triceps", "epaules", "pectoraux", "jambes", "avant-bras", "abdominaux", "mollets"];
 const TYPES_CHARGE = [
@@ -30,7 +37,6 @@ const TYPES_CHARGE = [
   { value: "barre", label: "Barre" },
   { value: "poids_du_corps", label: "Poids du corps" },
 ];
-const MODELES_KEY = "surcharge_modeles_seance";
 const JOURS_COURTS = ["dim", "lun", "mar", "mer", "jeu", "ven", "sam"];
 
 /**
@@ -62,6 +68,8 @@ export default function EntrainementsClient({ exercices, programmes }: { exercic
   const [composition, setComposition] = useState<string[]>([]);
   const [nomSeance, setNomSeance] = useState("");
   const [modeles, setModeles] = useState<Modele[]>([]);
+  const [editionId, setEditionId] = useState<string | null>(null);
+  const [editionNom, setEditionNom] = useState("");
   const [confirmation, setConfirmation] = useState<string | null>(null);
   const [planificationEnCours, setPlanificationEnCours] = useState<string | null>(null);
   const [showNouvelExercice, setShowNouvelExercice] = useState(false);
@@ -77,18 +85,18 @@ export default function EntrainementsClient({ exercices, programmes }: { exercic
   const exerciceParId = useMemo(() => new Map(exercices.map((e) => [e.id, e])), [exercices]);
   const jours = useMemo(() => prochainsJours(14), []);
 
+  async function rechargerModeles() {
+    setModeles(await chargerModeles());
+  }
+
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(MODELES_KEY);
-      if (raw) setModeles(JSON.parse(raw));
-    } catch {
-      // localStorage indisponible ou corrompu : on ignore, la fonctionnalite modeles reste vide
-    }
+    // Charge depuis la base ; reprend une fois les modeles locaux au passage.
+    rechargerModeles();
   }, []);
 
-  function sauverModeles(next: Modele[]) {
-    setModeles(next);
-    localStorage.setItem(MODELES_KEY, JSON.stringify(next));
+  function flash(message: string, ms = 2500) {
+    setConfirmation(message);
+    setTimeout(() => setConfirmation(null), ms);
   }
 
   const exercicesFiltres = exercices.filter((e) => {
@@ -113,18 +121,39 @@ export default function EntrainementsClient({ exercices, programmes }: { exercic
     });
   }
 
-  function enregistrerModele() {
+  async function enregistrerModele() {
     if (composition.length === 0) return;
-    sauverModeles([...modeles, { nom: nomSeance || "Séance sans nom", exerciceIds: composition }]);
-    setConfirmation("Modèle enregistré (sur cet appareil).");
-    setTimeout(() => setConfirmation(null), 2500);
+    const ok = await apiCreer(nomSeance || "Séance sans nom", composition);
+    if (ok) {
+      await rechargerModeles();
+      flash("Modèle enregistré.");
+    } else {
+      flash("Échec de l'enregistrement du modèle.", 4000);
+    }
   }
   function chargerModele(m: Modele) {
     setNomSeance(m.nom);
     setComposition(m.exerciceIds.filter((id) => exerciceParId.has(id)));
   }
-  function supprimerModele(i: number) {
-    sauverModeles(modeles.filter((_, idx) => idx !== i));
+  async function supprimerModele(id: string) {
+    const ok = await apiSupprimer(id);
+    if (ok) await rechargerModeles();
+    else flash("Échec de la suppression.", 4000);
+  }
+  function demarrerRenommage(m: Modele) {
+    setEditionId(m.id);
+    setEditionNom(m.nom);
+  }
+  async function validerRenommage() {
+    if (!editionId) return;
+    const nom = editionNom.trim();
+    if (nom) {
+      const ok = await apiRenommer(editionId, nom);
+      if (ok) await rechargerModeles();
+      else flash("Échec du renommage.", 4000);
+    }
+    setEditionId(null);
+    setEditionNom("");
   }
 
   async function planifier(iso: string) {
@@ -249,12 +278,32 @@ export default function EntrainementsClient({ exercices, programmes }: { exercic
         <div className="mb-4">
           <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-[var(--grey)]">Mes modèles</h3>
           <div className="flex flex-wrap gap-2">
-            {modeles.map((m, i) => (
-              <div key={i} className="flex items-center gap-1 rounded-full border border-[var(--steel)] py-1 pl-3 pr-1 text-xs">
-                <button type="button" onClick={() => chargerModele(m)} className="text-[var(--chalk)]">{m.nom}</button>
-                <button type="button" onClick={() => supprimerModele(i)} className="rounded-full p-1 text-[var(--grey)] hover:text-[var(--danger)]" aria-label={`Supprimer le modèle ${m.nom}`}>
-                  <Trash2 className="h-3 w-3" />
-                </button>
+            {modeles.map((m) => (
+              <div key={m.id} className="flex items-center gap-1 rounded-full border border-[var(--steel)] py-1 pl-3 pr-1 text-xs">
+                {editionId === m.id ? (
+                  <input
+                    autoFocus
+                    value={editionNom}
+                    onChange={(e) => setEditionNom(e.target.value)}
+                    onBlur={validerRenommage}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") validerRenommage();
+                      if (e.key === "Escape") { setEditionId(null); setEditionNom(""); }
+                    }}
+                    className="w-28 bg-transparent text-xs"
+                    aria-label={`Renommer le modèle ${m.nom}`}
+                  />
+                ) : (
+                  <>
+                    <button type="button" onClick={() => chargerModele(m)} className="text-[var(--chalk)]">{m.nom}</button>
+                    <button type="button" onClick={() => demarrerRenommage(m)} className="rounded-full p-1 text-[var(--grey)] hover:text-[var(--chalk)]" aria-label={`Renommer le modèle ${m.nom}`}>
+                      <Pencil className="h-3 w-3" />
+                    </button>
+                    <button type="button" onClick={() => supprimerModele(m.id)} className="rounded-full p-1 text-[var(--grey)] hover:text-[var(--danger)]" aria-label={`Supprimer le modèle ${m.nom}`}>
+                      <Trash2 className="h-3 w-3" />
+                    </button>
+                  </>
+                )}
               </div>
             ))}
           </div>

@@ -91,3 +91,14 @@ export const seancesPlanifiees = pgTable("seances_planifiees", {
   statut: text("statut").notNull().default("planifiee"), // "planifiee" | "realisee"
   source: text("source").notNull().default("manuel"), // "manuel" | "ia" (Phase 4)
 });
+
+// Modeles de seance reutilisables (SURCH-17). Avant, ils vivaient dans le
+// localStorage du navigateur : perdus d'un appareil a l'autre. Meme forme que
+// seancesPlanifiees pour la liste ordonnee (exerciceIds en JSON, ordre inclus).
+export const modelesSeance = pgTable("modeles_seance", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  nom: text("nom").notNull(),
+  disciplineId: uuid("discipline_id").references(() => disciplines.id),
+  exerciceIds: text("exercice_ids").notNull(), // JSON.stringify(string[]), ordre inclus
+  createdAt: timestamp("created_at").defaultNow(),
+});

@@ -6,10 +6,9 @@ import { Card, CardContent } from "./ui/card";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import { todayISO } from "@/lib/domain/services";
+import { type ModeleDTO, chargerModeles } from "./modelesClient";
 
-const MODELES_KEY = "surcharge_modeles_seance";
-
-type Modele = { nom: string; exerciceIds: string[] };
+type Modele = ModeleDTO;
 type Exercice = { id: string; groupeMusculaire: string };
 
 export default function CarrouselModeles({ exercices }: { exercices: Exercice[] }) {
@@ -18,12 +17,7 @@ export default function CarrouselModeles({ exercices }: { exercices: Exercice[] 
   const [choixEnCours, setChoixEnCours] = useState<number | null>(null);
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(MODELES_KEY);
-      setModeles(raw ? JSON.parse(raw) : []);
-    } catch {
-      setModeles([]);
-    }
+    chargerModeles().then(setModeles).catch(() => setModeles([]));
   }, []);
 
   if (!modeles || modeles.length === 0) return null;
@@ -62,7 +56,7 @@ export default function CarrouselModeles({ exercices }: { exercices: Exercice[] 
         {modeles.map((m, i) => {
           const groupe = dominante(m.exerciceIds);
           return (
-            <Card key={i} className="w-56 shrink-0 snap-start border-[var(--info)]/30">
+            <Card key={m.id} className="w-56 shrink-0 snap-start border-[var(--info)]/30">
               <CardContent className="pt-4">
                 <p className="truncate font-heading text-base font-bold">{m.nom}</p>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
