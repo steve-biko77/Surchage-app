@@ -4,9 +4,9 @@
 import { db } from "../db/client";
 import {
   disciplines, objectifs, programmes, exercices, series, objectifsDuJour,
-  objectifsExercices, seancesPlanifiees, exercicesMuscles,
+  objectifsExercices, seancesPlanifiees, exercicesMuscles, modelesSeance,
 } from "../db/schema";
-import { eq, inArray, and, gte, lte } from "drizzle-orm";
+import { eq, inArray, and, gte, lte, asc } from "drizzle-orm";
 import type { JourSemaine, StatutSeancePlanifiee, MuscleDetail, RoleMuscle } from "../domain/types";
 
 export const disciplinesRepository = {
@@ -249,5 +249,30 @@ export const seancesPlanifieesRepository = {
   },
   async delete(id: string) {
     await db.delete(seancesPlanifiees).where(eq(seancesPlanifiees.id, id));
+  },
+};
+
+export const modelesSeanceRepository = {
+  async all() {
+    const rows = await db.select().from(modelesSeance).orderBy(asc(modelesSeance.createdAt));
+    return rows.map((r) => ({ ...r, exerciceIds: deserializeExerciceIds(r.exerciceIds) }));
+  },
+  async create(input: { nom: string; disciplineId?: string | null; exerciceIds: string[] }) {
+    const [row] = await db
+      .insert(modelesSeance)
+      .values({
+        nom: input.nom,
+        disciplineId: input.disciplineId ?? null,
+        exerciceIds: serializeExerciceIds(input.exerciceIds),
+      })
+      .returning();
+    return { ...row, exerciceIds: deserializeExerciceIds(row.exerciceIds) };
+  },
+  async renommer(id: string, nom: string) {
+    const [row] = await db.update(modelesSeance).set({ nom }).where(eq(modelesSeance.id, id)).returning();
+    return row ? { ...row, exerciceIds: deserializeExerciceIds(row.exerciceIds) } : null;
+  },
+  async delete(id: string) {
+    await db.delete(modelesSeance).where(eq(modelesSeance.id, id));
   },
 };
