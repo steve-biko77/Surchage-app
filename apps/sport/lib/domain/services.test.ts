@@ -331,6 +331,84 @@ describe("calculerCibleAuto", () => {
     assert.equal(c?.mode === "reps" && c.repsCible, 10);
   });
 
+  // --- Rechute de charge (SURCH-46) ---
+
+  test("rechute : deux seances reussies a 50 puis un 45 -> retour a 50 au plancher", () => {
+    // Mauvais jour, pas baisse de niveau. On ne repart pas de 45 + 1 rep :
+    // on vise le retour au poids etabli (50), au plancher. Inverser la
+    // comparaison de charge dans le code casse ce test.
+    const c = calculerCibleAuto(
+      [
+        serie({ date: "2026-01-01", poids: 50, reps: 10, sets: 3 }),
+        serie({ date: "2026-01-08", poids: 50, reps: 10, sets: 3 }),
+        serie({ date: "2026-01-15", poids: 45, reps: 10, sets: 3 }),
+      ],
+      exo
+    );
+    assert.equal(c?.mode === "reps" && c.poidsCible, 50);
+    assert.equal(c?.mode === "reps" && c.repsCible, 8); // plancher, pas 45 + 1 rep
+  });
+
+  test("progression normale : la derniere au-dessus n'est pas une rechute", () => {
+    // 50, 50, 55 : la derniere monte -> double progression normale, intacte.
+    const c = calculerCibleAuto(
+      [
+        serie({ date: "2026-01-01", poids: 50, reps: 10, sets: 3 }),
+        serie({ date: "2026-01-08", poids: 50, reps: 10, sets: 3 }),
+        serie({ date: "2026-01-15", poids: 55, reps: 10, sets: 3 }),
+      ],
+      exo
+    );
+    assert.equal(c?.mode === "reps" && c.poidsCible, 55);
+    assert.equal(c?.mode === "reps" && c.repsCible, 11); // 10 + 1
+  });
+
+  test("une seule seance recente au-dessus ne suffit pas (N = 2)", () => {
+    // 40, 50, 45 : une seule des deux seances de reference depasse 45 -> pas
+    // un niveau etabli -> +1 rep a 45, comportement normal.
+    const c = calculerCibleAuto(
+      [
+        serie({ date: "2026-01-01", poids: 40, reps: 10, sets: 3 }),
+        serie({ date: "2026-01-08", poids: 50, reps: 10, sets: 3 }),
+        serie({ date: "2026-01-15", poids: 45, reps: 10, sets: 3 }),
+      ],
+      exo
+    );
+    assert.equal(c?.mode === "reps" && c.poidsCible, 45);
+    assert.equal(c?.mode === "reps" && c.repsCible, 11);
+  });
+
+  test("une seance de reference en echec ne compte pas comme niveau etabli", () => {
+    const c = calculerCibleAuto(
+      [
+        serie({ date: "2026-01-01", poids: 50, reps: 10, sets: 3, note: "échec" }),
+        serie({ date: "2026-01-08", poids: 50, reps: 10, sets: 3 }),
+        serie({ date: "2026-01-15", poids: 45, reps: 10, sets: 3 }),
+      ],
+      exo
+    );
+    assert.equal(c?.mode === "reps" && c.poidsCible, 45); // pas de rattrapage a 50
+  });
+
+  test("un vrai echec sur la derniere garde son comportement malgre l'historique superieur", () => {
+    // Derniere a 45 avec reps sous le plancher = echec : stabilise a 45,
+    // la rechute ne doit pas court-circuiter la detection d'echec.
+    const c = calculerCibleAuto(
+      [
+        serie({ date: "2026-01-01", poids: 50, reps: 10, sets: 3 }),
+        serie({ date: "2026-01-08", poids: 50, reps: 10, sets: 3 }),
+        serie({ date: "2026-01-15", poids: 45, reps: 5, sets: 3 }),
+      ],
+      exo
+    );
+    assert.equal(c?.mode === "reps" && c.poidsCible, 45);
+    assert.equal(c?.mode === "reps" && c.repsCible, 8);
+    assert.equal(
+      c?.mode === "reps" && c.justification,
+      "Stabilise a la charge actuelle avant de reprogresser."
+    );
+  });
+
   test("exercice a duree : progression sur les secondes tenues", () => {
     const c = calculerCibleAuto(
       [serie({ date: "2026-01-01", dureeSecondes: 40 })],
