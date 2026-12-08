@@ -52,6 +52,11 @@ export const exercices = pgTable("exercices", {
   mediaUrls: text("media_urls").array(), // illustrations du referentiel importe
   videoUrl: text("video_url"), // lien de demonstration mis en cache (SURCH-20)
   reposRecommandeSec: integer("repos_recommande_sec"),
+  // Bibliotheque d'exercices (SURCH-14). Un exercice de reference existe seul,
+  // sans programme (programme_id NULL) et marque est_reference. ref_externe =
+  // identifiant stable du jeu free-exercise-db, cle d'idempotence de l'import.
+  estReference: boolean("est_reference").notNull().default(false),
+  refExterne: text("ref_externe"),
 });
 
 export const objectifsExercices = pgTable(

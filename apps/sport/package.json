@@ -6,9 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node --import tsx --test \"lib/domain/*.test.ts\"",
+    "test": "node --import tsx --test \"lib/domain/*.test.ts\" \"lib/referentiel/*.test.ts\"",
     "typecheck": "tsc --noEmit",
-    "verifier-base": "node --import tsx scripts/verifier-base.ts"
+    "verifier-base": "node --import tsx scripts/verifier-base.ts",
+    "importer-referentiel": "node --import tsx scripts/importer-referentiel.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.1.0",
