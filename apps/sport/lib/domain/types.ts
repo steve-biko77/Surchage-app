@@ -61,6 +61,9 @@ export interface Exercice {
   mediaUrls?: string[] | null;
   videoUrl?: string | null;
   reposRecommandeSec?: number | null;
+  // Bibliotheque d'exercices (SURCH-14)
+  estReference?: boolean;
+  refExterne?: string | null;
 }
 
 export interface Serie {

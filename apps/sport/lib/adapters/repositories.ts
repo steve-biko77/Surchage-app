@@ -75,6 +75,14 @@ export const exercicesRepository = {
     const [row] = await db.insert(exercices).values(input).returning();
     return row;
   },
+  /** Bibliotheque (SURCH-14) : exercices de reference, filtrables. */
+  async bibliotheque(filtres: { groupe?: string; equipement?: string; niveau?: string }) {
+    const conditions = [eq(exercices.estReference, true)];
+    if (filtres.groupe) conditions.push(eq(exercices.groupeMusculaire, filtres.groupe));
+    if (filtres.equipement) conditions.push(eq(exercices.equipement, filtres.equipement));
+    if (filtres.niveau) conditions.push(eq(exercices.niveau, filtres.niveau));
+    return db.select().from(exercices).where(and(...conditions)).orderBy(exercices.nom);
+  },
   async togglePrioritaire(id: string, prioritaire: boolean) {
     const [row] = await db.update(exercices).set({ prioritaire }).where(eq(exercices.id, id)).returning();
     return row;
