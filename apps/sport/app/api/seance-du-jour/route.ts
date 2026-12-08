@@ -2,12 +2,15 @@ export const dynamic = "force-dynamic";
 import { NextResponse } from "next/server";
 import { objectifsDuJourRepository } from "@/lib/adapters/repositories";
 import { resoudreSeanceDuJour } from "@/lib/adapters/seanceDuJour";
+import { exigerUtilisateur, reponseErreur } from "@/lib/auth-serveur";
 import { calculerNiveauFlamme, calculerResumeSeance } from "@/lib/domain/services";
 
 // GET /api/seance-du-jour - la route centrale du module (scenario S1/S5)
-export async function GET() {
-  const { jour, today, nomSeance, estPlanifiee, exercicesAvecCible, tousExercices } = await resoudreSeanceDuJour();
-  const objectifDuJour = await objectifsDuJourRepository.parDate(today);
+export async function GET(req: Request) {
+  try {
+  const me = await exigerUtilisateur(req);
+  const { jour, today, nomSeance, estPlanifiee, exercicesAvecCible, tousExercices } = await resoudreSeanceDuJour(me);
+  const objectifDuJour = await objectifsDuJourRepository.parDate(me, today);
 
   const groupeParExercice = Object.fromEntries(tousExercices.map((e) => [e.id, e.groupeMusculaire]));
   const toutesSeriesAujourdhui = exercicesAvecCible.flatMap((e) => e.seriesAujourdhui);
@@ -33,4 +36,7 @@ export async function GET() {
     resume,
     objectifDuJour: objectifDuJour?.texte ?? null,
   });
+  } catch (e) {
+    return reponseErreur(e);
+  }
 }

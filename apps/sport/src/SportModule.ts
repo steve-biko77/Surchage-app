@@ -15,22 +15,29 @@ export class SportModule extends JarvisModule {
   readonly nom = "Sport";
   readonly icone = "🏋️";
 
+  // Un module Sport opere pour un utilisateur donne (SURCH-23). L'identifiant
+  // est fourni a la construction et propage a chaque appel de depot ; le
+  // contrat JarvisModule garde ses signatures.
+  constructor(private readonly proprietaireId: string) {
+    super();
+  }
+
   async getDisciplines(): Promise<Discipline[]> {
-    const rows = await disciplinesRepository.all();
+    const rows = await disciplinesRepository.all(this.proprietaireId);
     return rows.map((r) => new DisciplineSport(r.id, r.nom, r.couleur, this.icone));
   }
 
   async getObjectifsActifs(): Promise<Objectif[]> {
     const [rows, tousLesLiens] = await Promise.all([
-      objectifsRepository.all(),
-      objectifsExercicesRepository.all(),
+      objectifsRepository.all(this.proprietaireId),
+      objectifsExercicesRepository.all(this.proprietaireId),
     ]);
 
     return Promise.all(
       rows.map(async (row) => {
         if (row.type !== "performance") return objectifDepuisRow(row);
         const exerciceIds = tousLesLiens.filter((l) => l.objectifId === row.id).map((l) => l.exerciceId);
-        const seriesLiees = exerciceIds.length > 0 ? await seriesRepository.parExercices(exerciceIds) : [];
+        const seriesLiees = exerciceIds.length > 0 ? await seriesRepository.parExercices(this.proprietaireId, exerciceIds) : [];
         const meilleurPoids = seriesLiees.reduce((max, s) => Math.max(max, s.poids), 0);
         return objectifDepuisRow(row, meilleurPoids);
       })
@@ -43,7 +50,7 @@ export class SportModule extends JarvisModule {
   }
 
   async getResumeDuJour(date: string): Promise<{ label: string; fait: boolean; detail: string }[]> {
-    const seriesDuJour = await seriesRepository.parDate(date);
+    const seriesDuJour = await seriesRepository.parDate(this.proprietaireId, date);
     const totalSets = seriesDuJour.reduce((sum, s) => sum + s.sets, 0);
     return [
       {

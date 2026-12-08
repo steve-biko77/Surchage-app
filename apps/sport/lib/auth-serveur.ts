@@ -9,6 +9,8 @@
 // est bloquee a l'entree) ; ici on obtient en plus l'identifiant verifie.
 
 import { NextResponse } from "next/server";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { auth } from "./auth";
 
 /** Identifiant de l'utilisateur de la requete, ou null si pas de session valide. */
@@ -41,4 +43,15 @@ export function reponseErreur(e: unknown): NextResponse {
     return NextResponse.json({ error: "non autorise" }, { status: 401 });
   }
   throw e;
+}
+
+/**
+ * Identifiant de l'utilisateur pour une page serveur (composant serveur), ou
+ * redirection vers la connexion. redirect() interrompt le rendu, donc le type
+ * de retour reste string cote appelant.
+ */
+export async function exigerUtilisateurPage(): Promise<string> {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session?.user?.id) redirect("/connexion");
+  return session.user.id;
 }

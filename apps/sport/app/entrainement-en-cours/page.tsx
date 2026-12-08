@@ -3,12 +3,14 @@ export const dynamic = "force-dynamic";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { resoudreSeanceDuJour } from "@/lib/adapters/seanceDuJour";
+import { exigerUtilisateurPage } from "@/lib/auth-serveur";
 import ExerciseCard from "@/components/ExerciseCard";
 import SeanceReorganisable from "@/components/SeanceReorganisable";
 import { Progress } from "@/components/ui/progress";
 
 export default async function EntrainementEnCoursPage() {
-  const { jour, nomSeance, exercicesAvecCible } = await resoudreSeanceDuJour();
+  const me = await exigerUtilisateurPage();
+  const { jour, nomSeance, exercicesAvecCible } = await resoudreSeanceDuJour(me);
 
   if (!nomSeance || exercicesAvecCible.length === 0) {
     return (

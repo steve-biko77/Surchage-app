@@ -6,14 +6,14 @@ import {
 } from "./repositories";
 import { jourDeLaSemaine, todayISO, calculerCibleAuto } from "../domain/services";
 
-export async function resoudreSeanceDuJour() {
+export async function resoudreSeanceDuJour(proprietaireId: string) {
   const jour = jourDeLaSemaine();
   const today = todayISO();
 
   const [programmesDuJour, tousExercices, seancesDuJour] = await Promise.all([
-    programmesRepository.parJour(jour),
-    exercicesRepository.all(),
-    seancesPlanifieesRepository.parDate(today),
+    programmesRepository.parJour(proprietaireId, jour),
+    exercicesRepository.all(proprietaireId),
+    seancesPlanifieesRepository.parDate(proprietaireId, today),
   ]);
   const exoParId = new Map(tousExercices.map((e) => [e.id, e]));
 
@@ -35,14 +35,14 @@ export async function resoudreSeanceDuJour() {
     const programme = programmesDuJour[0] ?? null;
     if (programme) {
       nomSeance = programme.nom;
-      const exos = await exercicesRepository.parProgramme(programme.id);
+      const exos = await exercicesRepository.parProgramme(proprietaireId, programme.id);
       exosOrdonnes = [...exos].sort((a, b) => Number(b.prioritaire) - Number(a.prioritaire) || a.ordre - b.ordre);
     }
   }
 
   const exercicesAvecCible = await Promise.all(
     exosOrdonnes.map(async (exo) => {
-      const historique = await seriesRepository.parExercice(exo.id);
+      const historique = await seriesRepository.parExercice(proprietaireId, exo.id);
       const cible = calculerCibleAuto(historique, exo);
       const seriesAujourdhui = historique
         .filter((s) => s.date === today)

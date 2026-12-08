@@ -1,14 +1,16 @@
 export const dynamic = "force-dynamic";
 
 import { objectifsRepository, exercicesRepository, seriesRepository, objectifsExercicesRepository } from "@/lib/adapters/repositories";
+import { exigerUtilisateurPage } from "@/lib/auth-serveur";
 import { objectifDepuisRow } from "@/lib/domain/objectifMapper";
 import ObjectifsClient from "@/components/ObjectifsClient";
 
 export default async function ObjectifsPage() {
+  const me = await exigerUtilisateurPage();
   const [objectifs, exercices, tousLesLiens] = await Promise.all([
-    objectifsRepository.all(),
-    exercicesRepository.all(),
-    objectifsExercicesRepository.all(),
+    objectifsRepository.all(me),
+    exercicesRepository.all(me),
+    objectifsExercicesRepository.all(me),
   ]);
 
   const objectifsAvecProgression = await Promise.all(
@@ -17,7 +19,7 @@ export default async function ObjectifsPage() {
       const exerciceIds = tousLesLiens.filter((l) => l.objectifId === o.id).map((l) => l.exerciceId);
 
       const seriesLiees = type === "performance" && exerciceIds.length > 0
-        ? await seriesRepository.parExercices(exerciceIds)
+        ? await seriesRepository.parExercices(me, exerciceIds)
         : [];
       const meilleurPoids = seriesLiees.reduce((max, s) => Math.max(max, s.poids), 0);
 

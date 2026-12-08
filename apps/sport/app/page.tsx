@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Target, CalendarClock, Play, RotateCcw } from "lucide-react";
 import { seriesRepository, objectifsDuJourRepository } from "@/lib/adapters/repositories";
 import { resoudreSeanceDuJour } from "@/lib/adapters/seanceDuJour";
+import { exigerUtilisateurPage } from "@/lib/auth-serveur";
 import { calculerNiveauFlamme, calculerResumeSeance, todayISO } from "@/lib/domain/services";
 import type { GroupeMusculaire } from "@/lib/domain/types";
 import { GROUPE_LABELS } from "@/lib/domain/anatomie";
@@ -17,12 +18,13 @@ import CarrouselModeles from "@/components/CarrouselModeles";
 const TOUS_GROUPES = Object.keys(GROUPE_LABELS) as GroupeMusculaire[];
 
 export default async function SeanceDuJourPage() {
+  const me = await exigerUtilisateurPage();
   const { jour, today, nomSeance, estPlanifiee, exercicesAvecCible, tousExercices } =
-    await resoudreSeanceDuJour();
+    await resoudreSeanceDuJour(me);
 
   const [toutesSeries, objectifDuJour] = await Promise.all([
-    seriesRepository.all(),
-    objectifsDuJourRepository.parDate(today),
+    seriesRepository.all(me),
+    objectifsDuJourRepository.parDate(me, today),
   ]);
 
   const exoParId = new Map(tousExercices.map((e) => [e.id, e]));

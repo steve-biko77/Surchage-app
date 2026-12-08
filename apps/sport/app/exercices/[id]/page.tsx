@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { exercicesRepository, exercicesMusclesRepository } from "@/lib/adapters/repositories";
+import { exigerUtilisateurPage } from "@/lib/auth-serveur";
 import { ficheParNom, musclesExercice } from "@/lib/domain/referentielExercices";
 import FicheExerciceVue from "@/components/FicheExerciceVue";
 import { Badge } from "@/components/ui/badge";
@@ -17,8 +18,9 @@ const TYPES_CHARGE_LABELS: Record<string, string> = {
 };
 
 export default async function FicheExercicePage({ params }: { params: Promise<{ id: string }> }) {
+  const me = await exigerUtilisateurPage();
   const { id } = await params;
-  const exercice = await exercicesRepository.parId(id);
+  const exercice = await exercicesRepository.parId(me, id);
   if (!exercice) notFound();
 
   // La base fait autorité si elle est renseignée (surcharge manuelle) ; sinon
