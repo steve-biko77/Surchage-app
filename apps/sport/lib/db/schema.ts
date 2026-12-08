@@ -118,3 +118,6 @@ export const modelesSeance = pgTable("modeles_seance", {
   exerciceIds: text("exercice_ids").notNull(), // JSON.stringify(string[]), ordre inclus
   createdAt: timestamp("created_at").defaultNow(),
 });
+
+// Tables d'authentification (SURCH-22), generees par la CLI Better Auth.
+export * from "./auth-schema";
