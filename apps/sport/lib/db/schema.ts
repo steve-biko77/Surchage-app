@@ -1,4 +1,13 @@
 import { pgTable, text, real, integer, boolean, timestamp, uuid, primaryKey } from "drizzle-orm/pg-core";
+import { user } from "./auth-schema";
+
+// Proprietaire (SURCH-23) : rattache une ligne a un compte. text pour pointer
+// l'id (text) de Better Auth. Nullable au depart (la colonne est ajoutee avant
+// le backfill) ; rendue obligatoire a la bascule, SAUF sur exercices ou elle
+// reste nullable a dessein : une ligne de reference (est_reference) est commune
+// a tous et n'a pas de proprietaire.
+const proprietaireId = () =>
+  text("proprietaire_id").references(() => user.id, { onDelete: "cascade" });
 
 // --- Coeur de domaine : schema de persistance (adapter Postgres) ---
 // Chaque table correspond a une entite du diagramme de classes (chapitre IV, Figure 1)
@@ -7,6 +16,7 @@ export const disciplines = pgTable("disciplines", {
   id: uuid("id").defaultRandom().primaryKey(),
   nom: text("nom").notNull(),
   couleur: text("couleur").notNull().default("#4C6FFF"),
+  proprietaireId: proprietaireId(),
 });
 
 export const objectifs = pgTable("objectifs", {
@@ -19,6 +29,7 @@ export const objectifs = pgTable("objectifs", {
   createdAt: timestamp("created_at").defaultNow(),
   type: text("type").notNull().default("temps"), // "temps" | "performance"
   poidsCible: real("poids_cible"),
+  proprietaireId: proprietaireId(),
 });
 
 export const programmes = pgTable("programmes", {
@@ -26,6 +37,7 @@ export const programmes = pgTable("programmes", {
   nom: text("nom").notNull(), // ex: "Bras", "Jambes", "Basket"
   jourSemaine: text("jour_semaine").notNull(), // "lundi".."dimanche"
   disciplineId: uuid("discipline_id").references(() => disciplines.id),
+  proprietaireId: proprietaireId(),
 });
 
 export const exercices = pgTable("exercices", {
@@ -57,6 +69,8 @@ export const exercices = pgTable("exercices", {
   // identifiant stable du jeu free-exercise-db, cle d'idempotence de l'import.
   estReference: boolean("est_reference").notNull().default(false),
   refExterne: text("ref_externe"),
+  // Reste nullable a dessein : null = exercice de reference (commun a tous).
+  proprietaireId: proprietaireId(),
 });
 
 export const objectifsExercices = pgTable(
@@ -79,12 +93,14 @@ export const series = pgTable("series", {
   note: text("note").default(""),
   source: text("source").notNull().default("manuel"), // "manuel" | "strava" | "boditrax" (Phase 4)
   createdAt: timestamp("created_at").defaultNow(),
+  proprietaireId: proprietaireId(),
 });
 
 export const objectifsDuJour = pgTable("objectifs_du_jour", {
   id: uuid("id").defaultRandom().primaryKey(),
   date: text("date").notNull(),
   texte: text("texte").notNull(),
+  proprietaireId: proprietaireId(),
 });
 
 export const exercicesMuscles = pgTable("exercices_muscles", {
@@ -106,6 +122,7 @@ export const seancesPlanifiees = pgTable("seances_planifiees", {
   exerciceIds: text("exercice_ids").notNull(), // JSON.stringify(string[]), ordre inclus
   statut: text("statut").notNull().default("planifiee"), // "planifiee" | "realisee"
   source: text("source").notNull().default("manuel"), // "manuel" | "ia" (Phase 4)
+  proprietaireId: proprietaireId(),
 });
 
 // Modeles de seance reutilisables (SURCH-17). Avant, ils vivaient dans le
@@ -117,6 +134,7 @@ export const modelesSeance = pgTable("modeles_seance", {
   disciplineId: uuid("discipline_id").references(() => disciplines.id),
   exerciceIds: text("exercice_ids").notNull(), // JSON.stringify(string[]), ordre inclus
   createdAt: timestamp("created_at").defaultNow(),
+  proprietaireId: proprietaireId(),
 });
 
 // Tables d'authentification (SURCH-22), generees par la CLI Better Auth.
