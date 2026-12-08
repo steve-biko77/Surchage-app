@@ -41,6 +41,13 @@ export const INCREMENT_PAR_TYPE: Record<string, number> = {
   poids_du_corps: 0,
 };
 
+// Rechute de charge (SURCH-46). Nombre de seances, juste avant la derniere, qui
+// doivent avoir ete reussies a une charge superieure pour qu'on parle d'un
+// "niveau etabli" a retrouver plutot que d'un mauvais jour a enteriner.
+// "les deux dernieres fois" (mots de l'utilisateur) -> 2. Ces seances forment
+// la fenetre de reference : au-dela, une charge n'est plus consideree etablie.
+export const SEANCES_REFERENCE_RECHUTE = 2;
+
 /**
  * calculerCibleAuto - chapitre V, 5.5
  * Double progression : on gagne des reps a charge fixe jusqu'a repPlafond,
@@ -89,6 +96,38 @@ export function calculerCibleAuto(
       repsCible: exercice.repPlancher,
       justification: "Stabilise a la charge actuelle avant de reprogresser.",
     };
+  }
+
+  // Rechute de charge (SURCH-46). Place APRES l'echec (un vrai echec garde son
+  // comportement) et AVANT la double progression. La derniere serie est reussie
+  // (sinon on serait dans l'echec), mais son poids est peut-etre un mauvais jour.
+  // Si les SEANCES_REFERENCE_RECHUTE seances juste avant ont ete reussies a une
+  // charge strictement superieure, on ne repart pas du poids du mauvais jour :
+  // on vise le retour au poids etabli (le plus recent de ces seances), cadre
+  // comme un depassement et non comme une punition. Au poids du corps, la charge
+  // vaut 0 partout, donc la comparaison stricte ne declenche jamais : sans objet.
+  const estReussie = (s: Serie) =>
+    s.reps >= exercice.repPlancher &&
+    !s.note?.toLowerCase().includes("échec") &&
+    !s.note?.toLowerCase().includes("echec");
+
+  if (sorted.length > SEANCES_REFERENCE_RECHUTE) {
+    const reference = sorted.slice(
+      sorted.length - 1 - SEANCES_REFERENCE_RECHUTE,
+      sorted.length - 1
+    ); // les N seances juste avant la derniere
+    const rechute =
+      reference.length === SEANCES_REFERENCE_RECHUTE &&
+      reference.every((s) => estReussie(s) && s.poids > derniere.poids);
+    if (rechute) {
+      const poidsEtabli = reference[reference.length - 1].poids; // le plus recent superieur
+      return {
+        mode: "reps",
+        poidsCible: poidsEtabli,
+        repsCible: exercice.repPlancher,
+        justification: `Tu as deja porte ${poidsEtabli} kg les dernieres fois - remets ca, un mauvais jour n'efface pas ton niveau.`,
+      };
+    }
   }
 
   if (derniere.reps < exercice.repPlafond) {
