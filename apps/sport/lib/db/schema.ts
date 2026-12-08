@@ -41,6 +41,17 @@ export const exercices = pgTable("exercices", {
   uniteMesure: text("unite_mesure").notNull().default("repetitions"), // "repetitions" | "duree"
   dureePlancherSec: integer("duree_plancher_sec"),
   dureePlafondSec: integer("duree_plafond_sec"),
+  // Champs du referentiel d'exercices (SURCH-13). Tous nullables, sans defaut :
+  // la version deployee avant la migration continue de tourner, et les 36
+  // exercices existants les recoivent a vide. Remplis par l'import (SURCH-14).
+  equipement: text("equipement"), // halteres, barre, poulie, machine guidee, poids du corps, elastique, aucun
+  niveau: text("niveau"), // debutant, intermediaire, confirme
+  mecanique: text("mecanique"), // polyarticulaire | isolation
+  typeEffort: text("type_effort"), // poussee | tirage | statique
+  instructions: text("instructions").array(), // consignes d'execution, une par etape
+  mediaUrls: text("media_urls").array(), // illustrations du referentiel importe
+  videoUrl: text("video_url"), // lien de demonstration mis en cache (SURCH-20)
+  reposRecommandeSec: integer("repos_recommande_sec"),
 });
 
 export const objectifsExercices = pgTable(

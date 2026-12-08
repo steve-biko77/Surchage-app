@@ -51,6 +51,16 @@ export interface Exercice {
   uniteMesure: UniteMesure;
   dureePlancherSec: number | null;
   dureePlafondSec: number | null;
+  // Referentiel d'exercices (SURCH-13), optionnels : vides pour les exercices
+  // anterieurs a l'import.
+  equipement?: string | null;
+  niveau?: string | null;
+  mecanique?: string | null;
+  typeEffort?: string | null;
+  instructions?: string[] | null;
+  mediaUrls?: string[] | null;
+  videoUrl?: string | null;
+  reposRecommandeSec?: number | null;
 }
 
 export interface Serie {
