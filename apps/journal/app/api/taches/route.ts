@@ -13,7 +13,7 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const { date, texte, heure, objectifId } = await req.json();
+  const { date, texte, heure, objectifId, disciplineId } = await req.json();
   if (!date || !texte) {
     return NextResponse.json({ error: "date et texte sont requis" }, { status: 400 });
   }
@@ -22,6 +22,7 @@ export async function POST(req: Request) {
     texte,
     heure: heure || null,
     objectifId: objectifId || null,
+    disciplineId: disciplineId || null,
   });
   return NextResponse.json(row, { status: 201 });
 }

@@ -14,6 +14,7 @@ type TacheRecurrente = {
   joursSemaine: number[];
   heure: string | null;
   objectifId: string | null;
+  disciplineId: string | null;
   actif: boolean;
 };
 
@@ -37,14 +38,16 @@ function describeFrequence(m: TacheRecurrente): string {
 }
 
 type ObjectifOption = { id: string; nom: string; discipline: string | null };
+type DisciplineOption = { id: string; nom: string; icone: string };
 
-export default function RecurrentesClient({ initialModeles, objectifs }: { initialModeles: TacheRecurrente[]; objectifs: ObjectifOption[] }) {
+export default function RecurrentesClient({ initialModeles, objectifs, disciplines }: { initialModeles: TacheRecurrente[]; objectifs: ObjectifOption[]; disciplines: DisciplineOption[] }) {
   const router = useRouter();
   const [texte, setTexte] = useState("");
   const [frequence, setFrequence] = useState<Frequence>("journaliere");
   const [joursSemaine, setJoursSemaine] = useState<number[]>([]);
   const [heure, setHeure] = useState("");
   const [objectifId, setObjectifId] = useState("");
+  const [disciplineId, setDisciplineId] = useState("");
   const [saving, setSaving] = useState(false);
 
   function toggleJour(j: number) {
@@ -71,6 +74,7 @@ export default function RecurrentesClient({ initialModeles, objectifs }: { initi
         joursSemaine: frequence === "hebdomadaire" ? joursSemaine : [],
         heure: heure || null,
         objectifId: objectifId || null,
+        disciplineId: disciplineId || null,
       }),
     });
     setTexte("");
@@ -78,6 +82,7 @@ export default function RecurrentesClient({ initialModeles, objectifs }: { initi
     setJoursSemaine([]);
     setHeure("");
     setObjectifId("");
+    setDisciplineId("");
     setSaving(false);
     showToast("Tâche récurrente créée");
     router.refresh();
@@ -90,6 +95,20 @@ export default function RecurrentesClient({ initialModeles, objectifs }: { initi
 
   async function supprimer(id: string) {
     await fetch(`/api/taches-recurrentes/${id}`, { method: "DELETE" });
+    router.refresh();
+  }
+
+  async function lierDiscipline(id: string, value: string) {
+    const response = await fetch(`/api/taches-recurrentes/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ disciplineId: value || null }),
+    });
+    if (!response.ok) {
+      showToast("Impossible de lier cette discipline");
+      return;
+    }
+    showToast("Discipline liée aux occurrences de cette routine");
     router.refresh();
   }
 
@@ -139,6 +158,7 @@ export default function RecurrentesClient({ initialModeles, objectifs }: { initi
                           {objectifs.find((objectif) => objectif.id === m.objectifId)?.discipline ?? "Objectif"}
                         </span>
                       )}
+                      {m.disciplineId && <span className="tag brand">{disciplines.find((discipline) => discipline.id === m.disciplineId)?.nom ?? "Discipline"}</span>}
                     </div>
                   </div>
                   <button className="del" style={{ opacity: 1 }} onClick={() => supprimer(m.id)} aria-label="Supprimer le modèle">
@@ -147,6 +167,13 @@ export default function RecurrentesClient({ initialModeles, objectifs }: { initi
                 </div>
 
                 <div style={{ marginTop: 12 }}>
+                  <div className="field" style={{ maxWidth: 340, marginBottom: 10 }}>
+                    <label htmlFor={`r-discipline-${m.id}`}>Discipline liée</label>
+                    <select id={`r-discipline-${m.id}`} value={m.disciplineId ?? ""} onChange={(e) => lierDiscipline(m.id, e.target.value)}>
+                      <option value="">Aucune</option>
+                      {disciplines.map((discipline) => <option key={discipline.id} value={discipline.id}>{discipline.icone} {discipline.nom}</option>)}
+                    </select>
+                  </div>
                   <button type="button" className="btn btn-sm" onClick={() => basculerActif(m.id)}>
                     {m.actif ? "Désactiver" : "Réactiver"}
                   </button>
@@ -191,6 +218,16 @@ export default function RecurrentesClient({ initialModeles, objectifs }: { initi
                   {objectif.discipline ? `${objectif.discipline} · ` : ""}{objectif.nom}
                 </option>
               ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="row">
+          <div className="field">
+            <label htmlFor="r-discipline">Discipline de la routine</label>
+            <select id="r-discipline" value={disciplineId} onChange={(e) => setDisciplineId(e.target.value)}>
+              <option value="">Aucune</option>
+              {disciplines.map((discipline) => <option key={discipline.id} value={discipline.id}>{discipline.icone} {discipline.nom}</option>)}
             </select>
           </div>
         </div>

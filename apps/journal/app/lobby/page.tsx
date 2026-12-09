@@ -122,7 +122,7 @@ export default async function LobbyPage() {
     const validations = await joursValidesRepository.parDiscipline(discipline.id);
     const missionsLiees = toutesTaches.filter((tache) => {
       const objectif = tache.objectifId ? objectifParId.get(tache.objectifId) : null;
-      return objectif?.disciplineId === discipline.id;
+      return tache.disciplineId === discipline.id || objectif?.disciplineId === discipline.id;
     });
     return {
       id: discipline.id,
@@ -130,7 +130,7 @@ export default async function LobbyPage() {
       icone: discipline.icone,
       couleur: discipline.couleur,
       joursValides: validations.length,
-      activeAujourdhui: activesDisciplines.has(discipline.id),
+      activeAujourdhui: activesDisciplines.has(discipline.id) || missionsLiees.some((tache) => tache.date === today && tache.fait),
       missionsTerminees: missionsLiees.filter((tache) => tache.fait).length,
       missionsTotal: missionsLiees.length,
     };
@@ -161,8 +161,8 @@ export default async function LobbyPage() {
     ? taches.filter((tache) => tache.objectifId === objectifPrincipal.id && !tache.fait)[0] ?? null
     : null;
   const xpProchaineEtape = prochaineEtape
-    ? 25 + (prochaineEtape.objectifId ? 15 : 0)
-      + (prochaineEtape.objectifId && objectifParId.get(prochaineEtape.objectifId)?.disciplineId ? 10 : 0)
+      ? 25 + (prochaineEtape.objectifId ? 15 : 0)
+      + (prochaineEtape.disciplineId || (prochaineEtape.objectifId && objectifParId.get(prochaineEtape.objectifId)?.disciplineId) ? 10 : 0)
       + (prochaineEtape.heure ? 5 : 0)
     : 0;
 
@@ -191,7 +191,7 @@ export default async function LobbyPage() {
   const joursActifs = weekDates.filter((date) => datesActives.has(date)).length;
   const serie = calculerStreak(historiqueDisciplines, today);
   const totalXP = toutesTaches.reduce((total, tache) => total + (tache.fait
-    ? 25 + (tache.objectifId ? 15 : 0) + (tache.objectifId && objectifParId.get(tache.objectifId)?.disciplineId ? 10 : 0) + (tache.heure ? 5 : 0)
+    ? 25 + (tache.objectifId ? 15 : 0) + (tache.disciplineId || (tache.objectifId && objectifParId.get(tache.objectifId)?.disciplineId) ? 10 : 0) + (tache.heure ? 5 : 0)
     : 0), 0);
   const niveau = Math.floor(totalXP / 300) + 1;
   const xpNiveau = totalXP % 300;
@@ -216,7 +216,9 @@ export default async function LobbyPage() {
       heure: tache.heure ?? "99:99",
       heureAffichee: tache.heure ?? "",
       titre: tache.texte,
-      detail: tache.objectifId ? `Quête · ${objectifParId.get(tache.objectifId)?.nom ?? "objectif"}` : "Mission planifiée",
+      detail: tache.disciplineId
+        ? `${disciplineParId.get(tache.disciplineId)?.nom ?? "Discipline"}${tache.objectifId ? ` · ${objectifParId.get(tache.objectifId)?.nom ?? "objectif"}` : ""}`
+        : tache.objectifId ? `Quête · ${objectifParId.get(tache.objectifId)?.nom ?? "objectif"}` : "Mission planifiée",
       type: "tache" as const,
     })),
   ].sort((a, b) => a.heure.localeCompare(b.heure));
@@ -313,9 +315,9 @@ export default async function LobbyPage() {
                 fait: tache.fait,
                 ignoree: tache.ignoree,
                 objectif: tache.objectifId ? objectifParId.get(tache.objectifId)?.nom ?? null : null,
-                discipline: tache.objectifId
-                  ? disciplineParId.get(objectifParId.get(tache.objectifId)?.disciplineId ?? "")?.nom ?? null
-                  : null,
+                discipline: tache.disciplineId
+                  ? disciplineParId.get(tache.disciplineId)?.nom ?? null
+                  : tache.objectifId ? disciplineParId.get(objectifParId.get(tache.objectifId)?.disciplineId ?? "")?.nom ?? null : null,
               }))}
               aujourdHui={today}
             />

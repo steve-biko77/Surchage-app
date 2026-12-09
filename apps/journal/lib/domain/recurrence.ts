@@ -22,6 +22,7 @@ export async function materialiserTachesRecurrentes(date: string): Promise<void>
       texte: modele.texte,
       heure: modele.heure,
       objectifId: modele.objectifId,
+      disciplineId: modele.disciplineId,
       tacheRecurrenteId: modele.id,
     });
   }

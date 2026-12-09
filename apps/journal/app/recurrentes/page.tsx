@@ -26,6 +26,7 @@ export default async function RecurrentesPage() {
 
       <RecurrentesClient
         initialModeles={modeles}
+        disciplines={disciplines.map((discipline) => ({ id: discipline.id, nom: discipline.nom, icone: discipline.icone }))}
         objectifs={objectifs.map((objectif) => ({
           id: objectif.id,
           nom: objectif.nom,

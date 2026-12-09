@@ -24,9 +24,11 @@ type Tache = {
   heure: string | null;
   fait: boolean;
   objectifId: string | null;
+  disciplineId: string | null;
   reporteLe: string | null;
 };
 type ObjectifOption = { id: string; nom: string };
+type DisciplineOption = { id: string; nom: string; icone: string };
 
 export default function JourClient({
   date,
@@ -35,6 +37,7 @@ export default function JourClient({
   nextDate,
   taches,
   objectifs,
+  disciplines,
   noteInitiale,
   avecNote = true,
 }: {
@@ -44,6 +47,7 @@ export default function JourClient({
   nextDate: string;
   taches: Tache[];
   objectifs: ObjectifOption[];
+  disciplines: DisciplineOption[];
   noteInitiale: string;
   /**
    * Faux quand le widget d'accueil porte deja la note du jour. Les deux
@@ -57,6 +61,7 @@ export default function JourClient({
   const [texte, setTexte] = useState("");
   const [heure, setHeure] = useState("");
   const [objectifId, setObjectifId] = useState("");
+  const [disciplineId, setDisciplineId] = useState("");
   const [saving, setSaving] = useState(false);
   const [justToggled, setJustToggled] = useState<string | null>(null);
 
@@ -129,11 +134,12 @@ export default function JourClient({
     await fetch("/api/taches", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ date, texte: texte.trim(), heure: heure || null, objectifId: objectifId || null }),
+      body: JSON.stringify({ date, texte: texte.trim(), heure: heure || null, objectifId: objectifId || null, disciplineId: disciplineId || null }),
     });
     setTexte("");
     setHeure("");
     setObjectifId("");
+    setDisciplineId("");
     setSaving(false);
     showToast("Tâche ajoutée");
     router.refresh();
@@ -146,6 +152,7 @@ export default function JourClient({
 
   function TaskRow({ t }: { t: Tache }) {
     const obj = objectifs.find((o) => o.id === t.objectifId);
+    const discipline = disciplines.find((item) => item.id === t.disciplineId);
     return (
       <div className={`task ${t.fait ? "done" : ""}`}>
         <div
@@ -179,7 +186,7 @@ export default function JourClient({
               <path d="M1 5.2C15 3.2 29 6.2 43 4.6S71 2.6 85 5.2 96 4.4 99 4.2" pathLength={1} />
             </svg>
           </span>
-          {(obj || t.reporteLe) && (
+          {(obj || discipline || t.reporteLe) && (
             <div className="task-tags">
               {obj && (
                 <span className="tag brand">
@@ -187,6 +194,7 @@ export default function JourClient({
                   {obj.nom}
                 </span>
               )}
+              {discipline && <span className="tag teal">{discipline.icone} {discipline.nom}</span>}
               {t.reporteLe && (
                 <span className="tag amber">
                   <IconRepeat style={{ width: 11, height: 11 }} />
@@ -397,6 +405,13 @@ export default function JourClient({
                   ))}
                 </select>
               </div>
+                <div className="field">
+                  <label htmlFor="t-discipline">Discipline liée</label>
+                  <select id="t-discipline" value={disciplineId} onChange={(e) => setDisciplineId(e.target.value)}>
+                    <option value="">Aucune</option>
+                    {disciplines.map((discipline) => <option key={discipline.id} value={discipline.id}>{discipline.icone} {discipline.nom}</option>)}
+                  </select>
+                </div>
             </div>
             <button className="btn-primary" onClick={ajouter} disabled={saving}>
               <IconPlus style={{ width: 15, height: 15 }} />

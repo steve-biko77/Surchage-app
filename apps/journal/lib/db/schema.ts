@@ -73,6 +73,7 @@ export const tachesRecurrentes = pgTable("taches_recurrentes", {
   joursSemaine: integer("jours_semaine").array().notNull().default([]), // 1=lundi..7=dimanche, vide si journaliere
   heure: text("heure"), // "HH:mm", nullable
   objectifId: uuid("objectif_id").references(() => objectifs.id),
+  disciplineId: uuid("discipline_id").references(() => disciplinesInstances.id),
   actif: boolean("actif").notNull().default(true),
 });
 
@@ -117,6 +118,7 @@ export const taches = pgTable("taches", {
    */
   faitA: timestamp("fait_a", { withTimezone: true }),
   objectifId: uuid("objectif_id").references(() => objectifs.id),
+  disciplineId: uuid("discipline_id").references(() => disciplinesInstances.id),
   tacheRecurrenteId: uuid("tache_recurrente_id").references(() => tachesRecurrentes.id),
   ignoree: boolean("ignoree").notNull().default(false), // reportee indefiniment mais explicitement ecartee par l'utilisateur
   /**

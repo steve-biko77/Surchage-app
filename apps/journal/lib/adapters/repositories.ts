@@ -218,6 +218,7 @@ export const tachesRepository = {
     texte: string;
     heure?: string | null;
     objectifId?: string | null;
+    disciplineId?: string | null;
     tacheRecurrenteId?: string | null;
   }) {
     const [row] = await db.insert(taches).values(input).returning();
@@ -311,12 +312,19 @@ export const tachesRecurrentesRepository = {
     joursSemaine: number[];
     heure?: string | null;
     objectifId?: string | null;
+    disciplineId?: string | null;
   }) {
     const [row] = await db.insert(tachesRecurrentes).values(input).returning();
     return row;
   },
   async setActif(id: string, actif: boolean) {
     const [row] = await db.update(tachesRecurrentes).set({ actif }).where(eq(tachesRecurrentes.id, id)).returning();
+    return row;
+  },
+  async setDiscipline(id: string, disciplineId: string | null) {
+    const [row] = await db.update(tachesRecurrentes).set({ disciplineId }).where(eq(tachesRecurrentes.id, id)).returning();
+    if (!row) return null;
+    await db.update(taches).set({ disciplineId }).where(eq(taches.tacheRecurrenteId, id));
     return row;
   },
   async delete(id: string) {

@@ -35,11 +35,12 @@ export default async function JourPage({
   const today = todayISO();
   const estAujourdhui = date === today;
 
-  const [tachesDuJour, reportees, objectifs, note] = await Promise.all([
+  const [tachesDuJour, reportees, objectifs, note, disciplinesJour] = await Promise.all([
     tachesRepository.parDate(date),
     estAujourdhui ? tachesRepository.reporteesAvant(date) : Promise.resolve([]),
     objectifsRepository.all(),
     notesJourRepository.parDate(date),
+    disciplinesRepository.all(),
   ]);
 
   // La fusion des taches reportees ne s'applique QUE sur la date du jour reel --
@@ -107,6 +108,7 @@ export default async function JourPage({
         nextDate={decalerDate(date, 1)}
         taches={taches}
         objectifs={objectifs.map((o) => ({ id: o.id, nom: o.nom }))}
+        disciplines={disciplinesJour.map((d) => ({ id: d.id, nom: d.nom, icone: d.icone }))}
         noteInitiale={note?.texte ?? ""}
         avecNote={!estAujourdhui}
       />
