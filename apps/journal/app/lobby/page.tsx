@@ -196,8 +196,13 @@ export default async function LobbyPage() {
   const niveau = Math.floor(totalXP / 300) + 1;
   const xpNiveau = totalXP % 300;
   const titresNiveau = ["Éclaireur libre", "Faiseur de cap", "Artisan du rythme", "Bâtisseur d’élan", "Architecte de ses jours", "Pilote de son temps", "Cartographe des possibles", "Gardien de son élan", "Maître de son système", "Légende en mouvement"];
-  const titreNiveau = titresNiveau[Math.min(niveau - 1, titresNiveau.length - 1)];
-  const prochainTitre = titresNiveau[niveau] ?? null;
+  const titrePourNiveau = (rang: number) => {
+    const cycle = Math.floor((rang - 1) / titresNiveau.length) + 1;
+    const titre = titresNiveau[(rang - 1) % titresNiveau.length];
+    return cycle === 1 ? titre : `${titre} · cycle ${cycle}`;
+  };
+  const titreNiveau = titrePourNiveau(niveau);
+  const prochainTitre = titrePourNiveau(niveau + 1);
 
   const tachesHoraires = tachesAujourdhui
     .filter((tache) => tache.heure && !tache.fait)
@@ -301,7 +306,7 @@ export default async function LobbyPage() {
             <article className="lobby-stat-card"><span className="lobby-stat-icon purple"><IconCompass /></span><div><strong>{faitesAujourdhui}<small> / {tachesAujourdhui.length}</small></strong><span>Missions accomplies</span></div></article>
             <article className="lobby-stat-card"><span className="lobby-stat-icon cyan"><IconFlame /></span><div><strong>{disciplinesDuJour.length}<small> / {disciplines.length}</small></strong><span>Disciplines activées</span></div></article>
             <article className="lobby-stat-card"><span className="lobby-stat-icon gold"><IconWeek /></span><div><strong>{joursActifs}<small> / 7</small></strong><span>Jours avec un pas choisi</span></div></article>
-            <article className="lobby-stat-card lobby-xp-stat"><span className="lobby-stat-icon blue">✦</span><div><strong>{titreNiveau}</strong><span>{prochainTitre ? `${xpNiveau} / 300 XP vers ${prochainTitre}` : "Titre maximal atteint"}</span><i className="lobby-xp-stat-track" role="progressbar" aria-label={prochainTitre ? `Progression vers ${prochainTitre}` : "Progression maximale"} aria-valuemin={0} aria-valuemax={300} aria-valuenow={prochainTitre ? xpNiveau : 300}><b style={{ width: `${prochainTitre ? Math.round((xpNiveau / 300) * 100) : 100}%` }} /></i></div></article>
+            <article className="lobby-stat-card lobby-xp-stat"><span className="lobby-stat-icon blue">✦</span><div><strong>{titreNiveau}</strong><span>{xpNiveau} / 300 XP vers {prochainTitre}</span><i className="lobby-xp-stat-track" role="progressbar" aria-label={`Progression vers ${prochainTitre}`} aria-valuemin={0} aria-valuemax={300} aria-valuenow={xpNiveau}><b style={{ width: `${Math.round((xpNiveau / 300) * 100)}%` }} /></i></div></article>
           </section>
 
           <section className="lobby-panel lobby-missions-panel" aria-labelledby="lobby-missions-title">
