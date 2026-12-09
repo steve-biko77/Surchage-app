@@ -204,6 +204,9 @@ export const tracesRepository = {
 };
 
 export const tachesRepository = {
+  async toutes() {
+    return db.select().from(taches);
+  },
   async parDate(date: string) {
     return db.select().from(taches).where(eq(taches.date, date));
   },
@@ -342,6 +345,9 @@ export const notesJourRepository = {
   },
   async toutes() {
     return db.select().from(notesJour).orderBy(desc(notesJour.date));
+  },
+  async recentes(limite = 3) {
+    return db.select().from(notesJour).orderBy(desc(notesJour.date)).limit(limite);
   },
 };
 

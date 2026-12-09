@@ -1,0 +1,378 @@
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Lobby — Productivity", description: "Ton espace de jeu personnel et ta progression." };
+
+import Link from "next/link";
+import {
+  disciplinesRepository,
+  joursValidesRepository,
+  notesJourRepository,
+  objectifsRepository,
+  tachesRepository,
+} from "@/lib/adapters/repositories";
+import {
+  calculerStreak,
+  decalerDate,
+  enumererDates,
+  heureLocaleParis,
+  todayISO,
+} from "@/lib/domain/services";
+import LobbyMissionList from "@/components/LobbyMissionList";
+import LobbySkillTree from "@/components/LobbySkillTree";
+import { lireEvenementsCalendarDuJour } from "@/lib/google/calendar";
+import {
+  IconBook,
+  IconChart,
+  IconClock,
+  IconCompass,
+  IconFlame,
+  IconTarget,
+  IconWeek,
+} from "@/components/icons";
+
+type Tache = Awaited<ReturnType<typeof tachesRepository.parDate>>[number];
+type Objectif = Awaited<ReturnType<typeof objectifsRepository.all>>[number];
+
+function progressionObjectif(objectif: Objectif): number | null {
+  if (objectif.type === "temps" && objectif.heuresCible && objectif.heuresCible > 0) {
+    return Math.min(100, Math.round((objectif.minutesInvesties / (objectif.heuresCible * 60)) * 100));
+  }
+  if (
+    objectif.type === "metrique" &&
+    objectif.valeurDepart !== null &&
+    objectif.valeurCible !== null &&
+    objectif.valeurActuelle !== null &&
+    objectif.valeurCible !== objectif.valeurDepart
+  ) {
+    const sens = objectif.sens === "decroissant" ? -1 : 1;
+    const progression =
+      ((objectif.valeurActuelle - objectif.valeurDepart) * sens) /
+      ((objectif.valeurCible - objectif.valeurDepart) * sens);
+    return Math.max(0, Math.min(100, Math.round(progression * 100)));
+  }
+  return null;
+}
+
+function heureAccueil(heure: number): string {
+  if (heure < 11) return "Bonjour";
+  if (heure < 18) return "Bon après-midi";
+  return "Bonsoir";
+}
+
+function labelDate(date: string, options: Intl.DateTimeFormatOptions): string {
+  return new Date(`${date}T12:00:00`).toLocaleDateString("fr-FR", options);
+}
+
+function graphiqueSemaine(jours: Array<{ date: string; ratio: number; actif: boolean }>) {
+  const points = jours.map((jour, index) => {
+    const x = 20 + index * 73;
+    const y = 110 - jour.ratio * 0.82;
+    return { ...jour, x, y };
+  });
+  const ligne = points.map((point, index) => `${index === 0 ? "M" : "L"}${point.x} ${point.y}`).join(" ");
+  const aire = `${ligne} L${points[points.length - 1]?.x ?? 531} 116 L${points[0]?.x ?? 20} 116 Z`;
+  return { points, ligne, aire };
+}
+
+export default async function LobbyPage() {
+  const today = todayISO();
+  const start = decalerDate(today, -6);
+  const weekDates = enumererDates(start, today);
+  const nowHour = heureLocaleParis();
+
+  // Lecture seule : le lobby ne matérialise pas les récurrences et n'écrit
+  // aucune validation à l'ouverture de la page.
+  const [
+    duJour,
+    enRetard,
+    objectifs,
+    disciplines,
+    tachesSemaine,
+    datesDisciplines,
+    notesRecentes,
+    historiqueDisciplines,
+    disciplinesDuJour,
+    toutesTaches,
+  ] = await Promise.all([
+      tachesRepository.parDate(today),
+      tachesRepository.reporteesAvant(today),
+      objectifsRepository.all(),
+      disciplinesRepository.all(),
+      tachesRepository.entreDates(start, today),
+      joursValidesRepository.datesValideesDepuis(start),
+      notesJourRepository.recentes(3),
+      joursValidesRepository.datesValideesDepuis(decalerDate(today, -400)),
+      joursValidesRepository.disciplinesValideesLe(today),
+      tachesRepository.toutes(),
+    ]);
+
+  // Les rendez-vous Google sont lus à la demande, sans stockage local. Une
+  // connexion absente ou expirée ne doit pas rendre le lobby inaccessible.
+  let evenementsGoogle: Awaited<ReturnType<typeof lireEvenementsCalendarDuJour>> = [];
+  let agendaGoogleDisponible = true;
+  try {
+    evenementsGoogle = await lireEvenementsCalendarDuJour(today);
+  } catch {
+    agendaGoogleDisponible = false;
+  }
+
+  const disciplineParId = new Map(disciplines.map((discipline) => [discipline.id, discipline]));
+  const objectifParId = new Map(objectifs.map((objectif) => [objectif.id, objectif]));
+  const activesDisciplines = new Set(disciplinesDuJour);
+  const branchesCompetences = await Promise.all(disciplines.map(async (discipline) => {
+    const validations = await joursValidesRepository.parDiscipline(discipline.id);
+    const missionsLiees = toutesTaches.filter((tache) => {
+      const objectif = tache.objectifId ? objectifParId.get(tache.objectifId) : null;
+      return objectif?.disciplineId === discipline.id;
+    });
+    return {
+      id: discipline.id,
+      nom: discipline.nom,
+      icone: discipline.icone,
+      couleur: discipline.couleur,
+      joursValides: validations.length,
+      activeAujourdhui: activesDisciplines.has(discipline.id),
+      missionsTerminees: missionsLiees.filter((tache) => tache.fait).length,
+      missionsTotal: missionsLiees.length,
+    };
+  }));
+  const taches: Tache[] = [
+    ...duJour,
+    ...enRetard.map((tache) => ({ ...tache, date: tache.date })),
+  ].filter((tache) => !tache.ignoree).sort((a, b) => {
+    if (a.fait !== b.fait) return a.fait ? 1 : -1;
+    return (a.heure ?? "99:99").localeCompare(b.heure ?? "99:99");
+  });
+
+  const objectifPrincipal =
+    objectifs.find((objectif) => taches.some((tache) => tache.objectifId === objectif.id && !tache.fait)) ??
+    objectifs.find((objectif) => tacheSemaineLiee(objectif.id, tachesSemaine)) ??
+    objectifs[0] ??
+    null;
+  const tachesObjectif = objectifPrincipal
+    ? taches.filter((tache) => tache.objectifId === objectifPrincipal.id)
+    : [];
+  const objectifsProgression = objectifPrincipal ? progressionObjectif(objectifPrincipal) : null;
+
+  const tachesAujourdhui = duJour;
+  const faitesAujourdhui = tachesAujourdhui.filter((tache) => tache.fait).length;
+  const restees = taches.filter((tache) => !tache.fait && !tache.ignoree);
+  const prochaineTache = restees[0] ?? null;
+  const prochaineEtape = objectifPrincipal
+    ? taches.filter((tache) => tache.objectifId === objectifPrincipal.id && !tache.fait)[0] ?? null
+    : null;
+  const xpProchaineEtape = prochaineEtape
+    ? 25 + (prochaineEtape.objectifId ? 15 : 0)
+      + (prochaineEtape.objectifId && objectifParId.get(prochaineEtape.objectifId)?.disciplineId ? 10 : 0)
+      + (prochaineEtape.heure ? 5 : 0)
+    : 0;
+
+  const faitsParJour = new Map<string, { total: number; faites: number }>();
+  const datesActives = new Set(datesDisciplines);
+  for (const tache of tachesSemaine) {
+    const stats = faitsParJour.get(tache.date) ?? { total: 0, faites: 0 };
+    stats.total += 1;
+    if (tache.fait) {
+      stats.faites += 1;
+      datesActives.add(tache.date);
+    }
+    faitsParJour.set(tache.date, stats);
+  }
+  const jours = weekDates.map((date) => {
+    const stats = faitsParJour.get(date);
+    const ratio = stats?.total ? Math.round((stats.faites / stats.total) * 100) : 0;
+    return {
+      date,
+      ratio,
+      actif: datesActives.has(date),
+      label: labelDate(date, { weekday: "short" }),
+    };
+  });
+  const chart = graphiqueSemaine(jours);
+  const joursActifs = weekDates.filter((date) => datesActives.has(date)).length;
+  const serie = calculerStreak(historiqueDisciplines, today);
+  const totalXP = toutesTaches.reduce((total, tache) => total + (tache.fait
+    ? 25 + (tache.objectifId ? 15 : 0) + (tache.objectifId && objectifParId.get(tache.objectifId)?.disciplineId ? 10 : 0) + (tache.heure ? 5 : 0)
+    : 0), 0);
+  const niveau = Math.floor(totalXP / 300) + 1;
+  const xpNiveau = totalXP % 300;
+  const titresNiveau = ["Éclaireur libre", "Faiseur de cap", "Artisan du rythme", "Bâtisseur d’élan", "Architecte de ses jours"];
+  const titreNiveau = titresNiveau[Math.min(niveau - 1, titresNiveau.length - 1)];
+
+  const tachesHoraires = tachesAujourdhui
+    .filter((tache) => tache.heure && !tache.fait)
+    .sort((a, b) => (a.heure ?? "").localeCompare(b.heure ?? ""));
+  const agendaJour = [
+    ...evenementsGoogle.map((event) => ({
+      id: `google-${event.id}`,
+      heure: event.touteLaJournee ? "00:00" : event.heure,
+      heureAffichee: event.heure,
+      titre: event.titre,
+      detail: "Agenda Google",
+      type: "google" as const,
+    })),
+    ...tachesHoraires.map((tache) => ({
+      id: `tache-${tache.id}`,
+      heure: tache.heure ?? "99:99",
+      heureAffichee: tache.heure ?? "",
+      titre: tache.texte,
+      detail: tache.objectifId ? `Quête · ${objectifParId.get(tache.objectifId)?.nom ?? "objectif"}` : "Mission planifiée",
+      type: "tache" as const,
+    })),
+  ].sort((a, b) => a.heure.localeCompare(b.heure));
+  const messageGuide = prochaineTache
+    ? `On peut commencer par « ${prochaineTache.texte} ». Une mission à la fois, à ton rythme.`
+    : taches.length > 0
+      ? "Le tableau est dégagé. Tu peux savourer l'avancée, écrire une note ou simplement te reposer."
+      : "Ton espace est prêt. Pose une première mission quand tu veux; rien ne presse.";
+
+  const heuresProgression = objectifPrincipal?.heuresCible
+    ? `${Math.round((objectifPrincipal.minutesInvesties / 60) * 10) / 10} h / ${objectifPrincipal.heuresCible} h investies`
+    : objectifPrincipal && objectifPrincipal.valeurActuelle !== null && objectifPrincipal.valeurCible !== null
+      ? `${objectifPrincipal.valeurActuelle} / ${objectifPrincipal.valeurCible} ${objectifPrincipal.unite ?? ""}`
+      : `${tachesObjectif.filter((tache) => tache.fait).length} / ${tachesObjectif.length} quêtes liées`;
+
+  return (
+    <div className="lobby-root">
+      <header className="lobby-topbar">
+        <div>
+          <div className="lobby-system-label"><span className="lobby-live-dot" /> SYSTÈME PERSONNEL · EN LIGNE</div>
+          <p className="lobby-date">{labelDate(today, { weekday: "long", day: "numeric", month: "long" })}</p>
+        </div>
+        <Link className="lobby-profile lobby-xp-profile" href="/rapport" aria-label={`Niveau ${niveau}, ${totalXP} points d'expérience. Voir mon évolution`}>
+          <span className="lobby-avatar">✦</span>
+          <span className="lobby-xp-summary"><strong>{totalXP} <small>XP</small></strong><small>{titreNiveau} · niveau {niveau}</small><i><b style={{ width: `${Math.round((xpNiveau / 300) * 100)}%` }} /></i></span>
+        </Link>
+      </header>
+
+      <section className="lobby-welcome">
+        <div>
+          <p className="lobby-eyebrow">{heureAccueil(nowHour)} · le lobby t'attend</p>
+          <h1>Reprendre la main.</h1>
+          <p className="lobby-lead">Choisis ta prochaine quête. Le rythme t'appartient.</p>
+        </div>
+        <Link className="lobby-open-day" href="/jour">Ouvrir ma journée <span aria-hidden="true">↗</span></Link>
+      </section>
+
+      <div className="lobby-layout">
+        <div className="lobby-main-column">
+          <section className="lobby-main-quest" aria-labelledby="lobby-main-quest-title">
+            <div className="lobby-quest-orbit" aria-hidden="true"><i /><b /><span /></div>
+            <div className="lobby-main-quest-copy">
+              <div className="lobby-chip"><span /> QUÊTE PRINCIPALE</div>
+              {objectifPrincipal ? (
+                <>
+                  <h2 id="lobby-main-quest-title">{objectifPrincipal.nom}</h2>
+                  <p>
+                    {tachesObjectif.length > 0
+                      ? `${tachesObjectif.filter((tache) => tache.fait).length} sur ${tachesObjectif.length} missions liées accomplies.`
+                      : "Un objectif à faire avancer selon tes propres règles."}
+                  </p>
+                  {objectifPrincipal.disciplineId && disciplineParId.get(objectifPrincipal.disciplineId) && (
+                    <span className="lobby-link-tag">
+                      {disciplineParId.get(objectifPrincipal.disciplineId)?.icone} {disciplineParId.get(objectifPrincipal.disciplineId)?.nom}
+                    </span>
+                  )}
+                  <div className="lobby-goal-progress" aria-label={objectifsProgression === null ? heuresProgression : `${objectifsProgression}%`}>
+                    <div className="lobby-goal-track"><i style={{ width: `${objectifsProgression ?? (tachesObjectif.length ? Math.round((tachesObjectif.filter((tache) => tache.fait).length / tachesObjectif.length) * 100) : 0)}%` }} /></div>
+                    <span>{heuresProgression}</span>
+                  </div>
+                  {prochaineEtape && <div className="lobby-quest-next"><span className="lobby-quest-next-signal"><i /> EN COURS</span><span><small>PROCHAINE ÉTAPE</small><strong>{prochaineEtape.texte}</strong></span><b>✦ +{xpProchaineEtape} XP</b></div>}
+                  <Link className="lobby-primary-button" href="/objectifs">Continuer cette quête <span aria-hidden="true">→</span></Link>
+                </>
+              ) : (
+                <>
+                  <h2 id="lobby-main-quest-title">Tracer ton premier objectif</h2>
+                  <p>Un objectif donne une direction aux missions du quotidien.</p>
+                  <Link className="lobby-primary-button" href="/objectifs">Créer un objectif <span aria-hidden="true">→</span></Link>
+                </>
+              )}
+            </div>
+            <div className="lobby-rank-seal" aria-label={`${serie} jours de série discipline`}>
+              <span className="lobby-seal-icon"><IconFlame /></span>
+              <strong>{serie}</strong>
+              <small>{serie === 1 ? "jour de discipline" : "jours de discipline"}</small>
+            </div>
+          </section>
+
+          <section className="lobby-stats" aria-label="Progression de la journée">
+            <article className="lobby-stat-card"><span className="lobby-stat-icon purple"><IconCompass /></span><div><strong>{faitesAujourdhui}<small> / {tachesAujourdhui.length}</small></strong><span>Missions accomplies</span></div></article>
+            <article className="lobby-stat-card"><span className="lobby-stat-icon cyan"><IconFlame /></span><div><strong>{disciplinesDuJour.length}<small> / {disciplines.length}</small></strong><span>Disciplines activées</span></div></article>
+            <article className="lobby-stat-card"><span className="lobby-stat-icon gold"><IconWeek /></span><div><strong>{joursActifs}<small> / 7</small></strong><span>Jours avec un pas choisi</span></div></article>
+            <article className="lobby-stat-card lobby-xp-stat"><span className="lobby-stat-icon blue">✦</span><div><strong>{totalXP}<small> XP</small></strong><span>{titreNiveau} · niveau {niveau}</span></div></article>
+          </section>
+
+          <section className="lobby-panel lobby-missions-panel" aria-labelledby="lobby-missions-title">
+            <div className="lobby-panel-heading"><div><span className="lobby-overline">TABLEAU DES MISSIONS</span><h2 id="lobby-missions-title">Aujourd'hui, à ta façon</h2></div><Link href="/jour">Toutes les tâches <span aria-hidden="true">↗</span></Link></div>
+            <LobbyMissionList
+              taches={taches.slice(0, 5).map((tache) => ({
+                id: tache.id,
+                texte: tache.texte,
+                date: tache.date,
+                heure: tache.heure,
+                fait: tache.fait,
+                ignoree: tache.ignoree,
+                objectif: tache.objectifId ? objectifParId.get(tache.objectifId)?.nom ?? null : null,
+                discipline: tache.objectifId
+                  ? disciplineParId.get(objectifParId.get(tache.objectifId)?.disciplineId ?? "")?.nom ?? null
+                  : null,
+              }))}
+              aujourdHui={today}
+            />
+            {taches.length > 5 && <Link className="lobby-more-link" href="/jour">Voir les {taches.length - 5} autres missions du jour →</Link>}
+          </section>
+
+          <LobbySkillTree branches={branchesCompetences} />
+
+          <section className="lobby-panel lobby-chart-panel" aria-labelledby="lobby-chart-title">
+            <div className="lobby-panel-heading"><div><span className="lobby-overline">TON HISTOIRE, SANS NOTE NI JUGEMENT</span><h2 id="lobby-chart-title">Les missions de la semaine</h2></div><Link href="/rapport">Rapport détaillé <span aria-hidden="true">↗</span></Link></div>
+            <div className="lobby-chart-summary"><strong>{joursActifs}<span> / 7</span></strong><small>jours où tu as fait un pas pour toi</small></div>
+            <div className="lobby-chart-wrap">
+              <svg viewBox="0 0 550 130" role="img" aria-label="Part des tâches terminées chaque jour sur les sept derniers jours">
+                <defs><linearGradient id="lobby-chart-area" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#9b87ff" stopOpacity=".34"/><stop offset="1" stopColor="#9b87ff" stopOpacity="0"/></linearGradient></defs>
+                <path className="lobby-chart-grid" d="M20 42H530M20 78H530M20 114H530" />
+                <path className="lobby-chart-area" d={chart.aire} />
+                <path className="lobby-chart-line" d={chart.ligne} />
+                {chart.points.map((point) => <circle key={point.date} className={point.actif ? "lobby-chart-point active" : "lobby-chart-point"} cx={point.x} cy={point.y} r="4" />)}
+              </svg>
+            </div>
+            <div className="lobby-chart-labels">{jours.map((jour) => <span key={jour.date} className={jour.actif ? "active" : ""}>{jour.label}</span>)}</div>
+            <p className="lobby-chart-note">Courbe : tâches terminées / tâches posées. Les jours sans tâche restent à zéro; le compteur d'élan inclut aussi les disciplines.</p>
+          </section>
+        </div>
+
+        <aside className="lobby-side-column" aria-label="Ton compagnon, ton agenda et tes notes">
+          <section className="lobby-panel lobby-guide-panel">
+            <div className="lobby-panel-heading"><div><span className="lobby-overline">TON ACOLYTE</span><h2>À tes côtés</h2></div><span className="lobby-guide-status"><i /> présent</span></div>
+            <div className="lobby-guide-row"><div className="lobby-guide-orb" aria-hidden="true"><span /><i /><b /></div><div className="lobby-guide-message">{messageGuide}</div></div>
+            <div className="lobby-guide-actions"><Link href={prochaineTache ? "/jour" : "/objectifs"}>{prochaineTache ? "Voir cette mission" : "Explorer mes objectifs"} <span aria-hidden="true">→</span></Link><small>Guide déterministe · ses suggestions viennent de tes données</small></div>
+          </section>
+
+          <section className="lobby-panel" aria-labelledby="lobby-agenda-title">
+            <div className="lobby-panel-heading"><div><span className="lobby-overline">LE PARCOURS DU JOUR</span><h2 id="lobby-agenda-title">Agenda & horaires</h2></div><IconClock className="lobby-heading-icon" /></div>
+            {agendaJour.length ? (
+              <ol className="lobby-agenda-list">
+                {agendaJour.slice(0, 6).map((item) => <li key={item.id} className={item.type === "google" ? "lobby-agenda-google" : undefined}><time>{item.heureAffichee}</time><span className="lobby-agenda-dot" /><span className="lobby-agenda-task">{item.titre}<small>{item.detail}</small></span></li>)}
+              </ol>
+            ) : <p className="lobby-empty-copy">Aucun rendez-vous ni mission planifiée aujourd'hui. Tes tâches sans horaire restent dans le tableau des missions.</p>}
+            {!agendaGoogleDisponible && <div className="lobby-calendar-note"><IconWeek /><span>Agenda Google non connecté ou temporairement indisponible.</span><a href="/api/auth/google/start">Relier l'agenda</a></div>}
+            {agendaGoogleDisponible && evenementsGoogle.length === 0 && <p className="lobby-calendar-note"><IconWeek /><span>Agenda Google synchronisé en lecture seule.</span></p>}
+          </section>
+
+          <section className="lobby-panel" aria-labelledby="lobby-note-title">
+            <div className="lobby-panel-heading"><div><span className="lobby-overline">CHRONIQUE</span><h2 id="lobby-note-title">Tes dernières notes</h2></div><IconBook className="lobby-heading-icon" /></div>
+            {notesRecentes.length ? <div className="lobby-notes-list">{notesRecentes.map((entry) => <Link href="/journal" className="lobby-note-entry" key={entry.id}><time>{labelDate(entry.date, { day: "numeric", month: "short" })}</time><span>{entry.texte.length > 145 ? `${entry.texte.slice(0, 145).trimEnd()}…` : entry.texte}</span></Link>)}</div> : <p className="lobby-empty-copy">Aucune note pour l'instant. Ta chronique commence quand tu le décides.</p>}
+            <Link className="lobby-note-link" href={notesRecentes.length ? "/journal" : "/jour"}>{notesRecentes.length ? "Ouvrir la chronique" : "Écrire quelques lignes"} <span aria-hidden="true">→</span></Link>
+          </section>
+
+          <Link className="lobby-report-card" href="/rapport"><span className="lobby-report-icon"><IconChart /></span><span><strong>Voir ton évolution</strong><small>Des chiffres expliqués, jamais une note sur toi.</small></span><span className="lobby-report-arrow">↗</span></Link>
+
+          {disciplines.length > 0 && <section className="lobby-panel lobby-discipline-panel"><div className="lobby-panel-heading"><div><span className="lobby-overline">ARBRES DE COMPÉTENCES</span><h2>Disciplines du jour</h2></div><Link href="/disciplines">Voir <span aria-hidden="true">↗</span></Link></div><div className="lobby-discipline-list">{disciplines.slice(0, 4).map((discipline) => <span key={discipline.id} className={activesDisciplines.has(discipline.id) ? "lobby-discipline active" : "lobby-discipline"}><i style={{ color: discipline.couleur }}>{discipline.icone}</i>{discipline.nom}<b>{activesDisciplines.has(discipline.id) ? "Activée" : "À explorer"}</b></span>)}</div></section>}
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+function tacheSemaineLiee(objectifId: string, taches: Tache[]): boolean {
+  return taches.some((tache) => tache.objectifId === objectifId);
+}
