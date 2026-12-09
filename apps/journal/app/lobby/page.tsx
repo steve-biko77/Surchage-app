@@ -246,7 +246,7 @@ export default async function LobbyPage() {
           <div className="lobby-system-label"><span className="lobby-live-dot" /> SYSTÈME PERSONNEL · EN LIGNE</div>
           <p className="lobby-date">{labelDate(today, { weekday: "long", day: "numeric", month: "long" })}</p>
         </div>
-        <Link className="lobby-profile lobby-xp-profile" href="/rapport" aria-label={`Niveau ${niveau}, ${totalXP} points d'expérience. Voir mon évolution`}>
+        <Link className="lobby-profile lobby-xp-profile" href="/realisations" aria-label={`Niveau ${niveau}, titre ${titreNiveau}, ${totalXP} points d'expérience. Voir mes titres et trophées`}>
           <span className="lobby-avatar">✦</span>
           <span className="lobby-xp-summary"><strong>{xpNiveau}<small> / 300 XP</small></strong><small>{prochainTitre ? `Vers ${prochainTitre}` : "Titre maximal atteint"}</small><i><b style={{ width: `${Math.round((xpNiveau / 300) * 100)}%` }} /></i></span>
         </Link>

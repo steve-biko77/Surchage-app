@@ -107,7 +107,7 @@ export default async function JourPage({
         prevDate={decalerDate(date, -1)}
         nextDate={decalerDate(date, 1)}
         taches={taches}
-        objectifs={objectifs.map((o) => ({ id: o.id, nom: o.nom }))}
+        objectifs={objectifs.map((o) => ({ id: o.id, nom: o.nom, disciplineId: o.disciplineId }))}
         disciplines={disciplinesJour.map((d) => ({ id: d.id, nom: d.nom, icone: d.icone }))}
         noteInitiale={note?.texte ?? ""}
         avecNote={!estAujourdhui}

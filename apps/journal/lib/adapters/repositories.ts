@@ -137,6 +137,10 @@ export const objectifsRepository = {
       .returning();
     return row;
   },
+  async setDiscipline(id: string, disciplineId: string | null) {
+    const [row] = await db.update(objectifs).set({ disciplineId }).where(eq(objectifs.id, id)).returning();
+    return row;
+  },
   async ajouterMinutes(id: string, minutes: number) {
     const existant = await objectifsRepository.parId(id);
     if (!existant) throw new Error("Objectif introuvable");

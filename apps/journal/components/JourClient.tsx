@@ -27,7 +27,7 @@ type Tache = {
   disciplineId: string | null;
   reporteLe: string | null;
 };
-type ObjectifOption = { id: string; nom: string };
+type ObjectifOption = { id: string; nom: string; disciplineId: string | null };
 type DisciplineOption = { id: string; nom: string; icone: string };
 
 export default function JourClient({
@@ -367,18 +367,18 @@ export default function JourClient({
                 <IconPlus />
               </div>
               <div className="ph-text">
-                <h2>Ajouter une tâche</h2>
-                <p>Elle sera posée sur cette journée</p>
+                <h2>Préparer une quête</h2>
+                <p>Une petite action, reliée à ton cap si tu le souhaites</p>
               </div>
             </div>
 
             <div className="row">
               <div className="field">
-                <label htmlFor="t-texte">Description</label>
+                <label htmlFor="t-texte">Quelle action veux-tu lancer ?</label>
                 <input
                   id="t-texte"
                   type="text"
-                  placeholder="Ex : appeler le comptable"
+                  placeholder="Ex : lire 10 minutes l’actualité trading"
                   value={texte}
                   onChange={(e) => setTexte(e.target.value)}
                   onKeyDown={(e) => {
@@ -395,9 +395,9 @@ export default function JourClient({
                 <input id="t-heure" type="time" value={heure} onChange={(e) => setHeure(e.target.value)} />
               </div>
               <div className="field">
-                <label htmlFor="t-objectif">Objectif lié</label>
-                <select id="t-objectif" value={objectifId} onChange={(e) => setObjectifId(e.target.value)}>
-                  <option value="">— aucun —</option>
+                  <label htmlFor="t-objectif">Cette quête fait avancer</label>
+                <select id="t-objectif" value={objectifId} onChange={(e) => { const id = e.target.value; setObjectifId(id); const linked = objectifs.find((o) => o.id === id)?.disciplineId; if (linked) setDisciplineId(linked); }}>
+                  <option value="">Aucun objectif précis</option>
                   {objectifs.map((o) => (
                     <option key={o.id} value={o.id}>
                       {o.nom}
@@ -406,7 +406,7 @@ export default function JourClient({
                 </select>
               </div>
                 <div className="field">
-                  <label htmlFor="t-discipline">Discipline liée</label>
+                  <label htmlFor="t-discipline">Branche de compétence</label>
                   <select id="t-discipline" value={disciplineId} onChange={(e) => setDisciplineId(e.target.value)}>
                     <option value="">Aucune</option>
                     {disciplines.map((discipline) => <option key={discipline.id} value={discipline.id}>{discipline.icone} {discipline.nom}</option>)}

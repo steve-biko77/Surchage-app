@@ -44,7 +44,10 @@ const GROUPES: { titre: string; items: Item[] }[] = [
   },
   {
     titre: "Analyse",
-    items: [{ href: "/rapport", label: "Rapport", short: "Rapport", Icon: IconChart }],
+    items: [
+      { href: "/realisations", label: "Titres & trophées", short: "Trophées", Icon: IconTarget },
+      { href: "/rapport", label: "Rapport", short: "Rapport", Icon: IconChart },
+    ],
   },
 ];
 

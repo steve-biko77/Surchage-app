@@ -138,6 +138,9 @@ function CoherenceSemaine({
 type Objectif = {
   id: string;
   nom: string;
+  disciplineId?: string | null;
+  disciplineNom?: string | null;
+  disciplineIcone?: string | null;
   type: TypeObjectif;
   deadline: string | null;
   heuresCible: number | null;
@@ -161,12 +164,14 @@ export default function ObjectifsClient({
   indice,
   semaine,
   today,
+  disciplines = [],
 }: {
   initialObjectifs: Objectif[];
   /** Indice de productivité de la semaine, null si aucun objectif n'a de rythme. */
   indice: number | null;
   semaine: string[];
   today: string;
+  disciplines?: { id: string; nom: string; icone: string; couleur: string }[];
 }) {
   const router = useRouter();
   const [type, setType] = useState<TypeObjectif>("temps");
@@ -178,6 +183,7 @@ export default function ObjectifsClient({
   const [valeurCible, setValeurCible] = useState(100);
   const [sens, setSens] = useState<Sens>("croissant");
   const [deadline, setDeadline] = useState("");
+  const [disciplineId, setDisciplineId] = useState("");
   const [saving, setSaving] = useState(false);
   const [valeurInputs, setValeurInputs] = useState<Record<string, string>>({});
   // L'éventail est la vue par défaut : il montre, la liste compare. Les deux
@@ -212,8 +218,8 @@ export default function ObjectifsClient({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         ...(type === "temps"
-          ? { nom, disciplineId: null, heuresCible: heures, deadline: deadline || null, type }
-          : { nom, disciplineId: null, deadline: deadline || null, type, unite: uniteLibre, valeurDepart, valeurCible, sens }),
+          ? { nom, disciplineId: disciplineId || null, heuresCible: heures, deadline: deadline || null, type }
+          : { nom, disciplineId: disciplineId || null, deadline: deadline || null, type, unite: uniteLibre, valeurDepart, valeurCible, sens }),
         joursParSemaine: rythme ? Number(rythme) : null,
       }),
     });
@@ -225,6 +231,7 @@ export default function ObjectifsClient({
     setValeurCible(100);
     setSens("croissant");
     setDeadline("");
+    setDisciplineId("");
     setSaving(false);
     showToast("Objectif créé");
     router.refresh();
@@ -268,6 +275,16 @@ export default function ObjectifsClient({
       body: JSON.stringify({ joursParSemaine: jours }),
     });
     showToast(jours ? `Rythme : ${jours} jour${jours > 1 ? "s" : ""} par semaine` : "Rythme retiré");
+    router.refresh();
+  }
+
+  async function changerDiscipline(id: string, value: string) {
+    await fetch(`/api/objectifs/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ disciplineId: value || null }),
+    });
+    showToast(value ? "Objectif relié à sa discipline" : "Lien de discipline retiré");
     router.refresh();
   }
 
@@ -354,6 +371,7 @@ export default function ObjectifsClient({
                           {o.type === "metrique" ? o.rawUnite || "Métrique" : "Temps"}
                         </span>
                         {o.deadline && <span className="tag">échéance {o.deadline}</span>}
+                        {o.disciplineNom && <span className="tag teal">{o.disciplineIcone} {o.disciplineNom}</span>}
                       </div>
                     </div>
                   </div>
@@ -374,6 +392,13 @@ export default function ObjectifsClient({
                   today={today}
                   onRythme={(v) => changerRythme(o.id, v)}
                 />
+                <label className="obj-discipline-link">
+                  <span>Discipline qui nourrit cet objectif</span>
+                  <select value={o.disciplineId ?? ""} onChange={(e) => changerDiscipline(o.id, e.target.value)} aria-label={`Discipline liée à ${o.nom}`}>
+                    <option value="">Aucune discipline liée</option>
+                    {disciplines.map((d) => <option key={d.id} value={d.id}>{d.icone} {d.nom}</option>)}
+                  </select>
+                </label>
 
                 <div className="obj-actions">
                   {o.type === "temps" ? (
@@ -449,6 +474,15 @@ export default function ObjectifsClient({
               onChange={(e) => setNom(e.target.value)}
             />
           </div>
+        </div>
+
+        <div className="field" style={{ marginBottom: 14 }}>
+          <label htmlFor="o-discipline">Discipline liée</label>
+          <select id="o-discipline" value={disciplineId} onChange={(e) => setDisciplineId(e.target.value)}>
+            <option value="">Aucune pour l'instant</option>
+            {disciplines.map((d) => <option key={d.id} value={d.id}>{d.icone} {d.nom}</option>)}
+          </select>
+          <small>Valider cette discipline fera aussi avancer l'objectif.</small>
         </div>
 
         {type === "temps" ? (
