@@ -195,8 +195,9 @@ export default async function LobbyPage() {
     : 0), 0);
   const niveau = Math.floor(totalXP / 300) + 1;
   const xpNiveau = totalXP % 300;
-  const titresNiveau = ["Éclaireur libre", "Faiseur de cap", "Artisan du rythme", "Bâtisseur d’élan", "Architecte de ses jours"];
+  const titresNiveau = ["Éclaireur libre", "Faiseur de cap", "Artisan du rythme", "Bâtisseur d’élan", "Architecte de ses jours", "Pilote de son temps", "Cartographe des possibles", "Gardien de son élan", "Maître de son système", "Légende en mouvement"];
   const titreNiveau = titresNiveau[Math.min(niveau - 1, titresNiveau.length - 1)];
+  const prochainTitre = titresNiveau[niveau] ?? null;
 
   const tachesHoraires = tachesAujourdhui
     .filter((tache) => tache.heure && !tache.fait)
@@ -240,7 +241,7 @@ export default async function LobbyPage() {
         </div>
         <Link className="lobby-profile lobby-xp-profile" href="/rapport" aria-label={`Niveau ${niveau}, ${totalXP} points d'expérience. Voir mon évolution`}>
           <span className="lobby-avatar">✦</span>
-          <span className="lobby-xp-summary"><strong>{totalXP} <small>XP</small></strong><small>{titreNiveau} · niveau {niveau}</small><i><b style={{ width: `${Math.round((xpNiveau / 300) * 100)}%` }} /></i></span>
+          <span className="lobby-xp-summary"><strong>{xpNiveau}<small> / 300 XP</small></strong><small>{prochainTitre ? `Vers ${prochainTitre}` : "Titre maximal atteint"}</small><i><b style={{ width: `${Math.round((xpNiveau / 300) * 100)}%` }} /></i></span>
         </Link>
       </header>
 
@@ -298,7 +299,7 @@ export default async function LobbyPage() {
             <article className="lobby-stat-card"><span className="lobby-stat-icon purple"><IconCompass /></span><div><strong>{faitesAujourdhui}<small> / {tachesAujourdhui.length}</small></strong><span>Missions accomplies</span></div></article>
             <article className="lobby-stat-card"><span className="lobby-stat-icon cyan"><IconFlame /></span><div><strong>{disciplinesDuJour.length}<small> / {disciplines.length}</small></strong><span>Disciplines activées</span></div></article>
             <article className="lobby-stat-card"><span className="lobby-stat-icon gold"><IconWeek /></span><div><strong>{joursActifs}<small> / 7</small></strong><span>Jours avec un pas choisi</span></div></article>
-            <article className="lobby-stat-card lobby-xp-stat"><span className="lobby-stat-icon blue">✦</span><div><strong>{totalXP}<small> XP</small></strong><span>{titreNiveau} · niveau {niveau}</span></div></article>
+            <article className="lobby-stat-card lobby-xp-stat"><span className="lobby-stat-icon blue">✦</span><div><strong>{titreNiveau}</strong><span>{prochainTitre ? `${xpNiveau} / 300 XP vers ${prochainTitre}` : "Titre maximal atteint"}</span><i className="lobby-xp-stat-track" role="progressbar" aria-label={prochainTitre ? `Progression vers ${prochainTitre}` : "Progression maximale"} aria-valuemin={0} aria-valuemax={300} aria-valuenow={prochainTitre ? xpNiveau : 300}><b style={{ width: `${prochainTitre ? Math.round((xpNiveau / 300) * 100) : 100}%` }} /></i></div></article>
           </section>
 
           <section className="lobby-panel lobby-missions-panel" aria-labelledby="lobby-missions-title">
@@ -323,7 +324,9 @@ export default async function LobbyPage() {
 
           <LobbySkillTree branches={branchesCompetences} />
 
-          <section className="lobby-panel lobby-chart-panel" aria-labelledby="lobby-chart-title">
+          <details className="lobby-panel lobby-chart-panel lobby-secondary-details">
+            <summary><span className="lobby-overline">TON HISTOIRE, SANS NOTE NI JUGEMENT</span><strong>Les missions de la semaine</strong><small>{joursActifs} / 7 jours actifs · ouvrir le graphique</small></summary>
+            <div aria-labelledby="lobby-chart-title">
             <div className="lobby-panel-heading"><div><span className="lobby-overline">TON HISTOIRE, SANS NOTE NI JUGEMENT</span><h2 id="lobby-chart-title">Les missions de la semaine</h2></div><Link href="/rapport">Rapport détaillé <span aria-hidden="true">↗</span></Link></div>
             <div className="lobby-chart-summary"><strong>{joursActifs}<span> / 7</span></strong><small>jours où tu as fait un pas pour toi</small></div>
             <div className="lobby-chart-wrap">
@@ -337,7 +340,8 @@ export default async function LobbyPage() {
             </div>
             <div className="lobby-chart-labels">{jours.map((jour) => <span key={jour.date} className={jour.actif ? "active" : ""}>{jour.label}</span>)}</div>
             <p className="lobby-chart-note">Courbe : tâches terminées / tâches posées. Les jours sans tâche restent à zéro; le compteur d'élan inclut aussi les disciplines.</p>
-          </section>
+            </div>
+          </details>
         </div>
 
         <aside className="lobby-side-column" aria-label="Ton compagnon, ton agenda et tes notes">
@@ -347,7 +351,9 @@ export default async function LobbyPage() {
             <div className="lobby-guide-actions"><Link href={prochaineTache ? "/jour" : "/objectifs"}>{prochaineTache ? "Voir cette mission" : "Explorer mes objectifs"} <span aria-hidden="true">→</span></Link><small>Guide déterministe · ses suggestions viennent de tes données</small></div>
           </section>
 
-          <section className="lobby-panel" aria-labelledby="lobby-agenda-title">
+          <details className="lobby-panel lobby-secondary-details">
+            <summary><span className="lobby-overline">LE PARCOURS DU JOUR</span><strong>Agenda & horaires</strong><small>{agendaJour.length} rendez-vous ou tâches planifiées</small></summary>
+            <section aria-labelledby="lobby-agenda-title">
             <div className="lobby-panel-heading"><div><span className="lobby-overline">LE PARCOURS DU JOUR</span><h2 id="lobby-agenda-title">Agenda & horaires</h2></div><IconClock className="lobby-heading-icon" /></div>
             {agendaJour.length ? (
               <ol className="lobby-agenda-list">
@@ -356,13 +362,17 @@ export default async function LobbyPage() {
             ) : <p className="lobby-empty-copy">Aucun rendez-vous ni mission planifiée aujourd'hui. Tes tâches sans horaire restent dans le tableau des missions.</p>}
             {!agendaGoogleDisponible && <div className="lobby-calendar-note"><IconWeek /><span>Agenda Google non connecté ou temporairement indisponible.</span><a href="/api/auth/google/start">Relier l'agenda</a></div>}
             {agendaGoogleDisponible && evenementsGoogle.length === 0 && <p className="lobby-calendar-note"><IconWeek /><span>Agenda Google synchronisé en lecture seule.</span></p>}
-          </section>
+            </section>
+          </details>
 
-          <section className="lobby-panel" aria-labelledby="lobby-note-title">
+          <details className="lobby-panel lobby-secondary-details">
+            <summary><span className="lobby-overline">CHRONIQUE</span><strong>Tes dernières notes</strong><small>{notesRecentes.length} note{notesRecentes.length === 1 ? "" : "s"} récente{notesRecentes.length === 1 ? "" : "s"} · ouvrir</small></summary>
+            <section aria-labelledby="lobby-note-title">
             <div className="lobby-panel-heading"><div><span className="lobby-overline">CHRONIQUE</span><h2 id="lobby-note-title">Tes dernières notes</h2></div><IconBook className="lobby-heading-icon" /></div>
             {notesRecentes.length ? <div className="lobby-notes-list">{notesRecentes.map((entry) => <Link href="/journal" className="lobby-note-entry" key={entry.id}><time>{labelDate(entry.date, { day: "numeric", month: "short" })}</time><span>{entry.texte.length > 145 ? `${entry.texte.slice(0, 145).trimEnd()}…` : entry.texte}</span></Link>)}</div> : <p className="lobby-empty-copy">Aucune note pour l'instant. Ta chronique commence quand tu le décides.</p>}
             <Link className="lobby-note-link" href={notesRecentes.length ? "/journal" : "/jour"}>{notesRecentes.length ? "Ouvrir la chronique" : "Écrire quelques lignes"} <span aria-hidden="true">→</span></Link>
-          </section>
+            </section>
+          </details>
 
           <Link className="lobby-report-card" href="/rapport"><span className="lobby-report-icon"><IconChart /></span><span><strong>Voir ton évolution</strong><small>Des chiffres expliqués, jamais une note sur toi.</small></span><span className="lobby-report-arrow">↗</span></Link>
 

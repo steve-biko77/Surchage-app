@@ -1143,6 +1143,28 @@ body:has(.lobby-root) .sb-item.active::before { box-shadow:0 0 11px rgba(65,151,
 @media (max-width:560px) { .lobby-quest-next { gap:7px; padding:7px; }.lobby-quest-next strong { max-width:20ch; }.lobby-skill-scene { min-height:310px; padding:11px; }.lobby-skill-nodes { gap:15px 26px; }.lobby-skill-node { padding:7px 4px; }.lobby-skill-node>strong { font-size:8px; }.lobby-skill-node>small { font-size:6px; } }
 @media (prefers-reduced-motion:reduce) { body:has(.lobby-root) .sb-item.active,.lobby-quest-orbit,.lobby-tree-core,.lobby-skill-node.active .lobby-skill-node-orb,.lobby-quest-next-signal i,.lobby-tree-signal i { animation:none; } }
 
+/* Les panneaux secondaires se replient pour garder les quêtes au premier plan sur mobile. */
+.lobby-secondary-details { padding: 0; overflow: hidden; }
+.lobby-secondary-details>summary { display: grid; gap: 4px; padding: 15px; cursor: pointer; list-style: none; }
+.lobby-secondary-details>summary::-webkit-details-marker { display: none; }
+.lobby-secondary-details>summary::after { content: "+"; justify-self: end; grid-column: 2; grid-row: 1 / span 3; align-self: center; color: #287eae; font-size: 19px; }
+.lobby-secondary-details[open]>summary::after { content: "−"; }
+.lobby-secondary-details>summary strong { color: #214866; font-size: 13px; }
+.lobby-secondary-details>summary small { color: #68849b; font-size: 9px; }
+.lobby-secondary-details>section,.lobby-secondary-details>[aria-labelledby="lobby-chart-title"] { padding: 0 15px 15px; }
+.lobby-xp-stat div { min-width: 0; flex: 1; }
+.lobby-xp-stat div>strong { display: block; overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.lobby-xp-stat-track { display: block; width: 100%; height: 5px; overflow: hidden; margin-top: 6px; border-radius: 8px; background: #dfedf7; }
+.lobby-xp-stat-track b { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#61afe7,#70d0d5); transition: width .45s ease; }
+@media (max-width:560px) {
+  .lobby-topbar { margin-bottom: 14px; }
+  .lobby-welcome { margin-bottom: 12px; }
+  .lobby-main-quest { min-height: 220px; }
+  .lobby-secondary-details>summary { padding: 12px; }
+  .lobby-secondary-details>section,.lobby-secondary-details>[aria-labelledby="lobby-chart-title"] { padding: 0 12px 12px; }
+  .lobby-xp-stat { grid-column: 1 / -1; }
+}
+
 /* ═══════════════════ Notifications push ═══════════════════ */
 
 .push-bloc {

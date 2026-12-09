@@ -36,12 +36,15 @@ function describeFrequence(m: TacheRecurrente): string {
   return `Chaque ${labels.join(", ")}`;
 }
 
-export default function RecurrentesClient({ initialModeles }: { initialModeles: TacheRecurrente[] }) {
+type ObjectifOption = { id: string; nom: string; discipline: string | null };
+
+export default function RecurrentesClient({ initialModeles, objectifs }: { initialModeles: TacheRecurrente[]; objectifs: ObjectifOption[] }) {
   const router = useRouter();
   const [texte, setTexte] = useState("");
   const [frequence, setFrequence] = useState<Frequence>("journaliere");
   const [joursSemaine, setJoursSemaine] = useState<number[]>([]);
   const [heure, setHeure] = useState("");
+  const [objectifId, setObjectifId] = useState("");
   const [saving, setSaving] = useState(false);
 
   function toggleJour(j: number) {
@@ -67,12 +70,14 @@ export default function RecurrentesClient({ initialModeles }: { initialModeles: 
         frequence,
         joursSemaine: frequence === "hebdomadaire" ? joursSemaine : [],
         heure: heure || null,
+        objectifId: objectifId || null,
       }),
     });
     setTexte("");
     setFrequence("journaliere");
     setJoursSemaine([]);
     setHeure("");
+    setObjectifId("");
     setSaving(false);
     showToast("Tâche récurrente créée");
     router.refresh();
@@ -129,6 +134,11 @@ export default function RecurrentesClient({ initialModeles }: { initialModeles: 
                           {m.heure}
                         </span>
                       )}
+                      {m.objectifId && objectifs.find((objectif) => objectif.id === m.objectifId) && (
+                        <span className="tag">
+                          {objectifs.find((objectif) => objectif.id === m.objectifId)?.discipline ?? "Objectif"}
+                        </span>
+                      )}
                     </div>
                   </div>
                   <button className="del" style={{ opacity: 1 }} onClick={() => supprimer(m.id)} aria-label="Supprimer le modèle">
@@ -168,6 +178,20 @@ export default function RecurrentesClient({ initialModeles }: { initialModeles: 
               value={texte}
               onChange={(e) => setTexte(e.target.value)}
             />
+          </div>
+        </div>
+
+        <div className="row">
+          <div className="field">
+            <label htmlFor="r-objectif">Objectif et discipline</label>
+            <select id="r-objectif" value={objectifId} onChange={(e) => setObjectifId(e.target.value)}>
+              <option value="">Aucun lien</option>
+              {objectifs.map((objectif) => (
+                <option key={objectif.id} value={objectif.id}>
+                  {objectif.discipline ? `${objectif.discipline} · ` : ""}{objectif.nom}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
 
