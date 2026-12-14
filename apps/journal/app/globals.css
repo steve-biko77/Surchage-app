@@ -1600,6 +1600,12 @@ body:has(.lobby-root) .sb-item.active::before { box-shadow:0 0 11px rgba(65,151,
 
 /* Arbre de quêtes : scène en couches, étapes ancrées dans les tâches réelles. */
 .lobby-skill-panel { overflow: hidden; }
+.lobby-tree-3d { position:absolute; z-index:0; inset:0; overflow:hidden; pointer-events:none; opacity:0; transition:opacity .55s ease; }
+.lobby-tree-3d[data-ready="true"] { opacity:1; }
+.lobby-tree-3d canvas { display:block; width:100%; height:100%; }
+.lobby-tree-art.webgl-ready>svg { visibility:hidden; opacity:0; }
+.lobby-tree-art.webgl-ready .lobby-tree-core { animation:treeCorePulse 3.2s ease-in-out infinite; }
+.lobby-tree-level { z-index:2; }
 .lobby-skill-layout { grid-template-columns:minmax(0,1.08fr) minmax(260px,.92fr); gap:14px; }
 .lobby-skill-scene {
   min-height:390px; border-color:#c5e1f3;
@@ -1657,6 +1663,7 @@ body:has(.lobby-root) .sb-item.active::before { box-shadow:0 0 11px rgba(65,151,
 @keyframes treeHalo { from { opacity:.48; transform:scale(.94); } to { opacity:.9; transform:scale(1.04); } }
 @keyframes leafGlow { from { opacity:.75; filter:drop-shadow(0 0 4px rgba(72,166,123,.3)); } to { opacity:1; filter:drop-shadow(0 0 9px rgba(72,166,123,.68)); } }
 @keyframes questSignal { 50% { box-shadow:0 0 15px rgba(70,174,211,.36); } }
+@keyframes treeCorePulse { 50% { box-shadow:0 0 0 10px rgba(208,241,249,.32),0 0 30px rgba(77,169,193,.42),inset -5px -7px 12px rgba(75,148,174,.12); } }
 @media (max-width:760px) {
   .lobby-skill-layout { grid-template-columns:minmax(0,1fr); }
   .lobby-skill-scene { min-height:320px; }
@@ -1670,5 +1677,5 @@ body:has(.lobby-root) .sb-item.active::before { box-shadow:0 0 11px rgba(65,151,
   .lobby-skill-route { padding:8px; }
 }
 @media (prefers-reduced-motion:reduce) {
-  .lobby-tree-halo,.lobby-tree-art .tree-crown,.lobby-tree-art .tree-leaf,.lobby-skill-route li.current .lobby-skill-quest-state { animation:none; }
+  .lobby-tree-halo,.lobby-tree-art .tree-crown,.lobby-tree-art .tree-leaf,.lobby-tree-art.webgl-ready .lobby-tree-core,.lobby-skill-route li.current .lobby-skill-quest-state { animation:none; }
 }

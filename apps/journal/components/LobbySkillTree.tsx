@@ -1,8 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { Check, LockKeyhole, Sparkles } from "lucide-react";
+
+const LobbyTree3D = dynamic(() => import("./LobbyTree3D"), { ssr: false });
 
 export type BrancheCompetence = {
   id: string;
@@ -36,6 +39,7 @@ export default function LobbySkillTree({ branches }: { branches: BrancheCompeten
   const [selection, setSelection] = useState(branches[0]?.id ?? "");
   const active = branches.find((branche) => branche.id === selection) ?? branches[0];
   const croissance = Math.min(100, Math.round(branches.reduce((sum, b) => sum + b.joursValides + b.missionsTerminees * 0.6, 0) * 2));
+  const couleursBranches = useMemo(() => branches.map((branche) => branche.couleur), [branches]);
 
   if (branches.length === 0) {
     return (
@@ -57,6 +61,7 @@ export default function LobbySkillTree({ branches }: { branches: BrancheCompeten
         <div className="lobby-skill-scene" role="group" aria-label="Carte des disciplines. Sélectionne une branche pour voir ses quêtes.">
           <div className="lobby-tree-art" aria-hidden="true">
             <div className="lobby-tree-halo" />
+            <LobbyTree3D growth={croissance} branchColors={couleursBranches} />
             <svg viewBox="0 0 640 330" preserveAspectRatio="none">
               <defs>
                 <linearGradient id="tree-trunk" x1="0" x2="1"><stop stopColor="#8b704f"/><stop offset=".48" stopColor="#b28a5c"/><stop offset="1" stopColor="#557c68"/></linearGradient>
@@ -133,7 +138,7 @@ export default function LobbySkillTree({ branches }: { branches: BrancheCompeten
           </aside>
         )}
       </div>
-      <p className="lobby-skill-footnote">Quêtes reliées à tes vraies tâches et objectifs. Une prochaine étape s’ouvre sur chaque parcours; les étapes terminées restent visibles dans ton historique.</p>
+      <p className="lobby-skill-footnote">Arbre 3D original qui grandit avec ton activité. Quêtes reliées à tes tâches et objectifs; les étapes terminées restent visibles dans ton historique.</p>
     </section>
   );
 }

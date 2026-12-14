@@ -124,6 +124,7 @@ export default async function LobbyPage() {
       const objectif = tache.objectifId ? objectifParId.get(tache.objectifId) : null;
       return tache.disciplineId === discipline.id || objectif?.disciplineId === discipline.id;
     });
+    const missionsActives = missionsLiees.filter((tache) => !tache.ignoree);
     const parcours = new Map<string, { id: string; nom: string; missions: Array<{ id: string; texte: string; date: string; fait: boolean }> }>();
     for (const tache of missionsLiees.filter((item) => !item.ignoree)) {
       const objectif = tache.objectifId ? objectifParId.get(tache.objectifId) : null;
@@ -139,9 +140,9 @@ export default async function LobbyPage() {
       icone: discipline.icone,
       couleur: discipline.couleur,
       joursValides: validations.length,
-      activeAujourdhui: activesDisciplines.has(discipline.id) || missionsLiees.some((tache) => tache.date === today && tache.fait),
-      missionsTerminees: missionsLiees.filter((tache) => tache.fait).length,
-      missionsTotal: missionsLiees.length,
+      activeAujourdhui: activesDisciplines.has(discipline.id) || missionsActives.some((tache) => tache.date === today && tache.fait),
+      missionsTerminees: missionsActives.filter((tache) => tache.fait).length,
+      missionsTotal: missionsActives.length,
       parcours: [...parcours.values()].map((route) => ({
         ...route,
         missions: route.missions.sort((a, b) => a.date.localeCompare(b.date)),
