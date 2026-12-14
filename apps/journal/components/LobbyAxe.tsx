@@ -29,11 +29,15 @@ export default function LobbyAxe({ branches, selectedId }: Props) {
   const sig = branches.map((b) => b.id + b.couleur).join(",");
 
   useEffect(() => {
-    const wrap = wrapRef.current;
-    const cv = canvasRef.current;
-    if (!wrap || !cv) return;
-    const ctx = cv.getContext("2d");
-    if (!ctx) return;
+    const hostEl = wrapRef.current;
+    const canvasEl = canvasRef.current;
+    if (!hostEl || !canvasEl) return;
+    const ctx0 = canvasEl.getContext("2d");
+    if (!ctx0) return;
+    // Rebind en consts non-null pour que le narrowing traverse les closures (frame/resize).
+    const wrap = hostEl;
+    const cv = canvasEl;
+    const ctx = ctx0;
 
     const DPR = Math.min(1.6, window.devicePixelRatio || 1);
     const reduce = window.matchMedia("(prefers-reduced-motion:reduce)").matches;
