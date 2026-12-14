@@ -24,5 +24,10 @@ export async function POST() {
 
   for (const e of res.perimes) await pushSubscriptionsRepository.supprimer(e);
 
-  return NextResponse.json({ envoyes: res.envoyes, perimes: res.perimes.length, erreurs: res.erreurs });
+  return NextResponse.json({
+    abonnements: abos.length,
+    envoyes: res.envoyes,
+    perimes: res.perimes.length,
+    erreurs: res.erreurs,
+  });
 }

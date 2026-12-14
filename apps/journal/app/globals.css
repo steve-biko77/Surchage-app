@@ -1597,3 +1597,78 @@ body:has(.lobby-root) .sb-item.active::before { box-shadow:0 0 11px rgba(65,151,
   .panel-head { flex-wrap: wrap; }
   .panel-head .ph-right { margin-left: 0; width: 100%; justify-content: space-between; }
 }
+
+/* Arbre de quêtes : scène en couches, étapes ancrées dans les tâches réelles. */
+.lobby-skill-panel { overflow: hidden; }
+.lobby-skill-layout { grid-template-columns:minmax(0,1.08fr) minmax(260px,.92fr); gap:14px; }
+.lobby-skill-scene {
+  min-height:390px; border-color:#c5e1f3;
+  background:radial-gradient(ellipse at 50% 62%,rgba(143,211,183,.28),transparent 43%),radial-gradient(ellipse at 50% 100%,rgba(129,185,217,.25),transparent 54%),linear-gradient(180deg,#f5fbff 0%,#e8f6ff 49%,#dcefe9 100%);
+  box-shadow:inset 0 1px 0 #fff,0 13px 34px rgba(62,125,165,.09);
+}
+.lobby-skill-scene::before { opacity:.22; background-size:30px 30px; }
+.lobby-tree-art { transform-style:preserve-3d; }
+.lobby-tree-halo { position:absolute; width:45%; aspect-ratio:1; top:4%; left:27%; border:1px solid rgba(89,158,187,.23); border-radius:50%; background:radial-gradient(circle,rgba(190,232,241,.38),rgba(213,241,247,.08) 57%,transparent 71%); box-shadow:0 0 55px rgba(94,176,194,.13); animation:treeHalo 8s ease-in-out infinite alternate; }
+.lobby-tree-art svg { filter:drop-shadow(0 10px 9px rgba(66,111,97,.14)); transform:translateZ(20px); }
+.lobby-tree-art .tree-root { fill:none; stroke:#83a47d; stroke-width:9; stroke-linecap:round; opacity:.72; }
+.lobby-tree-art .tree-trunk-shadow { stroke:#577b69; stroke-width:22; opacity:.15; transform:translate(5px,7px); }
+.lobby-tree-art .tree-trunk { stroke:url(#tree-trunk); stroke-width:15; stroke-linecap:round; }
+.lobby-tree-art .tree-limb { fill:none; stroke:#76977a; stroke-width:8; stroke-linecap:round; opacity:.92; }
+.lobby-tree-art .tree-crown { animation:treeSway 5s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:center bottom; }
+.lobby-tree-art .tree-crown circle:first-child { fill:url(#tree-crown); stroke:rgba(255,255,255,.62); stroke-width:2; }
+.lobby-tree-art .tree-crown-light { fill:rgba(255,255,255,.45); }
+.lobby-tree-art .crown-1,.lobby-tree-art .leaf-1 { animation-delay:-2s; }
+.lobby-tree-art .crown-2,.lobby-tree-art .leaf-2 { animation-delay:-3.5s; }
+.lobby-tree-art .crown-3,.lobby-tree-art .leaf-3 { animation-delay:-1.25s; }
+.lobby-tree-art .crown-4,.lobby-tree-art .leaf-4 { animation-delay:-4s; }
+.lobby-tree-art .tree-leaf { fill:#54a981; stroke:#e7fff0; stroke-width:3; filter:drop-shadow(0 0 8px rgba(72,166,123,.7)); animation:leafGlow 3s ease-in-out infinite alternate; }
+.lobby-tree-core { top:48%; left:50%; width:64px; height:64px; border:1px solid rgba(255,255,255,.95); color:#2f86ac; background:radial-gradient(circle at 34% 26%,#fff,#dcf6ff 53%,#a6dcf0); box-shadow:0 0 0 7px rgba(208,241,249,.42),0 12px 25px rgba(68,143,169,.25),inset -5px -7px 12px rgba(75,148,174,.12); transform:translate(-50%,-50%) translateZ(40px); }
+.lobby-tree-core b { font-size:21px; text-shadow:0 0 12px rgba(90,188,219,.75); }
+.lobby-tree-core small { font-size:6px; }
+.lobby-tree-level { position:absolute; left:50%; bottom:0; display:flex; align-items:center; gap:5px; padding:5px 9px; border:1px solid rgba(118,177,200,.28); border-radius:999px; color:#397a9b; background:rgba(255,255,255,.7); box-shadow:0 4px 12px rgba(83,137,166,.1); font-size:7px; font-weight:900; letter-spacing:.1em; transform:translateX(-50%) translateZ(24px); }
+.lobby-skill-nodes { gap:16px 70px; transform:rotateX(4deg) rotateY(-5deg) translateZ(12px); }
+.lobby-skill-node { border-color:rgba(143,190,214,.66); background:linear-gradient(145deg,rgba(255,255,255,.95),rgba(232,246,255,.87)); box-shadow:0 10px 20px rgba(50,103,145,.13),inset 0 1px 0 #fff; }
+.lobby-skill-node.active .lobby-skill-node-orb { box-shadow:0 0 0 4px color-mix(in srgb,var(--skill-color) 12%,transparent),0 0 24px color-mix(in srgb,var(--skill-color) 34%,transparent),inset -5px -5px 10px rgba(49,91,121,.08); }
+.lobby-skill-node.selected { background:linear-gradient(145deg,#fff,color-mix(in srgb,var(--skill-color) 10%,#f2faff)); }
+.lobby-skill-detail { max-height:430px; overflow:auto; border-color:#d4e8f4; background:linear-gradient(155deg,#fff 0%,#f3faff 65%,#eaf6f3 100%); box-shadow:inset 0 1px 0 #fff,0 10px 24px rgba(51,112,151,.07); }
+.lobby-skill-quests { width:100%; display:grid; gap:8px; margin:11px 0 8px; }
+.lobby-skill-route { min-width:0; padding:9px; border:1px solid #dcebf4; border-radius:12px; background:rgba(255,255,255,.74); }
+.lobby-skill-route-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:5px; }
+.lobby-skill-route-heading strong { min-width:0; overflow:hidden; color:#315d78; font-size:9px; text-overflow:ellipsis; white-space:nowrap; }
+.lobby-skill-route-heading small { flex:0 0 auto; padding:3px 6px; border-radius:999px; color:#347fa3; background:#e8f6ff; font-size:8px; font-weight:850; }
+.lobby-skill-route ol { display:grid; gap:4px; margin:0; padding:0; list-style:none; }
+.lobby-skill-route li { display:flex; align-items:center; gap:7px; min-width:0; padding:5px 2px; border-top:1px solid #edf3f7; }
+.lobby-skill-quest-state { display:grid; flex:0 0 22px; width:22px; height:22px; place-items:center; border:1px solid #c7dce9; border-radius:7px; color:#6e8fa5; background:#f7fbfe; }
+.lobby-skill-route li.current .lobby-skill-quest-state { border-color:#77bdd9; color:#277ea7; background:#e6f7ff; box-shadow:0 0 11px rgba(70,174,211,.2); animation:questSignal 2s ease-in-out infinite; }
+.lobby-skill-route li.done .lobby-skill-quest-state { border-color:#b9e2cb; color:#358b63; background:#effaf3; }
+.lobby-skill-route li.locked .lobby-skill-quest-state { color:#9aa9b5; background:#f3f6f8; }
+.lobby-skill-quest-copy { display:grid; min-width:0; gap:2px; }
+.lobby-skill-quest-copy strong { overflow:hidden; color:#365b72; font-size:8px; line-height:1.35; text-overflow:ellipsis; }
+.lobby-skill-quest-copy small { color:#8199a8; font-size:7px; }
+.lobby-skill-route li.done .lobby-skill-quest-copy strong { color:#6c8c7c; }
+.lobby-skill-route li.locked .lobby-skill-quest-copy { opacity:.65; }
+.lobby-skill-quest-empty { display:flex; align-items:center; gap:8px; padding:10px; border:1px dashed #b9d8e7; border-radius:11px; color:#6a8799; background:rgba(255,255,255,.56); }
+.lobby-skill-quest-empty>span { font-size:21px; }
+.lobby-skill-quest-empty p { margin:0; font-size:8px; line-height:1.5; }
+.lobby-skill-open { display:flex; align-items:center; justify-content:space-between; width:100%; margin-top:auto; padding:10px 12px; border:1px solid #bfe0f0; border-radius:10px; color:#287da4!important; background:linear-gradient(110deg,#eaf8ff,#f3fbff); font-size:9px!important; font-weight:850; }
+.lobby-skill-open:hover { border-color:#85c1dc; box-shadow:0 5px 14px rgba(60,144,181,.12); }
+.lobby-skill-footnote { line-height:1.5; }
+@keyframes treeSway { from { transform:rotate(-1.5deg) translateY(0); } to { transform:rotate(1.5deg) translateY(-2px); } }
+@keyframes treeHalo { from { opacity:.48; transform:scale(.94); } to { opacity:.9; transform:scale(1.04); } }
+@keyframes leafGlow { from { opacity:.75; filter:drop-shadow(0 0 4px rgba(72,166,123,.3)); } to { opacity:1; filter:drop-shadow(0 0 9px rgba(72,166,123,.68)); } }
+@keyframes questSignal { 50% { box-shadow:0 0 15px rgba(70,174,211,.36); } }
+@media (max-width:760px) {
+  .lobby-skill-layout { grid-template-columns:minmax(0,1fr); }
+  .lobby-skill-scene { min-height:320px; }
+  .lobby-skill-detail { max-height:none; min-height:0; }
+}
+@media (max-width:560px) {
+  .lobby-skill-scene { min-height:290px; padding:10px; }
+  .lobby-skill-nodes { gap:11px 21px; transform:rotateX(2deg) rotateY(-2deg); }
+  .lobby-skill-node-orb { width:38px; height:38px; }
+  .lobby-skill-detail { padding:12px; }
+  .lobby-skill-route { padding:8px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .lobby-tree-halo,.lobby-tree-art .tree-crown,.lobby-tree-art .tree-leaf,.lobby-skill-route li.current .lobby-skill-quest-state { animation:none; }
+}

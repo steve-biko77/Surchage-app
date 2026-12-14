@@ -2,11 +2,9 @@ name: Nudge Journal
 
 on:
   schedule:
-    # Toutes les cinq minutes, toute la journee.
-    #
-    # La cadence n'est pas une tentative de ponctualite : la route envoie ce qui
-    # etait du depuis son dernier passage, donc un retard de l'ordonnanceur
-    # devient une latence et non une perte. Cinq minutes bornent cette latence.
+    # Toutes les cinq minutes, décalees de deux minutes pour eviter le pic
+    # GitHub au debut de chaque heure. Les horaires cron peuvent etre retardes
+    # ou ignores en periode de charge; la route conserve les rappels non livres.
     #
     # Pas de plage horaire ici, volontairement : une tache posee a 4h doit etre
     # rappelee a 4h. C'est la route qui borne les relances d'encouragement a
@@ -14,7 +12,7 @@ on:
     # ce cron n'a donc jamais besoin d'etre ajuste.
     #
     # Le depot est public : les minutes GitHub Actions sont gratuites.
-    - cron: "*/5 * * * *"
+    - cron: "2-59/5 * * * *"
   workflow_dispatch: {}
 
 # Un passage en retard ne doit pas s'empiler sur le suivant.
@@ -25,6 +23,7 @@ concurrency:
 jobs:
   ping:
     runs-on: ubuntu-latest
+    timeout-minutes: 2
     steps:
       - name: Appeler la route de relance et de rappels
         run: |

@@ -49,7 +49,10 @@ export async function POST(req: Request) {
   const rappels = await envoyerRappelsDeTaches(today, maintenant);
   const relance = await envoyerRelanceGenerique(today, maintenant);
 
-  return NextResponse.json({ rappels, relance });
+  // Signale au cron une livraison manquee afin que le passage soit visible
+  // dans GitHub Actions et que le prochain passage retente les taches dues.
+  const livraisonManquee = rappels.dues > 0 && rappels.livraisons === 0;
+  return NextResponse.json({ rappels, relance }, { status: livraisonManquee ? 503 : 200 });
 }
 
 /**
@@ -105,10 +108,9 @@ async function envoyerRappelsDeTaches(
   // Les perimees sont classees sans notification : leur heure est trop loin.
   const aMarquer = perimees.map((t) => t.id);
 
-  // Les dues ne sont marquees QUE si un envoi a ete tente. Sans appareil
-  // abonne, rien n'est parti : les marquer ferait disparaitre le rappel pour
-  // toujours alors qu'il n'a jamais eu lieu.
-  const rappelees = abonnements.length > 0 ? aEnvoyer : [];
+  // Une tentative ne suffit pas : un abonnement peut etre perime ou les cles
+  // VAPID absentes. Sans livraison confirmee, on garde les taches dues en file.
+  const rappelees = livraisons > 0 ? aEnvoyer : [];
   aMarquer.push(...rappelees.map((t) => t.id));
 
   await tachesRepository.marquerRappelsTraites(aMarquer);

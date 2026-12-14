@@ -220,12 +220,25 @@ export default function PushOptIn() {
     try {
       const r = await fetch("/api/push/test", { method: "POST" });
       const j = await r.json().catch(() => ({}));
-      if (r.ok && typeof j.envoyes === "number") setAppareils(j.envoyes);
-      setMessage(
-        r.ok
-          ? `Envoyé à ${j.envoyes} appareil${j.envoyes > 1 ? "s" : ""}.`
-          : j.error || "L'envoi de test a échoué."
-      );
+      if (r.ok && typeof j.envoyes === "number") {
+        setAppareils(typeof j.abonnements === "number" ? j.abonnements : Math.max(0, j.envoyes));
+        if (j.envoyes > 0) {
+          const echecs = (j.erreurs ?? 0) + (j.perimes ?? 0);
+          setMessage(`Test accepté par le service push pour ${j.envoyes}/${j.abonnements ?? j.envoyes} appareil${(j.abonnements ?? j.envoyes) > 1 ? "s" : ""}${echecs ? ` · ${echecs} envoi${echecs > 1 ? "s" : ""} à vérifier` : ""}. Vérifie aussi le centre de notifications.`);
+        } else {
+          if (j.perimes > 0) {
+            setEtat("inactif");
+            setMessage("L'abonnement de cet appareil a expiré. Réactive les notifications pour en créer un nouveau.");
+          } else {
+            setMessage(`Aucune livraison confirmée par le service push${j.erreurs ? ` (${j.erreurs} erreur${j.erreurs > 1 ? "s" : ""})` : ""}. Réessaie dans un instant.`);
+          }
+        }
+        return;
+      }
+      if (r.status === 404) setEtat("inactif");
+      setMessage(j.error || `Test non confirmé (HTTP ${r.status}).`);
+    } catch {
+      setMessage("Le test n'a pas atteint le serveur. Vérifie ta connexion et réessaie.");
     } finally {
       setOccupe(false);
     }
@@ -295,7 +308,7 @@ export default function PushOptIn() {
       <Bell className="push-icone" aria-hidden="true" />
       <div className="push-texte">
         <strong>Reçois tes rappels sur ce téléphone</strong>
-        <p>{message ?? "Une notification quand la journée n'a pas encore été entamée."}</p>
+        <p>{message ?? "Active ici les notifications sur cet appareil, puis utilise « Tester » pour vérifier la livraison. Sur iPhone, ouvre l'app depuis son icône sur l'écran d'accueil."}</p>
       </div>
       <div className="push-actions">
         <button type="button" onClick={activer} disabled={occupe}>
