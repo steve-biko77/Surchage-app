@@ -266,6 +266,10 @@ export const tachesRepository = {
    * lecture honnete -- garder la premiere heure ferait dire au profil
    * d'habitudes qu'une chose a ete faite a un moment ou elle a ete defaite.
    */
+  async setDiscipline(id: string, disciplineId: string | null) {
+    const [row] = await db.update(taches).set({ disciplineId }).where(eq(taches.id, id)).returning();
+    return row ?? null;
+  },
   async setObjectif(id: string, objectifId: string | null) {
     const [row] = await db.update(taches).set({ objectifId }).where(eq(taches.id, id)).returning();
     return row ?? null;
@@ -356,10 +360,12 @@ export const tachesRecurrentesRepository = {
     const [row] = await db.update(tachesRecurrentes).set({ actif }).where(eq(tachesRecurrentes.id, id)).returning();
     return row;
   },
-  async setDiscipline(id: string, disciplineId: string | null) {
+  async setDiscipline(id: string, disciplineId: string | null, depuis: string) {
     const [row] = await db.update(tachesRecurrentes).set({ disciplineId }).where(eq(tachesRecurrentes.id, id)).returning();
     if (!row) return null;
-    await db.update(taches).set({ disciplineId }).where(eq(taches.tacheRecurrenteId, id));
+    await db.update(taches).set({ disciplineId }).where(and(
+      eq(taches.tacheRecurrenteId, id), gte(taches.date, depuis), eq(taches.fait, false)
+    ));
     return row;
   },
   async delete(id: string) {

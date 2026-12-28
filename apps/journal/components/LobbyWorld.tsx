@@ -246,6 +246,6 @@ export default function LobbyWorld({ branches, titre, niveau, xp, prochainTitre,
       {branches.length ? <div className="world-zone-list">{branches.map((b) => <button key={b.id} type="button" aria-pressed={selected === b.id} onClick={() => setSelected(b.id)}><span>{b.icone}</span>{b.nom}</button>)}</div> : <Link href="/disciplines">Ajouter une discipline →</Link>}
       {active && <div className="world-zone-detail" aria-live="polite"><span>{active.missionsTerminees}/{active.missionsTotal} missions validées</span><Link href={mission ? "/jour?date=" + mission.date : "#lobby-competences"}>{mission ? mission.texte : "Voir le parcours"} <ArrowRight size={15}/></Link></div>}
     </div>
-    <a className="world-scroll" href="#lobby-missions">Missions ↓</a>
+    <a className="world-scroll" href="#lobby-objectif">Suivre l’axe ↓</a>
   </section>;
 }

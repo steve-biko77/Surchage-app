@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 650" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#102c48" stop-opacity="0"/><stop offset=".52" stop-color="#4388b1" stop-opacity=".7"/><stop offset="1" stop-color="#142d48" stop-opacity="0"/></linearGradient>
+ <linearGradient id="ridge" x2="0" y2="1"><stop stop-color="#4786aa"/><stop offset="1" stop-color="#122b43" stop-opacity="0"/></linearGradient>
+ <radialGradient id="sun"><stop stop-color="#a8e8ff" stop-opacity=".7"/><stop offset=".2" stop-color="#63c6ff" stop-opacity=".28"/><stop offset="1" stop-color="#48aaff" stop-opacity="0"/></radialGradient>
+ <pattern id="grid" width="48" height="22" patternUnits="userSpaceOnUse"><path d="M0 22L24 0 48 22M0 0L24 22 48 0" fill="none" stroke="#8bd6ff" stroke-opacity=".14" stroke-width="1"/></pattern>
+</defs>
+<path fill="url(#sky)" d="M0 0h1600v650H0z"/>
+<ellipse cx="1040" cy="290" rx="440" ry="180" fill="url(#sun)"/>
+<path d="M0 375L100 329 164 348 260 271 312 305 404 240 478 297 555 262 630 316 734 260 810 303 920 239 1002 292 1112 211 1180 270 1260 230 1340 288 1445 247 1518 306 1600 276V590H0Z" fill="url(#ridge)" opacity=".65"/>
+<path d="M0 411L109 370 180 390 260 316 310 357 404 282 480 346 555 310 631 361 735 306 813 354 921 279 1000 337 1110 259 1182 313 1260 274 1342 329 1443 286 1520 354 1600 316V650H0Z" fill="#204866" opacity=".8"/>
+<path d="M0 411L109 370 180 390 260 316 310 357 404 282 480 346 555 310 631 361 735 306 813 354 921 279 1000 337 1110 259 1182 313 1260 274 1342 329 1443 286 1520 354 1600 316V650H0Z" fill="url(#grid)"/>
+<path d="M0 472L112 408 204 450 320 374 418 441 539 384 655 455 780 384 902 430 1015 355 1126 425 1233 363 1340 425 1457 382 1600 446V650H0Z" fill="#16344d" opacity=".8"/>
+<path d="M0 492Q360 445 720 482T1600 466" fill="none" stroke="#8ddcff" stroke-opacity=".4" stroke-width="2"/>
+</svg>

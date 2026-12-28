@@ -15,7 +15,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     return row ? NextResponse.json(row) : NextResponse.json({ error: "Routine introuvable" }, { status: 404 });
   }
   const { disciplineId } = input;
-  const row = await tachesRecurrentesRepository.setDiscipline(id, disciplineId || null);
+  const row = await tachesRecurrentesRepository.setDiscipline(id, disciplineId || null, todayISO());
   if (!row) return NextResponse.json({ error: "Modèle introuvable" }, { status: 404 });
   return NextResponse.json(row);
 }
