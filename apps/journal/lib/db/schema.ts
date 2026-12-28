@@ -1,4 +1,4 @@
-import { pgTable, text, real, integer, boolean, timestamp, uuid, primaryKey } from "drizzle-orm/pg-core";
+import { pgTable, text, real, integer, boolean, timestamp, uuid, primaryKey, type AnyPgColumn } from "drizzle-orm/pg-core";
 
 // Schema de persistance du module Journal (adapter Postgres, base Neon distincte de Sport).
 
@@ -46,6 +46,7 @@ export const objectifs = pgTable("objectifs", {
   nom: text("nom").notNull(),
   type: text("type").notNull().default("temps"), // "temps" | "metrique"
   disciplineId: uuid("discipline_id").references(() => disciplinesInstances.id),
+  parentId: uuid("parent_id").references((): AnyPgColumn => objectifs.id, { onDelete: "set null" }),
   deadline: text("deadline"), // ISO date string, nullable
   /**
    * Rythme vise : nombre de jours par semaine ou l'on compte avancer sur cet

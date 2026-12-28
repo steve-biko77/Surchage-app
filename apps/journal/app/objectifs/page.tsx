@@ -1,5 +1,5 @@
 export const dynamic = "force-dynamic";
-import { objectifsRepository, tracesRepository, disciplinesRepository } from "@/lib/adapters/repositories";
+import { objectifsRepository, tracesRepository, disciplinesRepository, tachesRepository, tachesRecurrentesRepository } from "@/lib/adapters/repositories";
 import { objectifDepuisRow } from "@/lib/domain/mappers";
 import { todayISO } from "@/lib/domain/services";
 import {
@@ -9,15 +9,18 @@ import {
   semaineDe,
 } from "@/lib/domain/coherence";
 import ObjectifsClient from "@/components/ObjectifsClient";
+import ParcoursObjectifs from "@/components/ParcoursObjectifs";
 
 export default async function ObjectifsPage() {
   const today = todayISO();
   const semaine = semaineDe(today);
 
-  const [rows, traces, disciplines] = await Promise.all([
+  const [rows, traces, disciplines, taches, routines] = await Promise.all([
     objectifsRepository.all(),
     tracesRepository.entreDates(semaine[0], semaine[6]),
     disciplinesRepository.all(),
+    tachesRepository.toutes(),
+    tachesRecurrentesRepository.all(),
   ]);
 
   // La cohérence se recalcule à chaque lecture. Rien n'est stocké : corriger
@@ -36,6 +39,7 @@ export default async function ObjectifsPage() {
     return {
       id: row.id,
       nom: row.nom,
+      parentId: row.parentId,
       disciplineId: row.disciplineId,
       disciplineNom: disciplines.find((d) => d.id === row.disciplineId)?.nom ?? null,
       disciplineIcone: disciplines.find((d) => d.id === row.disciplineId)?.icone ?? null,
@@ -74,6 +78,7 @@ export default async function ObjectifsPage() {
         </div>
       </header>
 
+      <ParcoursObjectifs objectifs={rows} taches={taches} routines={routines} disciplines={disciplines} />
       <ObjectifsClient
         initialObjectifs={objectifs}
         indice={indiceProductivite(coherences.values())}

@@ -5,6 +5,7 @@ import { showToast } from "@/lib/toast";
 import { ProgressRing } from "./charts";
 import Segmented from "./Segmented";
 import DependancesEditor, { type OptionDependance } from "./DependancesEditor";
+import LienObjectif from "./LienObjectif";
 import type { LienDependance } from "@/lib/domain/dependances";
 import {
   IconCheck,
@@ -165,7 +166,7 @@ export default function JourClient({
 
   function TaskRow({ t }: { t: Tache }) {
     const obj = objectifs.find((o) => o.id === t.objectifId);
-    const discipline = disciplines.find((item) => item.id === t.disciplineId);
+    const discipline = disciplines.find((item) => item.id === (t.disciplineId ?? obj?.disciplineId));
     return (
       <div className={`task ${t.fait ? "done" : ""}`}>
         <div
@@ -216,6 +217,7 @@ export default function JourClient({
               )}
             </div>
           )}
+          <LienObjectif id={t.id} type="taches" value={t.objectifId} objectifs={objectifs} />
           <DependancesEditor id={t.id} type="taches" options={optionsDependances} selection={dependances.filter((lien) => lien.sujetId === t.id).map((lien) => lien.prerequisId)} />
         </div>
 
@@ -410,7 +412,7 @@ export default function JourClient({
               </div>
               <div className="field">
                   <label htmlFor="t-objectif">Cette quête fait avancer</label>
-                <select id="t-objectif" value={objectifId} onChange={(e) => { const id = e.target.value; setObjectifId(id); const linked = objectifs.find((o) => o.id === id)?.disciplineId; if (linked) setDisciplineId(linked); }}>
+                <select id="t-objectif" value={objectifId} onChange={(e) => setObjectifId(e.target.value)}>
                   <option value="">Aucun objectif précis</option>
                   {objectifs.map((o) => (
                     <option key={o.id} value={o.id}>
@@ -422,7 +424,7 @@ export default function JourClient({
                 <div className="field">
                   <label htmlFor="t-discipline">Branche de compétence</label>
                   <select id="t-discipline" value={disciplineId} onChange={(e) => setDisciplineId(e.target.value)}>
-                    <option value="">Aucune</option>
+                    <option value="">Hériter de l’objectif</option>
                     {disciplines.map((discipline) => <option key={discipline.id} value={discipline.id}>{discipline.icone} {discipline.nom}</option>)}
                   </select>
                 </div>

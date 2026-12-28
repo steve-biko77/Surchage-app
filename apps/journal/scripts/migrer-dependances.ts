@@ -8,7 +8,9 @@ async function migrer() {
   if (process.env.VERCEL_ENV !== "production" && !(process.env.VERCEL_ENV === "preview" && process.env.DATABASE_URL_PREVIEW)) return;
   const migration = await readFile(resolve(process.cwd(), "drizzle/dependances.sql"), "utf8");
   await db.execute(sql.raw(migration));
-  console.log("Tables des dépendances prêtes.");
+  const structure = await readFile(resolve(process.cwd(), "drizzle/structure-parcours.sql"), "utf8");
+  await db.execute(sql.raw(structure));
+  console.log("Dépendances et structure des parcours prêtes.");
 }
 
 migrer().then(() => process.exit(0)).catch((error: unknown) => {

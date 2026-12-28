@@ -139,6 +139,10 @@ export const objectifsRepository = {
       .returning();
     return row;
   },
+  async setParent(id: string, parentId: string | null) {
+    const [row] = await db.update(objectifs).set({ parentId }).where(eq(objectifs.id, id)).returning();
+    return row;
+  },
   async setDiscipline(id: string, disciplineId: string | null) {
     const [row] = await db.update(objectifs).set({ disciplineId }).where(eq(objectifs.id, id)).returning();
     return row;
@@ -262,6 +266,10 @@ export const tachesRepository = {
    * lecture honnete -- garder la premiere heure ferait dire au profil
    * d'habitudes qu'une chose a ete faite a un moment ou elle a ete defaite.
    */
+  async setObjectif(id: string, objectifId: string | null) {
+    const [row] = await db.update(taches).set({ objectifId }).where(eq(taches.id, id)).returning();
+    return row ?? null;
+  },
   async toggleFait(id: string) {
     const [existant] = await db.select().from(taches).where(eq(taches.id, id));
     if (!existant) throw new Error("Tache introuvable");
@@ -334,6 +342,14 @@ export const tachesRecurrentesRepository = {
     disciplineId?: string | null;
   }) {
     const [row] = await db.insert(tachesRecurrentes).values(input).returning();
+    return row;
+  },
+  async setObjectif(id: string, objectifId: string | null, depuis: string) {
+    const [row] = await db.update(tachesRecurrentes).set({ objectifId }).where(eq(tachesRecurrentes.id, id)).returning();
+    if (!row) return null;
+    await db.update(taches).set({ objectifId }).where(and(
+      eq(taches.tacheRecurrenteId, id), gte(taches.date, depuis), eq(taches.fait, false)
+    ));
     return row;
   },
   async setActif(id: string, actif: boolean) {

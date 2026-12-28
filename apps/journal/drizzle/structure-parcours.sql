@@ -1,0 +1,1 @@
+ALTER TABLE objectifs ADD COLUMN IF NOT EXISTS parent_id uuid REFERENCES objectifs(id) ON DELETE SET NULL;

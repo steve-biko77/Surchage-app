@@ -5,6 +5,7 @@ import { showToast } from "@/lib/toast";
 import Segmented from "./Segmented";
 import { IconRepeat, IconPlus, IconX, IconClock } from "./icons";
 import DependancesEditor from "./DependancesEditor";
+import LienObjectif from "./LienObjectif";
 import type { LienDependance } from "@/lib/domain/dependances";
 
 type Frequence = "journaliere" | "hebdomadaire";
@@ -42,13 +43,13 @@ function describeFrequence(m: TacheRecurrente): string {
 type ObjectifOption = { id: string; nom: string; discipline: string | null };
 type DisciplineOption = { id: string; nom: string; icone: string };
 
-export default function RecurrentesClient({ initialModeles, objectifs, disciplines, dependances }: { initialModeles: TacheRecurrente[]; objectifs: ObjectifOption[]; disciplines: DisciplineOption[]; dependances: LienDependance[] }) {
+export default function RecurrentesClient({ initialObjectifId = "", initialModeles, objectifs, disciplines, dependances }: { initialObjectifId?: string; initialModeles: TacheRecurrente[]; objectifs: ObjectifOption[]; disciplines: DisciplineOption[]; dependances: LienDependance[] }) {
   const router = useRouter();
   const [texte, setTexte] = useState("");
   const [frequence, setFrequence] = useState<Frequence>("journaliere");
   const [joursSemaine, setJoursSemaine] = useState<number[]>([]);
   const [heure, setHeure] = useState("");
-  const [objectifId, setObjectifId] = useState("");
+  const [objectifId, setObjectifId] = useState(initialObjectifId);
   const [disciplineId, setDisciplineId] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -169,6 +170,7 @@ export default function RecurrentesClient({ initialModeles, objectifs, disciplin
                 </div>
 
                 <div style={{ marginTop: 12 }}>
+                  <LienObjectif id={m.id} type="taches-recurrentes" value={m.objectifId} objectifs={objectifs} />
                   <DependancesEditor id={m.id} type="taches-recurrentes" options={initialModeles.map((modele) => ({ id: modele.id, texte: modele.texte }))} selection={dependances.filter((lien) => lien.sujetId === m.id).map((lien) => lien.prerequisId)} />
                   <div className="field" style={{ maxWidth: 340, marginBottom: 10 }}>
                     <label htmlFor={`r-discipline-${m.id}`}>Discipline liée</label>
@@ -229,7 +231,7 @@ export default function RecurrentesClient({ initialModeles, objectifs, disciplin
           <div className="field">
             <label htmlFor="r-discipline">Discipline de la routine</label>
             <select id="r-discipline" value={disciplineId} onChange={(e) => setDisciplineId(e.target.value)}>
-              <option value="">Aucune</option>
+              <option value="">Hériter de l’objectif</option>
               {disciplines.map((discipline) => <option key={discipline.id} value={discipline.id}>{discipline.icone} {discipline.nom}</option>)}
             </select>
           </div>

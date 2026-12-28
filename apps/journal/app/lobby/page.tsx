@@ -18,9 +18,10 @@ import {
 } from "@/lib/domain/services";
 import LobbyMissionList from "@/components/LobbyMissionList";
 import LobbySkillTree from "@/components/LobbySkillTree";
-import LobbyNavigation from "@/components/LobbyNavigation";
+import LobbyWorld from "@/components/LobbyWorld";
 import { dependancesRepository } from "@/lib/adapters/dependances";
 import { prerequisNonTermines } from "@/lib/domain/dependances";
+import { cheminObjectifs, disciplineDuParcours, appartientAuParcours, prochaineAction } from "@/lib/domain/parcours";
 import { lireEvenementsCalendarDuJour } from "@/lib/google/calendar";
 import {
   IconBook,
@@ -129,12 +130,11 @@ export default async function LobbyPage() {
   const branchesCompetences = await Promise.all(disciplines.map(async (discipline) => {
     const validations = await joursValidesRepository.parDiscipline(discipline.id);
     const missionsLiees = toutesTaches.filter((tache) => {
-      const objectif = tache.objectifId ? objectifParId.get(tache.objectifId) : null;
-      return (objectif?.disciplineId ?? tache.disciplineId) === discipline.id;
+      return disciplineDuParcours(tache, objectifs) === discipline.id;
     });
     const missionsActives = missionsLiees.filter((tache) => !tache.ignoree);
     const parcours = new Map<string, { id: string; nom: string; missions: Array<{ id: string; texte: string; date: string; fait: boolean; bloquants: string[] }> }>();
-    for (const objectif of objectifs.filter((item) => item.disciplineId === discipline.id)) {
+    for (const objectif of objectifs.filter((item) => disciplineDuParcours({ id: "", objectifId: item.id, disciplineId: null, tacheRecurrenteId: null, fait: false, ignoree: false }, objectifs) === discipline.id)) {
       parcours.set(objectif.id, { id: objectif.id, nom: objectif.nom, missions: [] });
     }
     for (const tache of missionsLiees.filter((item) => !item.ignoree)) {
@@ -169,22 +169,19 @@ export default async function LobbyPage() {
     return (a.heure ?? "99:99").localeCompare(b.heure ?? "99:99");
   });
 
-  const objectifPrincipal =
-    objectifs.find((objectif) => taches.some((tache) => tache.objectifId === objectif.id && !tache.fait)) ??
-    objectifs.find((objectif) => tacheSemaineLiee(objectif.id, tachesSemaine)) ??
-    objectifs[0] ??
-    null;
+  const prochaineTache = prochaineAction(taches, id => blocages(id).length > 0);
+  const cheminActif = cheminObjectifs(prochaineTache?.objectifId ?? null, objectifs);
+  const objectifPrincipal = (cheminActif[0] && objectifParId.get(cheminActif[0].id)) ??
+    objectifs.find((objectif) => tacheSemaineLiee(objectif.id, tachesSemaine)) ?? objectifs.find(o => !o.parentId) ?? null;
   const tachesObjectif = objectifPrincipal
-    ? taches.filter((tache) => tache.objectifId === objectifPrincipal.id)
+    ? taches.filter((tache) => appartientAuParcours(tache.objectifId, objectifPrincipal.id, objectifs))
     : [];
   const objectifsProgression = objectifPrincipal ? progressionObjectif(objectifPrincipal) : null;
 
   const tachesAujourdhui = duJour;
   const faitesAujourdhui = tachesAujourdhui.filter((tache) => tache.fait).length;
-  const restees = taches.filter((tache) => !tache.fait && !tache.ignoree);
-  const prochaineTache = restees.find((tache) => blocages(tache.id).length === 0) ?? null;
   const prochaineEtape = objectifPrincipal
-    ? taches.find((tache) => tache.objectifId === objectifPrincipal.id && !tache.fait && blocages(tache.id).length === 0) ?? null
+    ? taches.find((tache) => appartientAuParcours(tache.objectifId, objectifPrincipal.id, objectifs) && !tache.fait && blocages(tache.id).length === 0) ?? null
     : null;
   const xpProchaineEtape = prochaineEtape
       ? 25 + (prochaineEtape.objectifId ? 15 : 0)
@@ -267,27 +264,10 @@ export default async function LobbyPage() {
 
   return (
     <div className="lobby-root">
-      <header className="lobby-topbar">
-        <div>
-          <div className="lobby-system-label"><span className="lobby-live-dot" /> SYSTÈME PERSONNEL · EN LIGNE</div>
-          <p className="lobby-date">{labelDate(today, { weekday: "long", day: "numeric", month: "long" })}</p>
-        </div>
-        <Link className="lobby-profile lobby-xp-profile" href="/realisations" aria-label={`Niveau ${niveau}, titre ${titreNiveau}, ${totalXP} points d'expérience. Voir mes titres et trophées`}>
-          <span className="lobby-avatar">✦</span>
-          <span className="lobby-xp-summary"><strong>{xpNiveau}<small> / 300 XP</small></strong><small>{prochainTitre ? `Vers ${prochainTitre}` : "Titre maximal atteint"}</small><i><b style={{ width: `${Math.round((xpNiveau / 300) * 100)}%` }} /></i></span>
-        </Link>
-      </header>
-
-      <section className="lobby-welcome">
-        <div>
-          <p className="lobby-eyebrow">{heureAccueil(nowHour)} · le lobby t'attend</p>
-          <h1>Reprendre la main.</h1>
-          <p className="lobby-lead">Choisis ta prochaine quête. Le rythme t'appartient.</p>
-        </div>
-        <Link className="lobby-open-day" href="/jour">Ouvrir ma journée <span aria-hidden="true">↗</span></Link>
-      </section>
-
-      <LobbyNavigation />
+      <LobbyWorld branches={branchesCompetences} titre={titreNiveau} niveau={niveau} xp={xpNiveau}
+        prochainTitre={prochainTitre} objectif={objectifPrincipal?.nom ?? null} progression={objectifsProgression}
+        chemin={cheminActif.map(o => o.nom)}
+        etape={prochaineEtape ? { texte: prochaineEtape.texte, date: prochaineEtape.date, xp: xpProchaineEtape } : null} />
       <div className="lobby-layout">
         <div className="lobby-main-column">
           <section id="lobby-objectif" className="lobby-main-quest" aria-labelledby="lobby-main-quest-title">

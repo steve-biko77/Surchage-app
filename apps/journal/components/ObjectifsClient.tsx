@@ -138,6 +138,7 @@ function CoherenceSemaine({
 type Objectif = {
   id: string;
   nom: string;
+  parentId?: string | null;
   disciplineId?: string | null;
   disciplineNom?: string | null;
   disciplineIcone?: string | null;
@@ -278,6 +279,20 @@ export default function ObjectifsClient({
     router.refresh();
   }
 
+  async function changerParent(id: string, value: string) {
+    const response = await fetch(`/api/objectifs/${id}`, {
+      method: "PATCH", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ parentId: value || null }),
+    });
+    if (!response.ok) {
+      const erreur = await response.json().catch(() => ({}));
+      showToast(erreur.error ?? "Impossible de relier les objectifs");
+      return;
+    }
+    showToast(value ? "Objectifs reliés" : "Lien retiré");
+    router.refresh();
+  }
+
   async function changerDiscipline(id: string, value: string) {
     await fetch(`/api/objectifs/${id}`, {
       method: "PATCH",
@@ -392,6 +407,13 @@ export default function ObjectifsClient({
                   today={today}
                   onRythme={(v) => changerRythme(o.id, v)}
                 />
+                <label className="obj-discipline-link">
+                  <span>Objectif supérieur · ce parcours y contribue</span>
+                  <select value={o.parentId ?? ""} onChange={(e) => changerParent(o.id, e.target.value)} aria-label={`Objectif supérieur de ${o.nom}`}>
+                    <option value="">Objectif autonome</option>
+                    {initialObjectifs.filter(p => p.id !== o.id).map(p => <option key={p.id} value={p.id}>{p.nom}</option>)}
+                  </select>
+                </label>
                 <label className="obj-discipline-link">
                   <span>Discipline qui nourrit cet objectif</span>
                   <select value={o.disciplineId ?? ""} onChange={(e) => changerDiscipline(o.id, e.target.value)} aria-label={`Discipline liée à ${o.nom}`}>

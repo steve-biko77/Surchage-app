@@ -24,7 +24,7 @@ export async function POST(req: Request) {
     texte,
     heure: heure || null,
     objectifId: objectifId || null,
-    disciplineId: objectif?.disciplineId ?? disciplineId ?? null,
+    disciplineId: disciplineId || null,
   });
   return NextResponse.json(row, { status: 201 });
 }

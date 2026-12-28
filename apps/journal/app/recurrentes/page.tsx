@@ -3,7 +3,8 @@ import { disciplinesRepository, objectifsRepository, tachesRecurrentesRepository
 import RecurrentesClient from "@/components/RecurrentesClient";
 import { dependancesRepository } from "@/lib/adapters/dependances";
 
-export default async function RecurrentesPage() {
+export default async function RecurrentesPage({ searchParams }: { searchParams: Promise<{ objectif?: string }> }) {
+  const { objectif: objectifParam } = await searchParams;
   const [rows, objectifs, disciplines, dependances] = await Promise.all([
     tachesRecurrentesRepository.all(),
     objectifsRepository.all(),
@@ -27,6 +28,7 @@ export default async function RecurrentesPage() {
       </header>
 
       <RecurrentesClient
+        initialObjectifId={objectifs.find(o => o.id === objectifParam)?.id ?? ""}
         initialModeles={modeles}
         dependances={dependances}
         disciplines={disciplines.map((discipline) => ({ id: discipline.id, nom: discipline.nom, icone: discipline.icone }))}
