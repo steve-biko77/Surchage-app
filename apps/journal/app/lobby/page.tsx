@@ -1,5 +1,6 @@
 import "./world-viewport.css";
 import "./journey.css";
+import "./cinematic.css";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Lobby — Productivity", description: "Ton espace de jeu personnel et ta progression." };
 
@@ -10,7 +11,6 @@ import {
   notesJourRepository,
   objectifsRepository,
   tachesRepository,
-  tachesRecurrentesRepository,
 } from "@/lib/adapters/repositories";
 import {
   calculerStreak,
@@ -23,11 +23,10 @@ import LobbyMissionList from "@/components/LobbyMissionList";
 import LobbySkillTree from "@/components/LobbySkillTree";
 import LobbyWorld from "@/components/LobbyWorld";
 import LobbyJourney from "@/components/LobbyJourney";
-import AssociationTable from "@/components/AssociationTable";
-import { construireAssociations } from "@/lib/domain/associations";
 import { dependancesRepository } from "@/lib/adapters/dependances";
+import { classerQuetes } from "@/lib/domain/quetes";
 import { prerequisNonTermines } from "@/lib/domain/dependances";
-import { cheminObjectifs, disciplineDuParcours, appartientAuParcours, prochaineAction } from "@/lib/domain/parcours";
+import { cheminObjectifs, disciplineDuParcours, appartientAuParcours } from "@/lib/domain/parcours";
 import { lireEvenementsCalendarDuJour } from "@/lib/google/calendar";
 import {
   IconBook,
@@ -103,8 +102,6 @@ export default async function LobbyPage() {
     disciplinesDuJour,
     toutesTaches,
     dependances,
-    routines,
-    dependancesRoutines,
   ] = await Promise.all([
       tachesRepository.parDate(today),
       tachesRepository.reporteesAvant(today),
@@ -117,8 +114,6 @@ export default async function LobbyPage() {
       joursValidesRepository.disciplinesValideesLe(today),
       tachesRepository.toutes(),
       dependancesRepository.all("tache"),
-      tachesRecurrentesRepository.all(),
-      dependancesRepository.all("recurrente"),
     ]);
 
   // Les rendez-vous Google sont lus à la demande, sans stockage local. Une
@@ -179,7 +174,8 @@ export default async function LobbyPage() {
     return (a.heure ?? "99:99").localeCompare(b.heure ?? "99:99");
   });
 
-  const prochaineTache = prochaineAction(taches, id => blocages(id).length > 0);
+  const conseilsInitiaux = classerQuetes(taches, { aujourdHui:today, objectifs, dependances, objectifPrincipalId:null, bloquee:id => blocages(id).length > 0 });
+  const prochaineTache = conseilsInitiaux[0]?.tache ?? null;
   const cheminActif = cheminObjectifs(prochaineTache?.objectifId ?? null, objectifs);
   const objectifPrincipal = (cheminActif[0] && objectifParId.get(cheminActif[0].id)) ??
     objectifs.find((objectif) => tacheSemaineLiee(objectif.id, tachesSemaine)) ?? objectifs.find(o => !o.parentId) ?? null;
@@ -190,9 +186,8 @@ export default async function LobbyPage() {
 
   const tachesAujourdhui = duJour;
   const faitesAujourdhui = tachesAujourdhui.filter((tache) => tache.fait).length;
-  const prochaineEtape = objectifPrincipal
-    ? taches.find((tache) => appartientAuParcours(tache.objectifId, objectifPrincipal.id, objectifs) && !tache.fait && blocages(tache.id).length === 0) ?? null
-    : null;
+  const conseils = classerQuetes(taches, { aujourdHui:today, objectifs, dependances, objectifPrincipalId:objectifPrincipal?.id ?? null, bloquee:id => blocages(id).length > 0 });
+  const prochaineEtape = conseils.find(c => objectifPrincipal && appartientAuParcours(c.tache.objectifId, objectifPrincipal.id, objectifs))?.tache ?? null;
   const xpProchaineEtape = prochaineEtape
       ? 25 + (prochaineEtape.objectifId ? 15 : 0)
       + (prochaineEtape.disciplineId || (prochaineEtape.objectifId && objectifParId.get(prochaineEtape.objectifId)?.disciplineId) ? 10 : 0)
@@ -272,9 +267,6 @@ export default async function LobbyPage() {
       ? `${objectifPrincipal.valeurActuelle} / ${objectifPrincipal.valeurCible} ${objectifPrincipal.unite ?? ""}`
       : `${tachesObjectif.filter((tache) => tache.fait).length} / ${tachesObjectif.length} quêtes liées`;
 
-  const associationRows = construireAssociations({
-    objectifs, taches:toutesTaches, routines, disciplines, dependances, dependancesRoutines, depuis:start
-  });
 
   return (
     <div className="lobby-root">
@@ -329,8 +321,9 @@ export default async function LobbyPage() {
             <article className="lobby-stat-card lobby-xp-stat"><span className="lobby-stat-icon blue">✦</span><div><strong>{titreNiveau}</strong><span>{xpNiveau} / 300 XP vers {prochainTitre}</span><i className="lobby-xp-stat-track" role="progressbar" aria-label={`Progression vers ${prochainTitre}`} aria-valuemin={0} aria-valuemax={300} aria-valuenow={xpNiveau}><b style={{ width: `${Math.round((xpNiveau / 300) * 100)}%` }} /></i></div></article>
           </section>}{<section className="lobby-panel lobby-missions-panel" aria-labelledby="lobby-missions-title">
             <div className="lobby-panel-heading"><div><span className="lobby-overline">TABLEAU DES MISSIONS</span><h2 id="lobby-missions-title">Aujourd'hui, à ta façon</h2></div><Link href="/jour">Toutes les tâches <span aria-hidden="true">↗</span></Link></div>
+            {conseils[0] && <div className="quest-recommendation"><span>✦ QUÊTE CONSEILLÉE</span><strong>{conseils[0].tache.texte}</strong><p>{conseils[0].raisons.join(" · ")}</p></div>}
             <LobbyMissionList
-              taches={taches.slice(0, 5).map((tache) => ({
+              taches={[...conseils.map(c => c.tache), ...taches.filter(t => !conseils.some(c => c.tache.id === t.id))].slice(0, 5).map((tache) => ({
                 id: tache.id,
                 texte: tache.texte,
                 date: tache.date,
@@ -347,11 +340,7 @@ export default async function LobbyPage() {
             />
             {taches.length > 5 && <Link className="lobby-more-link" href="/jour">Voir les {taches.length - 5} autres missions du jour →</Link>}
           </section>}</>}
-        associations={<AssociationTable rows={associationRows}
-          objectifs={objectifs.map(o => ({ id:o.id, nom:o.nom }))}
-          disciplines={disciplines.map(d => ({ id:d.id, nom:d.nom }))}
-          taches={toutesTaches.map(t => ({ id:t.id, texte:t.texte }))}
-          routines={routines.map(r => ({ id:r.id, texte:r.texte }))} />}
+
       />
       <div className="lobby-layout">
         <div className="lobby-main-column">

@@ -1,182 +1,319 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
-type AxeBranch = { id: string; couleur: string };
-type Props = { branches: AxeBranch[]; selectedId: string; rotation: boolean };
+import * as THREE from "three";
 
-const NFIL = 250;
-const M = 24;
+import CanvasAxe from "./LobbyAxeCanvas";
 
-function hexToRgb(hex: string): [number, number, number] {
-  const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex.trim());
-  if (!m) return [143, 211, 255];
-  let h = m[1];
-  if (h.length === 3) h = h.split("").map((c) => c + c).join("");
-  const n = parseInt(h, 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-}
 
-type Fil = { pts: { x: number; y: number; z: number }[]; disc: string; rgb: [number, number, number]; hue: number; seed: number };
 
-/** Axe vivant : l'arbre de lumiere reconstruit en filaments 3D, colore par discipline. */
-export default function LobbyAxe({ branches, selectedId, rotation }: Props) {
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const selRef = useRef(selectedId);
-  selRef.current = selectedId;
-  const rotationRef = useRef(rotation);
-  rotationRef.current = rotation;
+type Branch = { id:string; couleur:string; joursValides?:number; missionsTerminees?:number };
 
-  const sig = branches.map((b) => b.id + b.couleur).join(",");
+type Props = { branches:Branch[]; selectedId:string; rotation:boolean; onSelect?:(id:string)=>void };
 
-  useEffect(() => {
-    const hostEl = wrapRef.current;
-    const canvasEl = canvasRef.current;
-    if (!hostEl || !canvasEl) return;
-    const ctx0 = canvasEl.getContext("2d");
-    if (!ctx0) return;
-    // Rebind en consts non-null pour que le narrowing traverse les closures (frame/resize).
-    const wrap = hostEl;
-    const cv = canvasEl;
-    const ctx = ctx0;
 
-    const DPR = Math.min(1.6, window.devicePixelRatio || 1);
-    const reduce = window.matchMedia("(prefers-reduced-motion:reduce)").matches;
-    const rnd = (a: number, b: number) => a + Math.random() * (b - a);
-    const list = branches.length ? branches : [{ id: "_", couleur: "#8fd3ff" }];
-    const N = list.length;
-    let W = 0, H = 0, raf = 0, rot = 0, dragging = false, lastX = 0;
-    let visible = true, dernierDessin = 0;
-    let fils: Fil[] = [];
-    const SP: number[] = [];
 
-    function cm(P: { x: number; y: number; z: number }[], m: number) {
-      const out: { x: number; y: number; z: number }[] = [], n = P.length;
-      for (let s = 0; s < n - 1; s++) {
-        const p0 = P[s - 1] || P[s], p1 = P[s], p2 = P[s + 1], p3 = P[s + 2] || P[s + 1];
-        for (let j = 0; j < m; j++) {
-          const t = j / m, t2 = t * t, t3 = t2 * t;
-          out.push({
-            x: 0.5 * ((2 * p1.x) + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3),
-            y: 0.5 * ((2 * p1.y) + (-p0.y + p2.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3),
-            z: 0.5 * ((2 * p1.z) + (-p0.z + p2.z) * t + (2 * p0.z - 5 * p1.z + 4 * p2.z - p3.z) * t2 + (-p0.z + 3 * p1.z - 3 * p2.z + p3.z) * t3),
-          });
-        }
+export default function LobbyAxe({branches,selectedId,rotation,onSelect}:Props) {
+
+  const host=useRef<HTMLDivElement>(null);
+
+  const settings=useRef({branches,selectedId,rotation,onSelect});
+
+  const [fallback,setFallback]=useState(false);
+
+  useEffect(()=>{settings.current={branches,selectedId,rotation,onSelect};},[branches,selectedId,rotation,onSelect]);
+
+  const signature=branches.map(b=>b.id+":"+b.couleur).join("|");
+
+  useEffect(()=>{
+
+    const el=host.current;
+
+    if(!el || fallback) return;
+
+    let renderer:THREE.WebGLRenderer;
+
+    try { renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:"low-power"}); }
+
+    catch { setFallback(true); return; }
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,1.5));
+
+    renderer.setClearColor(0,0);
+
+    renderer.outputColorSpace=THREE.SRGBColorSpace;
+
+    el.appendChild(renderer.domElement);
+
+    const scene=new THREE.Scene(), world=new THREE.Group();
+
+    scene.add(world);
+
+    const camera=new THREE.PerspectiveCamera(36,1,.1,60);
+
+    camera.position.set(0,2.1,10.8); camera.lookAt(0,.1,0);
+
+    scene.add(new THREE.AmbientLight(0xb6e5ff,2.3));
+
+    const key=new THREE.DirectionalLight(0xa6eaff,3); key.position.set(4,6,5); scene.add(key);
+
+    const rim=new THREE.PointLight(0x54bdff,24,18); rim.position.set(-2,1,-2); scene.add(rim);
+
+    const stemGeo=new THREE.CylinderGeometry(.76,1,1,7);
+
+    const leafGeo=new THREE.OctahedronGeometry(1,0);
+
+    const ringGeo=new THREE.TorusGeometry(1,.012,5,80);
+
+    const baseGeo=new THREE.CylinderGeometry(1.48,1.65,.18,32);
+
+    const baseMat=new THREE.MeshStandardMaterial({color:0x173b51,metalness:.65,roughness:.3});
+
+    const base=new THREE.Mesh(baseGeo,baseMat); base.position.y=-2.24; world.add(base);
+
+    const ringMat=new THREE.MeshBasicMaterial({color:0x5bcfff,transparent:true,opacity:.75});
+
+    const ring=new THREE.Mesh(ringGeo,ringMat); ring.rotation.x=Math.PI/2; ring.scale.setScalar(1.5); ring.position.y=-2.13; world.add(ring);
+
+    const materials:THREE.Material[]=[baseMat,ringMat];
+
+    const bark=new THREE.MeshStandardMaterial({color:0x4ca9ce,emissive:0x123e65,emissiveIntensity:1.2,metalness:.45,roughness:.3});
+
+    materials.push(bark);
+
+    type Segment={mesh:THREE.Mesh; start:THREE.Vector3; end:THREE.Vector3; radius:number; from:number; to:number; branch:string};
+
+    const segments:Segment[]=[];
+
+    const leaves:{mesh:THREE.Mesh; at:number; branch:string; size:number}[]=[];
+
+    const pick:THREE.Mesh[]=[];
+
+    const mats=new Map<string,THREE.MeshStandardMaterial>();
+
+    let seed=23;
+
+    const random=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
+
+    const vec=(x:number,y:number,z:number)=>new THREE.Vector3(x,y,z);
+
+    function branchPath(points:THREE.Vector3[], radius:number, count:number, id:string, mat:THREE.Material, start:number, end:number) {
+
+      const curve=new THREE.CatmullRomCurve3(points);
+
+      for(let j=0;j<count;j++){
+
+        const a=curve.getPoint(j/count), b=curve.getPoint((j+1)/count);
+
+        const mesh=new THREE.Mesh(stemGeo,mat); world.add(mesh);
+
+        segments.push({mesh,start:a,end:b,radius:radius*(1-j/count*.7),from:start+(end-start)*j/count,to:start+(end-start)*(j+1)/count,branch:id});
+
       }
-      out.push(P[n - 1]);
-      return out;
+
+      return curve;
+
     }
 
-    function build() {
-      fils = [];
-      for (let i = 0; i < NFIL; i++) {
-        const a = rnd(0, 6.283), rr = rnd(0.25, 0.98);
-        const rx = Math.cos(a) * rr, rz = Math.sin(a) * rr;
-        const a2 = a + rnd(-0.3, 0.3), rr2 = rr * rnd(0.5, 0.72);
-        const trunkA = rnd(0, 6.283), trunkR = rnd(0, 0.06);
-        const tx = Math.cos(trunkA) * trunkR, tz = Math.sin(trunkA) * trunkR;
-        const bAng = rnd(0, 6.283), bR = rnd(0.22, 0.62), tipY = rnd(0.86, 1.12);
-        const tipx = Math.cos(bAng) * bR, tipz = Math.sin(bAng) * bR;
-        const wig = () => rnd(-0.03, 0.03);
-        const P = [
-          { x: rx, y: 0, z: rz },
-          { x: Math.cos(a2) * rr2, y: 0, z: Math.sin(a2) * rr2 },
-          { x: tx, y: 0.20, z: tz },
-          { x: tx, y: 0.46, z: tz },
-          { x: (tx + tipx) * 0.5 + wig(), y: 0.66, z: (tz + tipz) * 0.5 + wig() },
-          { x: tipx, y: tipY, z: tipz },
-        ];
-        const disc = list[Math.min(N - 1, Math.floor((bAng / 6.283) * N))];
-        fils.push({ pts: cm(P, M), disc: disc.id, rgb: hexToRgb(disc.couleur), hue: rnd(188, 210), seed: rnd(0, 60) });
-      }
-    }
-    function resize() {
-      W = wrap.clientWidth || 1; H = wrap.clientHeight || 1;
-      cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
-      cv.style.width = W + "px"; cv.style.height = H + "px";
-    }
-    function frame(t: number) {
-      raf = requestAnimationFrame(frame);
-      if (!visible || t - dernierDessin < 33) return;
-      dernierDessin = t;
-      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-      ctx.clearRect(0, 0, W, H);
-      if (!dragging && rotationRef.current) rot += 0.0026;
-      const ca = Math.cos(rot), sa = Math.sin(rot);
-      const S = Math.min(W * 0.82, H * 0.6), cx = W / 2, gy = H * 0.74, f = 2.8, cp = Math.cos(0.5), sp = Math.sin(0.5);
-      const sel = selRef.current;
-      ctx.globalCompositeOperation = "lighter";
-      ctx.lineCap = "round";
-      // sol lumineux (plan qui recule)
-      let g = ctx.createRadialGradient(cx, gy, 0, cx, gy, S * 0.95);
-      g.addColorStop(0, "rgba(150,210,255,.24)"); g.addColorStop(.6, "rgba(150,210,255,.07)"); g.addColorStop(1, "rgba(150,210,255,0)");
-      ctx.save(); ctx.translate(cx, gy); ctx.scale(1, 0.4); ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(0, 0, S * 0.95, 0, 6.283); ctx.fill(); ctx.restore();
-      // halo couronne
-      g = ctx.createRadialGradient(cx, gy - S * 0.9, 0, cx, gy - S * 0.9, S * 0.5);
-      g.addColorStop(0, "rgba(205,240,255,.18)"); g.addColorStop(1, "rgba(205,240,255,0)");
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-      for (let i = 0; i < fils.length; i++) {
-        const fl = fils[i], P = fl.pts;
-        let minY = 1e9, maxY = -1e9, zsum = 0;
-        for (let k = 0; k < P.length; k++) {
-          const p = P[k];
-          const rx = p.x * ca - p.z * sa, rz0 = p.x * sa + p.z * ca;
-          const y2 = p.y * cp - rz0 * sp, z2 = p.y * sp + rz0 * cp, ps = f / (f + z2);
-          const sx = cx + rx * S * ps, sy = gy - y2 * S * ps;
-          SP[k * 2] = sx; SP[k * 2 + 1] = sy; if (sy < minY) minY = sy; if (sy > maxY) maxY = sy; zsum += z2;
-        }
-        const n = P.length, depth = zsum / n;
-        const fog = Math.max(0.25, Math.min(1, 0.72 - depth * 0.55));
-        const dim = sel && fl.disc !== sel ? 0.16 : 1;
-        const grad = ctx.createLinearGradient(0, maxY, 0, minY);
-        if (sel && fl.disc === sel) {
-          const c = fl.rgb;
-          grad.addColorStop(0, `rgba(${c[0]},${c[1]},${c[2]},0)`);
-          grad.addColorStop(0.15, `rgba(${c[0]},${c[1]},${c[2]},.85)`);
-          grad.addColorStop(0.55, `rgba(${(c[0] + 255) >> 1},${(c[1] + 255) >> 1},${(c[2] + 255) >> 1},.92)`);
-          grad.addColorStop(1, "rgba(255,255,255,1)");
-        } else {
-          grad.addColorStop(0, `hsla(${fl.hue},75%,60%,0)`);
-          grad.addColorStop(0.12, `hsla(${fl.hue},78%,62%,.5)`);
-          grad.addColorStop(0.40, "rgba(220,245,255,.9)");
-          grad.addColorStop(1, "rgba(255,255,255,1)");
-        }
-        ctx.strokeStyle = grad; ctx.setLineDash([]); ctx.lineWidth = 5.5; ctx.globalAlpha = 0.09 * fog * dim;
-        ctx.beginPath(); ctx.moveTo(SP[0], SP[1]); for (let k = 1; k < n; k++) ctx.lineTo(SP[k * 2], SP[k * 2 + 1]); ctx.stroke();
-        ctx.lineWidth = 1.7; ctx.globalAlpha = 0.62 * fog * dim;
-        ctx.setLineDash([5, 13]); ctx.lineDashOffset = reduce ? fl.seed : fl.seed - t * 0.05;
-        ctx.beginPath(); ctx.moveTo(SP[0], SP[1]); for (let k = 1; k < n; k++) ctx.lineTo(SP[k * 2], SP[k * 2 + 1]); ctx.stroke();
-      }
-      ctx.setLineDash([]); ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+    branchPath([vec(0,-2.14,0),vec(-.13,-1.3,0),vec(.08,-.6,.03),vec(0,.12,0)],.23,18,"trunk",bark,0,1);
+
+    for(let i=0;i<8;i++){
+
+      const a=i*Math.PI/4;
+
+      branchPath([vec(0,-1.75,0),vec(Math.cos(a)*.6,-2.03,Math.sin(a)*.6),vec(Math.cos(a)*1.3,-2.12,Math.sin(a)*1.3)],.1,6,"trunk",bark,0,1);
+
     }
 
-    resize(); build();
-    const ro = new ResizeObserver(resize); ro.observe(wrap);
-    const io = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; });
-    io.observe(wrap);
-    const onDown = (e: PointerEvent) => { dragging = true; lastX = e.clientX; wrap.setPointerCapture(e.pointerId); };
-    const onMove = (e: PointerEvent) => { if (dragging) { rot += (e.clientX - lastX) * 0.007; lastX = e.clientX; } };
-    const onUp = () => { dragging = false; };
-    wrap.addEventListener("pointerdown", onDown);
-    wrap.addEventListener("pointermove", onMove);
-    wrap.addEventListener("pointercancel", onUp);
-    window.addEventListener("pointerup", onUp);
-    raf = requestAnimationFrame(frame);
-    return () => {
-      cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
-      wrap.removeEventListener("pointerdown", onDown);
-      wrap.removeEventListener("pointermove", onMove);
-      wrap.removeEventListener("pointercancel", onUp);
-      window.removeEventListener("pointerup", onUp);
+    const list=settings.current.branches;
+
+    list.forEach((b,i)=>{
+
+      const color=new THREE.Color(/^#[0-9a-f]{6}$/i.test(b.couleur)?b.couleur:"#65d5ff");
+
+      const mat=new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.75,metalness:.35,roughness:.28});
+
+      mats.set(b.id,mat);materials.push(mat);
+
+      const a=i*Math.PI*2/Math.max(1,list.length)+.4;
+
+      const dir=vec(Math.cos(a),0,Math.sin(a)), side=vec(-Math.sin(a),0,Math.cos(a));
+
+      const origin=vec(0,-.8+(i%3)*.25,0);
+
+      const tip=dir.clone().multiplyScalar(1.55+random()*.35); tip.y=1.5+random()*.8;
+
+      const mid=dir.clone().multiplyScalar(.7); mid.y=.05;
+
+      const curve=branchPath([origin,mid,tip],.13,13,b.id,mat,0,.72);
+
+      for(let j=0;j<4;j++){
+
+        const t=.39+j*.15, from=curve.getPoint(t);
+
+        const end=from.clone().addScaledVector(dir,.38).addScaledVector(side,(j%2?1:-1)*(.38+random()*.28));
+
+        end.y+=.55+random()*.38;
+
+        const bend=from.clone().lerp(end,.55);bend.y-=.1;
+
+        branchPath([from,bend,end],.046,6,b.id,mat,.34+j*.085,.78+j*.065);
+
+        for(let k=0;k<7;k++){
+
+          const mesh=new THREE.Mesh(leafGeo,mat);
+
+          mesh.position.copy(end).addScaledVector(side,(k-1)*.14);
+
+          mesh.position.y+=k===1?.12:0;
+
+          mesh.rotation.set(random(),a,random()*.7);
+
+          mesh.userData.branchId=b.id;
+
+          world.add(mesh);pick.push(mesh);leaves.push({mesh,branch:b.id,at:.78+j*.065,size:.15+random()*.09});
+
+        }
+
+      }
+
+    });
+
+    const dustGeo=new THREE.BufferGeometry(), dust=new Float32Array(180*3);
+
+    for(let i=0;i<180;i++){dust[i*3]=(random()-.5)*5;dust[i*3+1]=random()*5-2.2;dust[i*3+2]=(random()-.5)*4;}
+
+    dustGeo.setAttribute("position",new THREE.BufferAttribute(dust,3));
+
+    const dustMat=new THREE.PointsMaterial({color:0xa8eaff,size:.034,transparent:true,opacity:.75,depthWrite:false});
+
+    materials.push(dustMat);const motes=new THREE.Points(dustGeo,dustMat);world.add(motes);
+
+    const resize=()=>{
+
+      const w=Math.max(1,el.clientWidth),h=Math.max(1,el.clientHeight);
+
+      renderer.setSize(w,h); camera.aspect=w/h;
+
+      camera.position.z=camera.aspect<.9?12.8:10.4;camera.updateProjectionMatrix();
+
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sig]);
 
-  return (
-    <div ref={wrapRef} className="lobby-axe">
-      <canvas ref={canvasRef} className="lobby-axe-canvas" />
-    </div>
-  );
+    const ro=new ResizeObserver(resize);ro.observe(el);resize();
+
+    let visible=false,drag=false,last=0,start=0,angle=0,frame=0,elapsed=0,previous=performance.now();
+
+    const io=new IntersectionObserver(([e])=>{visible=e.isIntersecting;});io.observe(el);
+
+    const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const down=(e:PointerEvent)=>{drag=true;start=last=e.clientX;el.setPointerCapture(e.pointerId);};
+
+    const move=(e:PointerEvent)=>{if(drag){angle+=(e.clientX-last)*.012;last=e.clientX;}};
+
+    const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();
+
+    const up=(e:PointerEvent)=>{
+
+      if(drag && Math.abs(e.clientX-start)<6){
+
+        const r=el.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+
+        ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(pick).find(h=>h.object.visible);
+
+        if(hit) settings.current.onSelect?.(hit.object.userData.branchId as string);
+
+      } drag=false;
+
+    };
+
+    el.addEventListener("pointerdown",down);el.addEventListener("pointermove",move);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
+
+    const growth:Record<string,number>={trunk:0};
+
+    const direction=new THREE.Vector3(),position=new THREE.Vector3(),axis=vec(0,1,0);
+
+    const animate=()=>{
+
+      frame=requestAnimationFrame(animate);
+
+      const now=performance.now(),dt=Math.min(.05,(now-previous)/1000);previous=now;
+
+      if(!visible || document.hidden) return;
+
+      elapsed+=dt;
+
+      if(settings.current.rotation && !reduced.matches && !drag) angle+=dt*.15;
+
+      world.rotation.y=angle;
+
+      growth.trunk=reduced.matches?1:Math.min(1,(growth.trunk??0)+dt*.85);
+
+      for(const b of settings.current.branches){
+
+        const goal=Math.min(1,.48+.52*(1-Math.exp(-((b.joursValides??0)+(b.missionsTerminees??0)*.35)/8)));
+
+        growth[b.id]=reduced.matches?goal:Math.min(goal,(growth[b.id]??0)+dt*.52);
+
+        const mat=mats.get(b.id);
+
+        if(mat) mat.emissiveIntensity=settings.current.selectedId===b.id?1.5:.65;
+
+      }
+
+      for(const s of segments){
+
+        const f=Math.max(0,Math.min(1,((growth[s.branch]??0)-s.from)/(s.to-s.from)));
+
+        s.mesh.visible=f>.001;if(!s.mesh.visible) continue;
+
+        direction.subVectors(s.end,s.start).multiplyScalar(f);
+
+        const len=direction.length();position.copy(s.start).addScaledVector(direction,.5);
+
+        s.mesh.position.copy(position);s.mesh.quaternion.setFromUnitVectors(axis,direction.normalize());
+
+        s.mesh.scale.set(s.radius,len,s.radius);
+
+      }
+
+      for(const l of leaves){
+
+        const f=Math.max(0,Math.min(1,((growth[l.branch]??0)-l.at)/.12));
+
+        l.mesh.visible=f>0;l.mesh.scale.set(l.size*.55*f,l.size*f,l.size*.55*f);
+
+      }
+
+      motes.rotation.y=reduced.matches?0:Math.sin(elapsed*.2)*.12;
+
+      renderer.render(scene,camera);
+
+    };
+
+    animate();
+
+    return()=>{
+
+      cancelAnimationFrame(frame);ro.disconnect();io.disconnect();
+
+      el.removeEventListener("pointerdown",down);el.removeEventListener("pointermove",move);el.removeEventListener("pointerup",up);el.removeEventListener("pointercancel",up);
+
+      [stemGeo,leafGeo,ringGeo,baseGeo,dustGeo].forEach(g=>g.dispose());materials.forEach(m=>m.dispose());
+
+      renderer.dispose();renderer.domElement.remove();
+
+    };
+
+  // Rebuild the scene only when the branch structure changes.
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+
+  },[signature,fallback]);
+
+  if(fallback) return <CanvasAxe branches={branches} selectedId={selectedId} rotation={rotation}/>;
+
+  return <div ref={host} className="lobby-axe lobby-axe-3d" role="img" aria-label="Arbre en volume, glisse pour le tourner à 360 degrés."/>;
+
 }

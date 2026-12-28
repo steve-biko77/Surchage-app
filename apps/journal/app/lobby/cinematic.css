@@ -1,0 +1,81 @@
+/* Le même chemin lumineux traverse le cristal, le sol et les scènes. */
+.journey-hero { z-index:auto; }
+.world-scene .crystal-origin {
+  position:absolute; left:50%; top:45%; width:12px; height:12px;
+  transform:translate(-50%,-50%); pointer-events:none; z-index:2;
+  background:#d9fbff; border-radius:50%;
+  box-shadow:0 0 12px 5px #8cecff,0 0 40px 12px #42c8ff88;
+  animation:crystal-breathe 3s ease-in-out infinite;
+}
+@keyframes crystal-breathe { 50% { opacity:.62; } }
+.journey-axis { z-index:4; }
+.journey-axis-base { stroke:#69bded; stroke-width:1; opacity:.22; }
+.journey-axis-light { stroke:#c2faff; stroke-width:3; filter:drop-shadow(0 0 5px #64e4ff) drop-shadow(0 0 12px #2c9fff); }
+.journey-pulse circle:first-child { fill:#69dcff22; stroke:#9defff88; }
+.journey-pulse circle:nth-child(2) { fill:#91f0ff88; filter:drop-shadow(0 0 9px #79dfff); }
+.journey-pulse circle:last-child { fill:white; }
+.journey-stop { --scene-progress:0; isolation:isolate; }
+.journey-stop::before {
+  inset:0; opacity:1; mask-image:none;
+  background:radial-gradient(ellipse at 75% 15%,#326a8a 0%,#173b56 40%,#0b2138 82%);
+}
+.journey-stop::after {
+  inset:0; opacity:.68; background-size:cover;
+  background-position:center calc(40% + var(--scene-progress) * 35%);
+  mask-image:linear-gradient(180deg,transparent 0%,#000 24%,#000 72%,transparent 100%);
+  transform:scale(1.035);
+}
+.journey-stop-2::before { background:radial-gradient(ellipse at 68% 30%,#285d79,#142f4b 52%,#091d33 90%); }
+.journey-stop-3::before { background:radial-gradient(ellipse at 85% 12%,#255671,#112e49 50%,#091c30 90%); }
+.journey-ground {
+  position:absolute; inset:auto 0 0; height:38%; overflow:hidden; pointer-events:none; z-index:1;
+  background:linear-gradient(180deg,transparent,#102b42bb 48%,#0c2237);
+  mask-image:linear-gradient(180deg,transparent,#000 38%,#000 85%,transparent);
+}
+.journey-ground::before {
+  content:""; position:absolute; inset:-45% -50% -100%;
+  transform:perspective(220px) rotateX(48deg);
+  transform-origin:center 12%;
+  background-image:linear-gradient(#77c9f22b 1px,transparent 1px),linear-gradient(90deg,#77c9f22b 1px,transparent 1px);
+  background-size:60px 32px;
+}
+.journey-pin { width:20px; height:20px; background:#12374e; border-color:#78dfff; box-shadow:0 0 20px #5ad2ff88; }
+.journey-pin i { width:6px; height:6px; background:#c9faff; border-radius:50%; box-shadow:0 0 10px #6ae2ff; }
+.journey-heading { text-shadow:0 3px 24px #081b30; }
+.quest-recommendation {
+  display:grid; gap:4px; padding:16px 19px; margin:0 0 15px; border-radius:14px;
+  border:1px solid #6cccf480; background:radial-gradient(ellipse at top right,#28617d,#112e47 75%);
+  box-shadow:0 0 26px #42bfff18; color:#e7f8ff;
+}
+.quest-recommendation span { font-size:10px; font-weight:800; letter-spacing:.15em; color:#9ce8ff; }
+.quest-recommendation strong { font-size:clamp(17px,2vw,24px); }
+.quest-recommendation p { margin:0; font-size:13px; color:#b5d9ec; }
+@media (prefers-reduced-motion:reduce) {
+  .world-scene .crystal-origin { animation:none; }
+  .journey-stop::after { animation:none; transform:none; }
+}
+.journey-stop::after {
+  background-image:url("/lobby-dawn.svg");
+  background-position:center calc(40% + var(--scene-progress) * 35%);
+  opacity:.75;
+}
+.journey-stop-2::after { opacity:.64; }
+.journey-stop-3::after { opacity:.54; }
+.lobby-axe-3d { bottom:auto; height:72%; }
+.lobby-axe-3d canvas { display:block; width:100%; height:100%; }
+.lobby-skill-scene { min-height:490px; }
+.journey-content .lobby-skill-detail {
+  background:linear-gradient(145deg,#173b53,#10283e); border:1px solid #477791;
+  color:#d5efff;
+}
+.journey-content .lobby-skill-detail h3,.journey-content .lobby-skill-detail strong { color:#e4f6ff; }
+.journey-content .lobby-skill-detail p,.journey-content .lobby-skill-detail small { color:#a9cce0; }
+.journey-axis-base { opacity:.09; }
+@media(max-width:640px) {
+  .lobby-skill-scene { min-height:400px; }
+}
+.lobby-skill-quest-empty { background:#173951; border-color:#497791; color:#b9daee; }
+.journey-content .lobby-skill-open { color:#b8eaff!important; background:#1b4963; border-color:#447a97; }
+.journey-content .lobby-skill-quest-empty p { color:#b9daee; font-size:12px; }
+.journey-content .lobby-skill-detail p,.journey-content .lobby-skill-detail>small { font-size:12px; }
+.journey-content .lobby-skill-detail>.lobby-overline { font-size:10px; }

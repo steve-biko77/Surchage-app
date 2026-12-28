@@ -60,7 +60,7 @@ export default function LobbySkillTree({ branches }: { branches: BrancheCompeten
       </div>
       <div className="lobby-skill-layout">
         <div className="lobby-skill-scene" role="group" aria-label="Carte des disciplines. Sélectionne une branche pour voir ses quêtes.">
-          <LobbyAxe branches={branches.map((b) => ({ id: b.id, couleur: b.couleur }))} selectedId={selection} rotation={rotation} />
+          <LobbyAxe branches={branches.map((b) => ({ id: b.id, couleur: b.couleur, joursValides: b.joursValides, missionsTerminees: b.missionsTerminees }))} selectedId={selection} rotation={rotation} onSelect={setSelection} />
           <span className="lobby-tree-level"><Sparkles size={12} /> NIVEAU {Math.max(1, Math.floor(croissance / 15) + 1)}</span>
           <button type="button" className="lobby-axe-toggle" aria-pressed={rotation} onClick={() => setRotation(!rotation)}>{rotation ? "Pause 360°" : "Tourner à 360°"}</button>
           <div className="lobby-axe-hint">Glisse l’axe pour explorer · sélectionne une zone</div>
@@ -127,7 +127,7 @@ export default function LobbySkillTree({ branches }: { branches: BrancheCompeten
           </aside>
         )}
       </div>
-      <p className="lobby-skill-footnote">Arbre 3D original qui grandit avec ton activité. Quêtes reliées à tes tâches et objectifs; les étapes terminées restent visibles dans ton historique.</p>
+      <p className="lobby-skill-footnote">Les filaments poussent depuis la racine selon tes jours validés et tes missions accomplies. Quêtes reliées à tes tâches et objectifs; les étapes terminées restent visibles dans ton historique.</p>
     </section>
   );
 }

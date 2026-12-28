@@ -81,12 +81,12 @@ function Scene({ color, rotation, reset, branches, selected, onSelect }: {
     ring(2.65, -.55, glow, .16); ring(2.85, .3, gold, -.22);
     const paths: THREE.CatmullRomCurve3[] = [];
     const lineMat = new THREE.LineBasicMaterial({ color: 0x62cfff, transparent: true, opacity: .46, blending: THREE.AdditiveBlending, depthWrite: false });
-    for (let i = 0; i < 32; i++) {
-      const a = i * Math.PI * 2 / 32;
+    for (let i = 0; i < 12; i++) {
+      const a = i * Math.PI * 2 / 12;
       const points: THREE.Vector3[] = [];
       for (let j = 0; j <= 12; j++) {
-        const t = j / 12, r = .34 + Math.sin(t * Math.PI) * (1.35 + (i % 5) * .24), angle = a + t * 1.7;
-        points.push(new THREE.Vector3(Math.cos(angle) * r, -1.5 + t * 4.9, Math.sin(angle) * r));
+        const t = j / 12, r = .34 + Math.sin(t * Math.PI) * (1.05 + (i % 5) * .16), angle = a + t * 1.7;
+        points.push(new THREE.Vector3(Math.cos(angle) * r, -1.5 + t * 3.8, Math.sin(angle) * r));
       }
       const curve = new THREE.CatmullRomCurve3(points); paths.push(curve);
       world.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(55)), lineMat));
@@ -212,6 +212,7 @@ export default function LobbyWorld({ branches, titre, niveau, xp, prochainTitre,
   return <section className="world-lobby" data-motion={rotation ? "on" : "off"} style={{ "--world-accent": color } as React.CSSProperties}>
     <div className="world-atmosphere" aria-hidden="true" />
     <div className="world-scene">
+      <span className="crystal-origin" data-crystal-origin aria-hidden="true"/>
       <div className="world-fallback" aria-hidden="true"><i/><b/><span/></div>
       <Scene color={color} rotation={rotation} reset={reset} branches={branches} selected={selected} onSelect={setSelected} />
       <div className="world-scene-tools">
