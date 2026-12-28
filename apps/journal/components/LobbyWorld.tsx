@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import * as THREE from "three";
+import { DisciplineGlyph, disciplineColor } from "./DisciplineGlyph";
 import { ArrowRight, Compass, Layers3, Pause, Play, RotateCcw, Sparkles } from "lucide-react";
 import type { BrancheCompetence } from "./LobbySkillTree";
 
@@ -214,7 +215,7 @@ export default function LobbyWorld({ branches, titre, niveau, xp, prochainTitre,
   const [reset, setReset] = useState(0);
   const active = branches.find((b) => b.id === selected);
   const mission = active?.parcours.flatMap((p) => p.missions).find((m) => !m.fait && !m.bloquants.length);
-  const color = active && /^#[0-9a-f]{6}$/i.test(active.couleur) ? active.couleur : "#62d5ff";
+  const color = disciplineColor(active?.couleur ?? "");
   useEffect(() => { if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setRotation(false); }, []);
   return <section className="world-lobby" data-motion={rotation ? "on" : "off"} style={{ "--world-accent": color } as React.CSSProperties}>
     <div className="world-atmosphere" aria-hidden="true" />
@@ -251,7 +252,7 @@ export default function LobbyWorld({ branches, titre, niveau, xp, prochainTitre,
     </div>
     <div className="world-zones">
       <div className="world-zone-heading"><span>EXPLORER LES ZONES</span><small>Sélectionne une discipline</small></div>
-      {branches.length ? <div className="world-zone-list">{branches.map((b) => <button key={b.id} type="button" aria-pressed={selected === b.id} onClick={() => setSelected(b.id)}><span>{b.icone}</span>{b.nom}</button>)}</div> : <Link href="/disciplines">Ajouter une discipline →</Link>}
+      {branches.length ? <div className="world-zone-list">{branches.map((b) => <button key={b.id} type="button" aria-pressed={selected === b.id} onClick={() => setSelected(b.id)}><span className="world-zone-glyph"><DisciplineGlyph name={b.nom}/></span><span className="world-zone-name">{b.nom}</span></button>)}</div> : <Link href="/disciplines">Ajouter une discipline →</Link>}
       {active && <div className="world-zone-detail" aria-live="polite"><span>{active.missionsTerminees}/{active.missionsTotal} missions validées</span><Link href={mission ? "/jour?date=" + mission.date : "#lobby-competences"}>{mission ? mission.texte : "Voir le parcours"} <ArrowRight size={15}/></Link></div>}
     </div>
     <a className="world-scroll" href="#lobby-objectif">Suivre l’axe ↓</a>

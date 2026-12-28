@@ -1,0 +1,67 @@
+/* A continuous space behind every chapter. */
+html:has(.journey-world),body:has(.journey-world) {
+  background:#0b1c30;
+  scroll-behavior:auto!important;
+}
+html:has(.journey-world) { overflow-x:clip; }
+body:has(.journey-world)::before { display:none!important; }
+.journey-world { background:transparent; overflow:visible; isolation:isolate; }
+.journey-world::before {
+  background:
+    radial-gradient(ellipse at 75% 20%,#32658a 0%,transparent 42%),
+    radial-gradient(ellipse at 18% 72%,#173b58 0%,transparent 48%),
+    linear-gradient(155deg,#102b43,#0a1a2e 75%);
+  background-size:cover;
+}
+.filament-scene { z-index:1; }
+.journey-hero,.journey-stop-inner { position:relative; z-index:2; }
+.journey-stop { isolation:auto; background:transparent!important; }
+.journey-stop::before,.journey-stop::after,.journey-ground { display:none!important; }
+.journey-stop-inner { animation:none!important; }
+.journey-footer { background:transparent; border-top:0; }
+.world-lobby { background:transparent; min-width:0; }
+.world-zones { min-width:0; }
+.world-zone-list {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));
+  gap:7px; min-width:0;
+}
+.world-zone-list button { min-width:0; display:flex; align-items:center; gap:7px; }
+.world-zone-list .world-zone-glyph,.lobby-skill-node-orb i,.lobby-skill-detail-icon {
+  display:grid; place-items:center; flex-shrink:0;
+}
+.world-zone-list .world-zone-glyph { width:27px; height:27px; }
+.world-zone-list .world-zone-name { font-size:13px; overflow-wrap:anywhere; text-align:left; }
+.lobby-skill-layout { min-width:0; }
+.lobby-skill-scene {
+  display:block; min-height:0; position:relative; min-width:0;
+  padding:clamp(260px,32vw,380px) 12px 12px; overflow:hidden;
+}
+.lobby-axe { inset:0 0 auto; width:100%; height:clamp(260px,32vw,380px); touch-action:pan-y; }
+.lobby-skill-nodes {
+  position:relative; inset:auto; display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(125px,100%),1fr));
+  min-height:0; gap:7px; pointer-events:auto; transform:none;
+}
+.lobby-skill-node {
+  display:flex; justify-content:flex-start; min-width:0; width:100%;
+  padding:8px; gap:6px; position:relative;
+}
+.lobby-skill-node>strong { white-space:normal; overflow-wrap:anywhere; }
+.lobby-skill-detail { max-height:none; overflow:visible; min-width:0; }
+@media(min-width:901px) {
+  .world-lobby { height:auto; min-height:100svh; max-height:none; }
+}
+@media(max-width:900px) {
+  .lobby-skill-layout { grid-template-columns:minmax(0,1fr); }
+}
+@media(max-width:640px) {
+  .world-zone-list { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .lobby-skill-scene { padding-top:260px; }
+  .lobby-axe { height:260px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .journey-world *, .journey-world *::before, .journey-world *::after {
+    scroll-behavior:auto!important; animation-duration:.01ms!important;
+    animation-iteration-count:1!important; transition-duration:.01ms!important;
+  }
+}

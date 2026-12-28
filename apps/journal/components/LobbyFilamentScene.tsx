@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { subscribeLobbyFrame } from "./lobbyScroll";
 
 /** One spatial scene follows the whole lobby. Coordinates are measured in page pixels. */
 export default function LobbyFilamentScene(){
@@ -35,16 +36,15 @@ export default function LobbyFilamentScene(){
     const dustGeo=keep(new THREE.SphereGeometry(1,5,4));
     const motes=Array.from({length:24},()=>{const m=new THREE.Mesh(dustGeo,light);journey.add(m);return m;});
     let seed=73;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
-    const ambientMat=keep(new THREE.LineBasicMaterial({color:0x52cfff,transparent:true,opacity:.12,blending:THREE.AdditiveBlending,depthWrite:false}));
+    const ambientMat=keep(new THREE.LineBasicMaterial({color:0x52cfff,transparent:true,opacity:.075,blending:THREE.AdditiveBlending,depthWrite:false}));
     const orbitMotes:THREE.Mesh[]=[];
     let width=1,height=1;
     const orbital:THREE.Line[]=[];
-    for(let i=0;i<18;i++){
+    for(let i=0;i<8;i++){
       const points:THREE.Vector3[]=[];
-      const phase=rnd()*Math.PI*2;
       for(let j=0;j<=90;j++){
-        const t=j/90,angle=phase+t*Math.PI*(1.1+rnd()*.005);
-        points.push(new THREE.Vector3(Math.cos(angle)*(120+i*12),Math.sin(angle)*(55+i*5),Math.sin(angle*1.3)*65));
+        const t=j/90;
+        points.push(new THREE.Vector3(-120+t*1240,-85-i*83+Math.sin(t*5.2+i*.34)*48,-80+i*4));
       }
       const line=new THREE.Line(keep(new THREE.BufferGeometry().setFromPoints(points)),ambientMat);
       atmosphere.add(line);orbital.push(line);
@@ -54,7 +54,7 @@ export default function LobbyFilamentScene(){
     const dustGeometry=keep(new THREE.BufferGeometry());
     const dustMaterial=keep(new THREE.PointsMaterial({color:0x87d9ff,size:1.6,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false}));
     dustGeometry.setAttribute("position",new THREE.BufferAttribute(dustArray,3));
-    const dust=new THREE.Points(dustGeometry,dustMaterial);atmosphere.add(dust);
+    const dust=new THREE.Points(dustGeometry,dustMaterial);scene.add(dust);
     // Each frame is printed in horizontal layers, with depth visible on its sides.
     const wirePoints:number[]=[];
     const edge=(a:number[],b:number[])=>wirePoints.push(...a,...b);
@@ -80,7 +80,7 @@ export default function LobbyFilamentScene(){
     });
     let tubes:THREE.Mesh[]=[],curve:THREE.CatmullRomCurve3|null=null,segments=320;
     const tubeGeos:THREE.BufferGeometry[]=[];
-    let signature="",frame=0,lastBuild=0,lastTime=0,time=0;
+    let signature="",lastBuild=0,lastTime=0,time=0;
     const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
     const anchors=[...root.querySelectorAll<HTMLElement>("[data-journey-pin]")];
     const origin=root.querySelector<HTMLElement>("[data-crystal-origin]");
@@ -122,7 +122,6 @@ export default function LobbyFilamentScene(){
     const observer=new ResizeObserver(()=>{signature="";});observer.observe(root);
     window.addEventListener("resize",resize);resize();
     const draw=(now:number)=>{
-      frame=requestAnimationFrame(draw);
       if(lastTime && now-lastTime<32) return;
       const dt=Math.min(.05,(now-lastTime)/1000 || 0);lastTime=now;
       if(!reduced.matches) time+=dt;
@@ -168,22 +167,21 @@ export default function LobbyFilamentScene(){
         target.style.setProperty("--print-progress",String(p));
       });
       // Keep box draw ranges independent even though they share the same vertices.
-      atmosphere.position.set(width*.68,-height*.42,0);
-      atmosphere.rotation.z=Math.sin(time*.06)*.06;
+      atmosphere.scale.set(width/1000,height/700,1);
+      atmosphere.position.y=-Math.sin(window.scrollY/1800)*12;
       orbital.forEach((line,i)=>{
-        line.rotation.z=time*(.008+i*.0007)*(i%2?1:-1);
+        line.position.y=Math.sin(time*.15+i)*5;
         const attr=line.geometry.getAttribute("position");
-        const n=Math.floor(((time*.045+i*.053)%1)*(attr.count-1));
-        orbitMotes[i].position.fromBufferAttribute(attr,n).applyEuler(line.rotation);
-        orbitMotes[i].scale.setScalar(1.4);
+        const n=Math.floor(((time*.025+i*.093)%1)*(attr.count-1));
+        orbitMotes[i].position.fromBufferAttribute(attr,n).add(line.position);
+        orbitMotes[i].scale.setScalar(.85);
+        orbitMotes[i].visible=!reduced.matches;
       });
-      // Dust stays in screen space while the orbital paths drift.
-      dust.position.set(-width*.68,height*.42,0);
       renderer.render(scene,camera);
     };
-    frame=requestAnimationFrame(draw);
+    const unsubscribe=subscribeLobbyFrame(draw);
     return()=>{
-      cancelAnimationFrame(frame);observer.disconnect();window.removeEventListener("resize",resize);
+      unsubscribe();observer.disconnect();window.removeEventListener("resize",resize);
       tubeGeos.forEach(g=>g.dispose());resources.forEach(r=>r.dispose());
       root.querySelectorAll<HTMLElement>("[style*='--print-progress']").forEach(t=>t.style.removeProperty("--print-progress"));
       renderer.dispose();renderer.domElement.remove();

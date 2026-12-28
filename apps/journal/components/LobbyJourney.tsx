@@ -1,5 +1,6 @@
 "use client";
 import LobbyFilamentScene from "./LobbyFilamentScene";
+import { subscribeLobbyFrame } from "./lobbyScroll";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 const chapters = [["lobby-hero","Cristal"],["lobby-objectif","Quête"],["lobby-competences","Compétences"],["lobby-missions","Missions"]];
@@ -12,9 +13,7 @@ export default function LobbyJourney({ hero, objectif, competences, missions, fo
   useEffect(()=>{
     const el=root.current;
     if(!el) return;
-    let frame=0;
     const update=()=>{
-      frame=0;
       const bounds=el.getBoundingClientRect();
       let chapter=0;
       [...el.querySelectorAll<HTMLElement>("[data-journey-pin]")].forEach((pin,i)=>{
@@ -22,9 +21,10 @@ export default function LobbyJourney({ hero, objectif, competences, missions, fo
       });
       setActive(Math.min(chapters.length-1,chapter));setVisible(bounds.top < -100 && bounds.bottom > window.innerHeight*.3);
     };
-    const schedule=()=>{if(!frame) frame=requestAnimationFrame(update);};
-    window.addEventListener("scroll",schedule,{passive:true});window.addEventListener("resize",schedule);update();
-    return()=>{window.removeEventListener("scroll",schedule);window.removeEventListener("resize",schedule);cancelAnimationFrame(frame);};
+    let last=0;
+    const unsubscribe=subscribeLobbyFrame(now=>{if(now-last>80){last=now;update();}});
+    update();
+    return unsubscribe;
   },[]);
   function stop(id:string,index:number,title:string,description:string,content:ReactNode){
     return <section id={id} data-print-zone className={"journey-stop journey-stop-"+index} aria-labelledby={"journey-title-"+index}>

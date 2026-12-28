@@ -2,6 +2,8 @@ import "./world-viewport.css";
 import "./journey.css";
 import "./cinematic.css";
 import "./filaments.css";
+import "./flow.css";
+import "lenis/dist/lenis.css";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Lobby — Productivity", description: "Ton espace de jeu personnel et ta progression." };
 
@@ -24,6 +26,7 @@ import LobbyMissionList from "@/components/LobbyMissionList";
 import LobbySkillTree from "@/components/LobbySkillTree";
 import LobbyWorld from "@/components/LobbyWorld";
 import LobbyJourney from "@/components/LobbyJourney";
+import { DisciplineGlyph, disciplineColor } from "@/components/DisciplineGlyph";
 import { dependancesRepository } from "@/lib/adapters/dependances";
 import { classerQuetes } from "@/lib/domain/quetes";
 import { prerequisNonTermines } from "@/lib/domain/dependances";
@@ -290,7 +293,7 @@ export default async function LobbyPage() {
                   </p>
                   {objectifPrincipal.disciplineId && disciplineParId.get(objectifPrincipal.disciplineId) && (
                     <span className="lobby-link-tag">
-                      {disciplineParId.get(objectifPrincipal.disciplineId)?.icone} {disciplineParId.get(objectifPrincipal.disciplineId)?.nom}
+                      {disciplineParId.get(objectifPrincipal.disciplineId)?.nom && <DisciplineGlyph name={disciplineParId.get(objectifPrincipal.disciplineId)!.nom} size={15}/>} {disciplineParId.get(objectifPrincipal.disciplineId)?.nom}
                     </span>
                   )}
                   <div className="lobby-goal-progress" aria-label={objectifsProgression === null ? heuresProgression : `${objectifsProgression}%`}>
@@ -396,7 +399,7 @@ export default async function LobbyPage() {
 
           <Link className="lobby-report-card" href="/rapport"><span className="lobby-report-icon"><IconChart /></span><span><strong>Voir ton évolution</strong><small>Des chiffres expliqués, jamais une note sur toi.</small></span><span className="lobby-report-arrow">↗</span></Link>
 
-          {disciplines.length > 0 && <section className="lobby-panel lobby-discipline-panel"><div className="lobby-panel-heading"><div><span className="lobby-overline">ARBRES DE COMPÉTENCES</span><h2>Disciplines du jour</h2></div><Link href="/disciplines">Voir <span aria-hidden="true">↗</span></Link></div><div className="lobby-discipline-list">{disciplines.slice(0, 4).map((discipline) => <span key={discipline.id} className={activesDisciplines.has(discipline.id) ? "lobby-discipline active" : "lobby-discipline"}><i style={{ color: discipline.couleur }}>{discipline.icone}</i>{discipline.nom}<b>{activesDisciplines.has(discipline.id) ? "Activée" : "À explorer"}</b></span>)}</div></section>}
+          {disciplines.length > 0 && <section className="lobby-panel lobby-discipline-panel"><div className="lobby-panel-heading"><div><span className="lobby-overline">ARBRES DE COMPÉTENCES</span><h2>Disciplines du jour</h2></div><Link href="/disciplines">Voir <span aria-hidden="true">↗</span></Link></div><div className="lobby-discipline-list">{disciplines.slice(0, 4).map((discipline) => <span key={discipline.id} className={activesDisciplines.has(discipline.id) ? "lobby-discipline active" : "lobby-discipline"}><i style={{ color: disciplineColor(discipline.couleur) }}><DisciplineGlyph name={discipline.nom}/></i>{discipline.nom}<b>{activesDisciplines.has(discipline.id) ? "Activée" : "À explorer"}</b></span>)}</div></section>}
         </aside>
       </div>}
       />
