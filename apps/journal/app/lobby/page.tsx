@@ -1,6 +1,7 @@
 import "./world-viewport.css";
 import "./journey.css";
 import "./cinematic.css";
+import "./filaments.css";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Lobby — Productivity", description: "Ton espace de jeu personnel et ta progression." };
 
@@ -337,12 +338,11 @@ export default async function LobbyPage() {
                   : tache.objectifId ? disciplineParId.get(objectifParId.get(tache.objectifId)?.disciplineId ?? "")?.nom ?? null : null,
               }))}
               aujourdHui={today}
-            />
-            {taches.length > 5 && <Link className="lobby-more-link" href="/jour">Voir les {taches.length - 5} autres missions du jour →</Link>}
-          </section>}</>}
 
       />
-      <div className="lobby-layout">
+            {taches.length > 5 && <Link className="lobby-more-link" href="/jour">Voir les {taches.length - 5} autres missions du jour →</Link>}
+          </section>}</>}
+        footer={      <div className="lobby-layout">
         <div className="lobby-main-column">
           <details className="lobby-panel lobby-chart-panel lobby-secondary-details">
             <summary><span className="lobby-overline">TON HISTOIRE, SANS NOTE NI JUGEMENT</span><strong>Les missions de la semaine</strong><small>{joursActifs} / 7 jours actifs · ouvrir le graphique</small></summary>
@@ -398,7 +398,9 @@ export default async function LobbyPage() {
 
           {disciplines.length > 0 && <section className="lobby-panel lobby-discipline-panel"><div className="lobby-panel-heading"><div><span className="lobby-overline">ARBRES DE COMPÉTENCES</span><h2>Disciplines du jour</h2></div><Link href="/disciplines">Voir <span aria-hidden="true">↗</span></Link></div><div className="lobby-discipline-list">{disciplines.slice(0, 4).map((discipline) => <span key={discipline.id} className={activesDisciplines.has(discipline.id) ? "lobby-discipline active" : "lobby-discipline"}><i style={{ color: discipline.couleur }}>{discipline.icone}</i>{discipline.nom}<b>{activesDisciplines.has(discipline.id) ? "Activée" : "À explorer"}</b></span>)}</div></section>}
         </aside>
-      </div>
+      </div>}
+      />
+
     </div>
   );
 }

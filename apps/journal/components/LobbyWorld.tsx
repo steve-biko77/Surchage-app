@@ -179,7 +179,14 @@ function Scene({ color, rotation, reset, branches, selected, onSelect }: {
       spriteMat.color.lerp(target, .06); lineMat.color.lerp(target, .06); light.color.lerp(target, .06);
       camera.position.x += ((reduced.matches ? 0 : pointerX) - camera.position.x) * .035;
       camera.position.y += ((2.1 + (reduced.matches ? 0 : -pointerY)) - camera.position.y) * .035;
-      camera.lookAt(0, .05, 0); renderer.render(scene, camera);
+      camera.lookAt(0, .05, 0); camera.updateMatrixWorld();
+      const origin=el.parentElement?.querySelector<HTMLElement>("[data-crystal-origin]");
+      if(origin && paths[0]){
+        const point=world.localToWorld(paths[0].getPoint(.42)).project(camera);
+        origin.style.left=((point.x+1)*.5*el.clientWidth)+"px";
+        origin.style.top=((-point.y+1)*.5*el.clientHeight)+"px";
+      }
+      renderer.render(scene, camera);
     };
     animate();
     return () => {
