@@ -77,7 +77,7 @@ export default function LobbySkillTree({ branches }: { branches: BrancheCompeten
                   aria-pressed={selection === branche.id}
                   onClick={() => setSelection(branche.id)}
                 >
-                  <span className="lobby-zone-label">ZONE {String(index + 1).padStart(2, "0")}</span>
+                  <span className="lobby-zone-label" aria-label={`Zone ${index + 1}`}>Z{String(index + 1).padStart(2, "0")}</span>
                   <span className="lobby-skill-node-orb"><i>{branche.icone}</i><b>Lv.{niveau}</b></span>
                   <strong>{branche.nom}</strong>
                   <span className="lobby-skill-node-track"><i style={{ width: `${progression}%` }} /></span>

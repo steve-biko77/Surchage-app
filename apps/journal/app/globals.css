@@ -1712,8 +1712,10 @@ body:has(.lobby-root) .sb-item.active::before { box-shadow:0 0 11px rgba(65,151,
 .lobby-axe-toggle { position:absolute; z-index:4; top:10px; right:12px; min-height:34px; padding:6px 12px; border:1px solid #426581; border-radius:20px; color:#d5ecff; background:#14263a; font-size:11px; font-weight:800; cursor:pointer; }
 .lobby-axe-toggle[aria-pressed="true"] { border-color:#64b7e5; box-shadow:0 0 16px #3999d548; }
 .lobby-tree-level { left:12px; right:auto; }
-.lobby-axe-hint { top:15px; }
+.lobby-axe-hint { top:54px; }
 .lobby-skill-node { border-left:3px solid var(--skill-color); }
+.lobby-skill-node.selected { background:color-mix(in srgb,var(--skill-color) 20%,#101a2b); }
+.lobby-skill-node.selected > strong,.lobby-skill-node.selected .lobby-zone-label { color:#f3f8ff; }
 .lobby-skill-node .lobby-skill-zone-label { display:inline; color:#a9c5db; font-size:9px; font-weight:850; }
 .lobby-skill-node-orb { width:auto; height:auto; border:0; border-radius:0; }
 .lobby-skill-node-orb b { position:static; padding:0; border:0; color:#bcd8eb; background:none; }
@@ -1736,6 +1738,13 @@ body:has(.lobby-root) .sb-item.active::before { box-shadow:0 0 11px rgba(65,151,
 #lobby-objectif,#lobby-missions,#lobby-competences,#lobby-agenda { scroll-margin-top:16px; }
 @keyframes lobbyAppear { from { opacity:0; transform:translateY(9px); } to { opacity:1; transform:translateY(0); } }
 @media (max-width:560px) { .lobby-destinations { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:560px) {
+  .lobby-skill-scene { min-height:400px; }
+  .lobby-skill-nodes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+  .lobby-skill-node { width:100%; min-width:0; justify-content:center; padding:5px 6px; gap:5px; }
+  .lobby-skill-node-orb b,.lobby-zone-count { display:none; }
+  .lobby-skill-node > strong { overflow:hidden; text-overflow:ellipsis; font-size:11px; }
+}
 @media (max-width:400px) { .lobby-axe-hint { display:none; } }
 @media (prefers-reduced-motion:reduce) {
   .lobby-root .lobby-panel,.lobby-root .lobby-stat-card,.lobby-root .lobby-main-quest { animation:none; }
