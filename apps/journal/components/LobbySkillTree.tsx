@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Check, LockKeyhole, Sparkles } from "lucide-react";
 import LobbyAxe from "./LobbyAxe";
@@ -17,7 +17,7 @@ export type BrancheCompetence = {
   parcours: Array<{
     id: string;
     nom: string;
-    missions: Array<{ id: string; texte: string; date: string; fait: boolean }>;
+    missions: Array<{ id: string; texte: string; date: string; fait: boolean; bloquants: string[] }>;
   }>;
 };
 
@@ -35,6 +35,10 @@ function libelleDate(date: string): string {
 
 export default function LobbySkillTree({ branches }: { branches: BrancheCompetence[] }) {
   const [selection, setSelection] = useState(branches[0]?.id ?? "");
+  const [rotation, setRotation] = useState(true);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setRotation(false);
+  }, []);
   const active = branches.find((branche) => branche.id === selection) ?? branches[0];
   const croissance = Math.min(100, Math.round(branches.reduce((sum, b) => sum + b.joursValides + b.missionsTerminees * 0.6, 0) * 2));
 
@@ -56,11 +60,12 @@ export default function LobbySkillTree({ branches }: { branches: BrancheCompeten
       </div>
       <div className="lobby-skill-layout">
         <div className="lobby-skill-scene" role="group" aria-label="Carte des disciplines. Sélectionne une branche pour voir ses quêtes.">
-          <LobbyAxe branches={branches.map((b) => ({ id: b.id, couleur: b.couleur }))} selectedId={selection} />
+          <LobbyAxe branches={branches.map((b) => ({ id: b.id, couleur: b.couleur }))} selectedId={selection} rotation={rotation} />
           <span className="lobby-tree-level"><Sparkles size={12} /> NIVEAU {Math.max(1, Math.floor(croissance / 15) + 1)}</span>
-          <div className="lobby-axe-hint" aria-hidden="true">Glisse pour tourner l'axe · sélectionne une discipline</div>
+          <button type="button" className="lobby-axe-toggle" aria-pressed={rotation} onClick={() => setRotation(!rotation)}>{rotation ? "Pause 360°" : "Tourner à 360°"}</button>
+          <div className="lobby-axe-hint">Glisse l’axe pour explorer · sélectionne une zone</div>
           <div className="lobby-skill-nodes">
-            {branches.slice(0, 6).map((branche, index) => {
+            {branches.map((branche, index) => {
               const niveau = Math.floor(branche.joursValides / 5) + 1;
               const progression = (branche.joursValides % 5) * 20;
               return (
@@ -72,10 +77,12 @@ export default function LobbySkillTree({ branches }: { branches: BrancheCompeten
                   aria-pressed={selection === branche.id}
                   onClick={() => setSelection(branche.id)}
                 >
+                  <span className="lobby-zone-label">ZONE {String(index + 1).padStart(2, "0")}</span>
                   <span className="lobby-skill-node-orb"><i>{branche.icone}</i><b>Lv.{niveau}</b></span>
                   <strong>{branche.nom}</strong>
                   <span className="lobby-skill-node-track"><i style={{ width: `${progression}%` }} /></span>
                   <small>{progression}/100 vers le rang suivant</small>
+                  <span className="lobby-zone-count">{branche.parcours.length} parcours</span>
                 </button>
               );
             })}
@@ -94,23 +101,23 @@ export default function LobbySkillTree({ branches }: { branches: BrancheCompeten
               {active.parcours.length === 0 ? (
                 <div className="lobby-skill-quest-empty"><span>🌱</span><p>Le sentier est vierge. Ajoute une tâche ou relie un objectif à cette discipline pour faire apparaître ses quêtes.</p></div>
               ) : active.parcours.slice(0, 3).map((parcours) => {
-                const missions = parcours.missions.slice(-5);
-                const prochainIndex = missions.findIndex((mission) => !mission.fait);
+                const missions = [...parcours.missions.filter((mission) => mission.fait).slice(-2), ...parcours.missions.filter((mission) => !mission.fait).slice(0, 5)];
                 return (
                   <section className="lobby-skill-route" key={parcours.id}>
                     <div className="lobby-skill-route-heading"><strong>{parcours.nom}</strong><small>{parcours.missions.filter((m) => m.fait).length}/{parcours.missions.length}</small></div>
                     <ol>
                       {missions.map((mission, index) => {
                         const terminee = mission.fait;
-                        const verrouillee = !terminee && prochainIndex !== -1 && index > prochainIndex;
+                        const verrouillee = !terminee && mission.bloquants.length > 0;
                         return (
                           <li key={mission.id} className={`${terminee ? "done" : ""} ${verrouillee ? "locked" : "current"}`}>
                             <span className="lobby-skill-quest-state" aria-hidden="true">{terminee ? <Check size={12} /> : verrouillee ? <LockKeyhole size={10} /> : <Sparkles size={11} />}</span>
-                            <span className="lobby-skill-quest-copy"><strong>{mission.texte}</strong><small>{terminee ? "Accomplie · " : verrouillee ? "Se débloque après l'étape précédente · " : "Prochaine étape · "}{libelleDate(mission.date)}</small></span>
+                            <span className="lobby-skill-quest-copy"><Link href={`/jour?date=${mission.date}`}><strong>{mission.texte}</strong></Link><small>{terminee ? "Accomplie · " : verrouillee ? `Attend ${mission.bloquants.join(", ")} · ` : "Disponible · "}{libelleDate(mission.date)}</small></span>
                           </li>
                         );
                       })}
                     </ol>
+                    {parcours.missions.length === 0 && <Link className="lobby-skill-link" href={`/jour?objectif=${parcours.id}`}>Ajouter une étape →</Link>}
                   </section>
                 );
               })}

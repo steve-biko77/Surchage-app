@@ -1,6 +1,6 @@
 export const dynamic = "force-dynamic";
 import { NextResponse } from "next/server";
-import { tachesRepository } from "@/lib/adapters/repositories";
+import { objectifsRepository, tachesRepository } from "@/lib/adapters/repositories";
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -17,12 +17,14 @@ export async function POST(req: Request) {
   if (!date || !texte) {
     return NextResponse.json({ error: "date et texte sont requis" }, { status: 400 });
   }
+  const objectif = objectifId ? await objectifsRepository.parId(objectifId) : null;
+  if (objectifId && !objectif) return NextResponse.json({ error: "Objectif introuvable" }, { status: 400 });
   const row = await tachesRepository.create({
     date,
     texte,
     heure: heure || null,
     objectifId: objectifId || null,
-    disciplineId: disciplineId || null,
+    disciplineId: objectif?.disciplineId ?? disciplineId ?? null,
   });
   return NextResponse.json(row, { status: 201 });
 }

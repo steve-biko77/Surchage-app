@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { showToast } from "@/lib/toast";
 import Segmented from "./Segmented";
 import { IconRepeat, IconPlus, IconX, IconClock } from "./icons";
+import DependancesEditor from "./DependancesEditor";
+import type { LienDependance } from "@/lib/domain/dependances";
 
 type Frequence = "journaliere" | "hebdomadaire";
 
@@ -40,7 +42,7 @@ function describeFrequence(m: TacheRecurrente): string {
 type ObjectifOption = { id: string; nom: string; discipline: string | null };
 type DisciplineOption = { id: string; nom: string; icone: string };
 
-export default function RecurrentesClient({ initialModeles, objectifs, disciplines }: { initialModeles: TacheRecurrente[]; objectifs: ObjectifOption[]; disciplines: DisciplineOption[] }) {
+export default function RecurrentesClient({ initialModeles, objectifs, disciplines, dependances }: { initialModeles: TacheRecurrente[]; objectifs: ObjectifOption[]; disciplines: DisciplineOption[]; dependances: LienDependance[] }) {
   const router = useRouter();
   const [texte, setTexte] = useState("");
   const [frequence, setFrequence] = useState<Frequence>("journaliere");
@@ -167,6 +169,7 @@ export default function RecurrentesClient({ initialModeles, objectifs, disciplin
                 </div>
 
                 <div style={{ marginTop: 12 }}>
+                  <DependancesEditor id={m.id} type="taches-recurrentes" options={initialModeles.map((modele) => ({ id: modele.id, texte: modele.texte }))} selection={dependances.filter((lien) => lien.sujetId === m.id).map((lien) => lien.prerequisId)} />
                   <div className="field" style={{ maxWidth: 340, marginBottom: 10 }}>
                     <label htmlFor={`r-discipline-${m.id}`}>Discipline liée</label>
                     <select id={`r-discipline-${m.id}`} value={m.disciplineId ?? ""} onChange={(e) => lierDiscipline(m.id, e.target.value)}>

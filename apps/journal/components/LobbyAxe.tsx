@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 
 type AxeBranch = { id: string; couleur: string };
-type Props = { branches: AxeBranch[]; selectedId: string };
+type Props = { branches: AxeBranch[]; selectedId: string; rotation: boolean };
 
 const NFIL = 250;
 const M = 24;
@@ -20,11 +20,13 @@ function hexToRgb(hex: string): [number, number, number] {
 type Fil = { pts: { x: number; y: number; z: number }[]; disc: string; rgb: [number, number, number]; hue: number; seed: number };
 
 /** Axe vivant : l'arbre de lumiere reconstruit en filaments 3D, colore par discipline. */
-export default function LobbyAxe({ branches, selectedId }: Props) {
+export default function LobbyAxe({ branches, selectedId, rotation }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const selRef = useRef(selectedId);
   selRef.current = selectedId;
+  const rotationRef = useRef(rotation);
+  rotationRef.current = rotation;
 
   const sig = branches.map((b) => b.id + b.couleur).join(",");
 
@@ -45,6 +47,7 @@ export default function LobbyAxe({ branches, selectedId }: Props) {
     const list = branches.length ? branches : [{ id: "_", couleur: "#8fd3ff" }];
     const N = list.length;
     let W = 0, H = 0, raf = 0, rot = 0, dragging = false, lastX = 0;
+    let visible = true, dernierDessin = 0;
     let fils: Fil[] = [];
     const SP: number[] = [];
 
@@ -94,9 +97,12 @@ export default function LobbyAxe({ branches, selectedId }: Props) {
       cv.style.width = W + "px"; cv.style.height = H + "px";
     }
     function frame(t: number) {
+      raf = requestAnimationFrame(frame);
+      if (!visible || t - dernierDessin < 33) return;
+      dernierDessin = t;
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
       ctx.clearRect(0, 0, W, H);
-      if (!dragging && !reduce) rot += 0.0026;
+      if (!dragging && rotationRef.current) rot += 0.0026;
       const ca = Math.cos(rot), sa = Math.sin(rot);
       const S = Math.min(W * 0.82, H * 0.6), cx = W / 2, gy = H * 0.74, f = 2.8, cp = Math.cos(0.5), sp = Math.sin(0.5);
       const sel = selRef.current;
@@ -140,26 +146,29 @@ export default function LobbyAxe({ branches, selectedId }: Props) {
         ctx.strokeStyle = grad; ctx.setLineDash([]); ctx.lineWidth = 5.5; ctx.globalAlpha = 0.09 * fog * dim;
         ctx.beginPath(); ctx.moveTo(SP[0], SP[1]); for (let k = 1; k < n; k++) ctx.lineTo(SP[k * 2], SP[k * 2 + 1]); ctx.stroke();
         ctx.lineWidth = 1.7; ctx.globalAlpha = 0.62 * fog * dim;
-        ctx.setLineDash([5, 13]); ctx.lineDashOffset = fl.seed - t * 0.05;
+        ctx.setLineDash([5, 13]); ctx.lineDashOffset = reduce ? fl.seed : fl.seed - t * 0.05;
         ctx.beginPath(); ctx.moveTo(SP[0], SP[1]); for (let k = 1; k < n; k++) ctx.lineTo(SP[k * 2], SP[k * 2 + 1]); ctx.stroke();
       }
       ctx.setLineDash([]); ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
-      raf = requestAnimationFrame(frame);
     }
 
     resize(); build();
     const ro = new ResizeObserver(resize); ro.observe(wrap);
-    const onDown = (e: PointerEvent) => { dragging = true; lastX = e.clientX; };
+    const io = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; });
+    io.observe(wrap);
+    const onDown = (e: PointerEvent) => { dragging = true; lastX = e.clientX; wrap.setPointerCapture(e.pointerId); };
     const onMove = (e: PointerEvent) => { if (dragging) { rot += (e.clientX - lastX) * 0.007; lastX = e.clientX; } };
     const onUp = () => { dragging = false; };
     wrap.addEventListener("pointerdown", onDown);
     wrap.addEventListener("pointermove", onMove);
+    wrap.addEventListener("pointercancel", onUp);
     window.addEventListener("pointerup", onUp);
     raf = requestAnimationFrame(frame);
     return () => {
-      cancelAnimationFrame(raf); ro.disconnect();
+      cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
       wrap.removeEventListener("pointerdown", onDown);
       wrap.removeEventListener("pointermove", onMove);
+      wrap.removeEventListener("pointercancel", onUp);
       window.removeEventListener("pointerup", onUp);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

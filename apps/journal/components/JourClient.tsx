@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { showToast } from "@/lib/toast";
 import { ProgressRing } from "./charts";
 import Segmented from "./Segmented";
+import DependancesEditor, { type OptionDependance } from "./DependancesEditor";
+import type { LienDependance } from "@/lib/domain/dependances";
 import {
   IconCheck,
   IconX,
@@ -36,6 +38,9 @@ export default function JourClient({
   prevDate,
   nextDate,
   taches,
+  initialObjectifId,
+  optionsDependances,
+  dependances,
   objectifs,
   disciplines,
   noteInitiale,
@@ -46,6 +51,9 @@ export default function JourClient({
   prevDate: string;
   nextDate: string;
   taches: Tache[];
+  initialObjectifId: string;
+  optionsDependances: OptionDependance[];
+  dependances: LienDependance[];
   objectifs: ObjectifOption[];
   disciplines: DisciplineOption[];
   noteInitiale: string;
@@ -60,7 +68,7 @@ export default function JourClient({
   const [mode, setMode] = useState<"checklist" | "planning">("checklist");
   const [texte, setTexte] = useState("");
   const [heure, setHeure] = useState("");
-  const [objectifId, setObjectifId] = useState("");
+  const [objectifId, setObjectifId] = useState(initialObjectifId);
   const [disciplineId, setDisciplineId] = useState("");
   const [saving, setSaving] = useState(false);
   const [justToggled, setJustToggled] = useState<string | null>(null);
@@ -106,7 +114,12 @@ export default function JourClient({
   async function toggle(id: string) {
     setJustToggled(id);
     setTimeout(() => setJustToggled((cur) => (cur === id ? null : cur)), 460);
-    await fetch(`/api/taches/${id}`, { method: "PATCH" });
+    const response = await fetch(`/api/taches/${id}`, { method: "PATCH" });
+    if (!response.ok) {
+      const data = await response.json();
+      showToast(data.error ?? "Impossible de modifier cette tâche");
+      return;
+    }
     router.refresh();
   }
 
@@ -203,6 +216,7 @@ export default function JourClient({
               )}
             </div>
           )}
+          <DependancesEditor id={t.id} type="taches" options={optionsDependances} selection={dependances.filter((lien) => lien.sujetId === t.id).map((lien) => lien.prerequisId)} />
         </div>
 
         {t.heure && <div className="heure">{t.heure}</div>}

@@ -1,6 +1,6 @@
 export const dynamic = "force-dynamic";
 import { NextResponse } from "next/server";
-import { tachesRecurrentesRepository } from "@/lib/adapters/repositories";
+import { objectifsRepository, tachesRecurrentesRepository } from "@/lib/adapters/repositories";
 
 export async function GET() {
   const rows = await tachesRecurrentesRepository.all();
@@ -20,13 +20,15 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "joursSemaine est requis pour une tache hebdomadaire" }, { status: 400 });
   }
 
+  const objectif = objectifId ? await objectifsRepository.parId(objectifId) : null;
+  if (objectifId && !objectif) return NextResponse.json({ error: "Objectif introuvable" }, { status: 400 });
   const row = await tachesRecurrentesRepository.create({
     texte,
     frequence,
     joursSemaine: frequence === "hebdomadaire" ? joursSemaine : [],
     heure: heure || null,
     objectifId: objectifId || null,
-    disciplineId: disciplineId || null,
+    disciplineId: objectif?.disciplineId ?? disciplineId ?? null,
   });
 
   return NextResponse.json(row, { status: 201 });

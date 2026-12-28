@@ -18,6 +18,9 @@ import {
 } from "@/lib/domain/services";
 import LobbyMissionList from "@/components/LobbyMissionList";
 import LobbySkillTree from "@/components/LobbySkillTree";
+import LobbyNavigation from "@/components/LobbyNavigation";
+import { dependancesRepository } from "@/lib/adapters/dependances";
+import { prerequisNonTermines } from "@/lib/domain/dependances";
 import { lireEvenementsCalendarDuJour } from "@/lib/google/calendar";
 import {
   IconBook,
@@ -92,6 +95,7 @@ export default async function LobbyPage() {
     historiqueDisciplines,
     disciplinesDuJour,
     toutesTaches,
+    dependances,
   ] = await Promise.all([
       tachesRepository.parDate(today),
       tachesRepository.reporteesAvant(today),
@@ -103,6 +107,7 @@ export default async function LobbyPage() {
       joursValidesRepository.datesValideesDepuis(decalerDate(today, -400)),
       joursValidesRepository.disciplinesValideesLe(today),
       tachesRepository.toutes(),
+      dependancesRepository.all("tache"),
     ]);
 
   // Les rendez-vous Google sont lus à la demande, sans stockage local. Une
@@ -117,21 +122,28 @@ export default async function LobbyPage() {
 
   const disciplineParId = new Map(disciplines.map((discipline) => [discipline.id, discipline]));
   const objectifParId = new Map(objectifs.map((objectif) => [objectif.id, objectif]));
+  const tacheParId = new Map(toutesTaches.map((tache) => [tache.id, tache]));
+  const faitesIds = new Set(toutesTaches.filter((tache) => tache.fait).map((tache) => tache.id));
+  const blocages = (id: string) => prerequisNonTermines(id, dependances, faitesIds).map((prerequis) => tacheParId.get(prerequis)?.texte ?? "Étape liée");
   const activesDisciplines = new Set(disciplinesDuJour);
   const branchesCompetences = await Promise.all(disciplines.map(async (discipline) => {
     const validations = await joursValidesRepository.parDiscipline(discipline.id);
     const missionsLiees = toutesTaches.filter((tache) => {
       const objectif = tache.objectifId ? objectifParId.get(tache.objectifId) : null;
-      return tache.disciplineId === discipline.id || objectif?.disciplineId === discipline.id;
+      return (objectif?.disciplineId ?? tache.disciplineId) === discipline.id;
     });
     const missionsActives = missionsLiees.filter((tache) => !tache.ignoree);
-    const parcours = new Map<string, { id: string; nom: string; missions: Array<{ id: string; texte: string; date: string; fait: boolean }> }>();
+    const parcours = new Map<string, { id: string; nom: string; missions: Array<{ id: string; texte: string; date: string; fait: boolean; bloquants: string[] }> }>();
+    for (const objectif of objectifs.filter((item) => item.disciplineId === discipline.id)) {
+      parcours.set(objectif.id, { id: objectif.id, nom: objectif.nom, missions: [] });
+    }
     for (const tache of missionsLiees.filter((item) => !item.ignoree)) {
       const objectif = tache.objectifId ? objectifParId.get(tache.objectifId) : null;
       const id = objectif?.id ?? `discipline-${discipline.id}`;
       const nom = objectif?.nom ?? "Quêtes de discipline";
       const route = parcours.get(id) ?? { id, nom, missions: [] };
-      route.missions.push({ id: tache.id, texte: tache.texte, date: tache.date, fait: tache.fait });
+      const bloquants = blocages(tache.id);
+      route.missions.push({ id: tache.id, texte: tache.texte, date: tache.date, fait: tache.fait, bloquants });
       parcours.set(id, route);
     }
     return {
@@ -170,9 +182,9 @@ export default async function LobbyPage() {
   const tachesAujourdhui = duJour;
   const faitesAujourdhui = tachesAujourdhui.filter((tache) => tache.fait).length;
   const restees = taches.filter((tache) => !tache.fait && !tache.ignoree);
-  const prochaineTache = restees[0] ?? null;
+  const prochaineTache = restees.find((tache) => blocages(tache.id).length === 0) ?? null;
   const prochaineEtape = objectifPrincipal
-    ? taches.filter((tache) => tache.objectifId === objectifPrincipal.id && !tache.fait)[0] ?? null
+    ? taches.find((tache) => tache.objectifId === objectifPrincipal.id && !tache.fait && blocages(tache.id).length === 0) ?? null
     : null;
   const xpProchaineEtape = prochaineEtape
       ? 25 + (prochaineEtape.objectifId ? 15 : 0)
@@ -275,9 +287,10 @@ export default async function LobbyPage() {
         <Link className="lobby-open-day" href="/jour">Ouvrir ma journée <span aria-hidden="true">↗</span></Link>
       </section>
 
+      <LobbyNavigation />
       <div className="lobby-layout">
         <div className="lobby-main-column">
-          <section className="lobby-main-quest" aria-labelledby="lobby-main-quest-title">
+          <section id="lobby-objectif" className="lobby-main-quest" aria-labelledby="lobby-main-quest-title">
             <div className="lobby-quest-orbit" aria-hidden="true"><i /><b /><span /></div>
             <div className="lobby-main-quest-copy">
               <div className="lobby-chip"><span /> QUÊTE PRINCIPALE</div>
@@ -323,7 +336,7 @@ export default async function LobbyPage() {
             <article className="lobby-stat-card lobby-xp-stat"><span className="lobby-stat-icon blue">✦</span><div><strong>{titreNiveau}</strong><span>{xpNiveau} / 300 XP vers {prochainTitre}</span><i className="lobby-xp-stat-track" role="progressbar" aria-label={`Progression vers ${prochainTitre}`} aria-valuemin={0} aria-valuemax={300} aria-valuenow={xpNiveau}><b style={{ width: `${Math.round((xpNiveau / 300) * 100)}%` }} /></i></div></article>
           </section>
 
-          <section className="lobby-panel lobby-missions-panel" aria-labelledby="lobby-missions-title">
+          <section id="lobby-missions" className="lobby-panel lobby-missions-panel" aria-labelledby="lobby-missions-title">
             <div className="lobby-panel-heading"><div><span className="lobby-overline">TABLEAU DES MISSIONS</span><h2 id="lobby-missions-title">Aujourd'hui, à ta façon</h2></div><Link href="/jour">Toutes les tâches <span aria-hidden="true">↗</span></Link></div>
             <LobbyMissionList
               taches={taches.slice(0, 5).map((tache) => ({
@@ -332,6 +345,7 @@ export default async function LobbyPage() {
                 date: tache.date,
                 heure: tache.heure,
                 fait: tache.fait,
+                bloquants: blocages(tache.id),
                 ignoree: tache.ignoree,
                 objectif: tache.objectifId ? objectifParId.get(tache.objectifId)?.nom ?? null : null,
                 discipline: tache.disciplineId
@@ -343,7 +357,7 @@ export default async function LobbyPage() {
             {taches.length > 5 && <Link className="lobby-more-link" href="/jour">Voir les {taches.length - 5} autres missions du jour →</Link>}
           </section>
 
-          <LobbySkillTree branches={branchesCompetences} />
+          <div id="lobby-competences"><LobbySkillTree branches={branchesCompetences} /></div>
 
           <details className="lobby-panel lobby-chart-panel lobby-secondary-details">
             <summary><span className="lobby-overline">TON HISTOIRE, SANS NOTE NI JUGEMENT</span><strong>Les missions de la semaine</strong><small>{joursActifs} / 7 jours actifs · ouvrir le graphique</small></summary>
@@ -372,7 +386,7 @@ export default async function LobbyPage() {
             <div className="lobby-guide-actions"><Link href={prochaineTache ? "/jour" : "/objectifs"}>{prochaineTache ? "Voir cette mission" : "Explorer mes objectifs"} <span aria-hidden="true">→</span></Link><small>Guide déterministe · ses suggestions viennent de tes données</small></div>
           </section>
 
-          <details className="lobby-panel lobby-secondary-details">
+          <details id="lobby-agenda" className="lobby-panel lobby-secondary-details">
             <summary><span className="lobby-overline">LE PARCOURS DU JOUR</span><strong>Agenda & horaires</strong><small>{agendaJour.length} rendez-vous ou tâches planifiées</small></summary>
             <section aria-labelledby="lobby-agenda-title">
             <div className="lobby-panel-heading"><div><span className="lobby-overline">LE PARCOURS DU JOUR</span><h2 id="lobby-agenda-title">Agenda & horaires</h2></div><IconClock className="lobby-heading-icon" /></div>

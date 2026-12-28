@@ -16,15 +16,16 @@ import {
 import { materialiserTachesRecurrentes } from "@/lib/domain/recurrence";
 import JourClient from "@/components/JourClient";
 import WidgetAccueil from "@/components/WidgetAccueil";
+import { dependancesRepository } from "@/lib/adapters/dependances";
 
 const LETTRES = ["L", "M", "M", "J", "V", "S", "D"];
 
 export default async function JourPage({
   searchParams,
 }: {
-  searchParams: Promise<{ date?: string }>;
+  searchParams: Promise<{ date?: string; objectif?: string }>;
 }) {
-  const { date: dateParam } = await searchParams;
+  const { date: dateParam, objectif: objectifParam } = await searchParams;
   const date = dateParam || todayISO();
 
   // Filet de securite si le cron horaire n'a pas encore tourne aujourd'hui.
@@ -35,12 +36,14 @@ export default async function JourPage({
   const today = todayISO();
   const estAujourdhui = date === today;
 
-  const [tachesDuJour, reportees, objectifs, note, disciplinesJour] = await Promise.all([
+  const [tachesDuJour, reportees, objectifs, note, disciplinesJour, toutesTaches, dependances] = await Promise.all([
     tachesRepository.parDate(date),
     estAujourdhui ? tachesRepository.reporteesAvant(date) : Promise.resolve([]),
     objectifsRepository.all(),
     notesJourRepository.parDate(date),
     disciplinesRepository.all(),
+    tachesRepository.toutes(),
+    dependancesRepository.all("tache"),
   ]);
 
   // La fusion des taches reportees ne s'applique QUE sur la date du jour reel --
@@ -107,6 +110,9 @@ export default async function JourPage({
         prevDate={decalerDate(date, -1)}
         nextDate={decalerDate(date, 1)}
         taches={taches}
+        initialObjectifId={objectifs.find((o) => o.id === objectifParam)?.id ?? ""}
+        optionsDependances={toutesTaches.slice().sort((a, b) => b.date.localeCompare(a.date)).map((t) => ({ id: t.id, texte: `${t.texte} · ${t.date}` }))}
+        dependances={dependances}
         objectifs={objectifs.map((o) => ({ id: o.id, nom: o.nom, disciplineId: o.disciplineId }))}
         disciplines={disciplinesJour.map((d) => ({ id: d.id, nom: d.nom, icone: d.icone }))}
         noteInitiale={note?.texte ?? ""}

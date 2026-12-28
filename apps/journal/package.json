@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node --import tsx scripts/migrer-dependances.ts",
     "start": "next start",
     "test": "node --import tsx --test \"lib/domain/*.test.ts\"",
     "typecheck": "tsc --noEmit",

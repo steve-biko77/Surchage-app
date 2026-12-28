@@ -1,4 +1,4 @@
-import { pgTable, text, real, integer, boolean, timestamp, uuid } from "drizzle-orm/pg-core";
+import { pgTable, text, real, integer, boolean, timestamp, uuid, primaryKey } from "drizzle-orm/pg-core";
 
 // Schema de persistance du module Journal (adapter Postgres, base Neon distincte de Sport).
 
@@ -134,6 +134,16 @@ export const taches = pgTable("taches", {
    */
   rappelEnvoyeA: timestamp("rappel_envoye_a"),
 });
+
+export const tachesDependances = pgTable("taches_dependances", {
+  tacheId: uuid("tache_id").notNull().references(() => taches.id, { onDelete: "cascade" }),
+  prerequisId: uuid("prerequis_id").notNull().references(() => taches.id, { onDelete: "cascade" }),
+}, (table) => [primaryKey({ columns: [table.tacheId, table.prerequisId] })]);
+
+export const recurrentesDependances = pgTable("recurrentes_dependances", {
+  modeleId: uuid("modele_id").notNull().references(() => tachesRecurrentes.id, { onDelete: "cascade" }),
+  prerequisId: uuid("prerequis_id").notNull().references(() => tachesRecurrentes.id, { onDelete: "cascade" }),
+}, (table) => [primaryKey({ columns: [table.modeleId, table.prerequisId] })]);
 
 export const notesJour = pgTable("notes_jour", {
   id: uuid("id").defaultRandom().primaryKey(),

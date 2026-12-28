@@ -1,5 +1,6 @@
 import { tachesRecurrentesRepository, tachesRepository } from "@/lib/adapters/repositories";
 import { jourSemaineISO } from "./services";
+import { dependancesRepository } from "@/lib/adapters/dependances";
 
 /**
  * Insere dans `taches` une occurrence pour chaque modele actif applicable a `date`
@@ -14,10 +15,15 @@ export async function materialiserTachesRecurrentes(date: string): Promise<void>
     m.frequence === "journaliere" ? true : m.joursSemaine.includes(jour)
   );
 
+  const occurrences = new Map<string, string>();
+  const nouveaux = new Set<string>();
   for (const modele of applicables) {
-    const dejaMaterialisee = await tachesRepository.existeDejaPourRecurrence(modele.id, date);
-    if (dejaMaterialisee) continue;
-    await tachesRepository.create({
+    const dejaMaterialisee = await tachesRepository.parRecurrenceEtDate(modele.id, date);
+    if (dejaMaterialisee) {
+      occurrences.set(modele.id, dejaMaterialisee.id);
+      continue;
+    }
+    const tache = await tachesRepository.create({
       date,
       texte: modele.texte,
       heure: modele.heure,
@@ -25,5 +31,8 @@ export async function materialiserTachesRecurrentes(date: string): Promise<void>
       disciplineId: modele.disciplineId,
       tacheRecurrenteId: modele.id,
     });
+    occurrences.set(modele.id, tache.id);
+    nouveaux.add(modele.id);
   }
+  await dependancesRepository.lierOccurrences(occurrences, nouveaux);
 }

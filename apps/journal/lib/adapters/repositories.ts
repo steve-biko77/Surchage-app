@@ -13,6 +13,8 @@ import {
   pushSubscriptions,
 } from "../db/schema";
 import { eq, and, gte, lte, lt, desc, isNotNull, isNull, inArray } from "drizzle-orm";
+import { dependancesRepository } from "./dependances";
+import { DependanceError } from "../domain/dependances";
 
 export const disciplinesRepository = {
   async all() {
@@ -236,6 +238,10 @@ export const tachesRepository = {
       .where(and(eq(taches.tacheRecurrenteId, tacheRecurrenteId), eq(taches.date, date)));
     return !!row;
   },
+  async parRecurrenceEtDate(tacheRecurrenteId: string, date: string) {
+    const [row] = await db.select().from(taches).where(and(eq(taches.tacheRecurrenteId, tacheRecurrenteId), eq(taches.date, date)));
+    return row ?? null;
+  },
   /** Taches non faites et non ignorees d'avant `date` -- a fusionner dans l'affichage du jour reel. */
   async reporteesAvant(date: string) {
     return db
@@ -260,6 +266,15 @@ export const tachesRepository = {
     const [existant] = await db.select().from(taches).where(eq(taches.id, id));
     if (!existant) throw new Error("Tache introuvable");
     const fait = !existant.fait;
+    const { liens, bloquants } = await dependancesRepository.etatTache(id);
+    if (fait && bloquants.length) throw new DependanceError(`Termine d’abord ${bloquants.map((t) => t.texte).join(", ")}.`);
+    if (!fait) {
+      const suivants = liens.filter((lien) => lien.prerequisId === id).map((lien) => lien.sujetId);
+      if (suivants.length) {
+        const [terminee] = await db.select({ id: taches.id }).from(taches).where(and(inArray(taches.id, suivants), eq(taches.fait, true)));
+        if (terminee) throw new DependanceError("Une étape terminée dépend de celle-ci. Rouvre-la d’abord.");
+      }
+    }
     const [row] = await db
       .update(taches)
       .set({ fait, faitA: fait ? new Date() : null })

@@ -1,12 +1,14 @@
 export const dynamic = "force-dynamic";
 import { disciplinesRepository, objectifsRepository, tachesRecurrentesRepository } from "@/lib/adapters/repositories";
 import RecurrentesClient from "@/components/RecurrentesClient";
+import { dependancesRepository } from "@/lib/adapters/dependances";
 
 export default async function RecurrentesPage() {
-  const [rows, objectifs, disciplines] = await Promise.all([
+  const [rows, objectifs, disciplines, dependances] = await Promise.all([
     tachesRecurrentesRepository.all(),
     objectifsRepository.all(),
     disciplinesRepository.all(),
+    dependancesRepository.all("recurrente"),
   ]);
   const modeles = rows.map((row) => ({
     ...row,
@@ -26,6 +28,7 @@ export default async function RecurrentesPage() {
 
       <RecurrentesClient
         initialModeles={modeles}
+        dependances={dependances}
         disciplines={disciplines.map((discipline) => ({ id: discipline.id, nom: discipline.nom, icone: discipline.icone }))}
         objectifs={objectifs.map((objectif) => ({
           id: objectif.id,

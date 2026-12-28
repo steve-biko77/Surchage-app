@@ -14,6 +14,7 @@ type Mission = {
   ignoree: boolean;
   objectif: string | null;
   discipline: string | null;
+  bloquants: string[];
 };
 
 export default function LobbyMissionList({ taches, aujourdHui }: { taches: Mission[]; aujourdHui: string }) {
@@ -44,15 +45,18 @@ export default function LobbyMissionList({ taches, aujourdHui }: { taches: Missi
     setEnCours(mission.id);
     try {
       const response = await fetch(`/api/taches/${mission.id}`, { method: "PATCH" });
-      if (!response.ok) throw new Error("La mission n'a pas pu être mise à jour.");
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.error ?? "La mission n'a pas pu être mise à jour.");
+      }
       if (!mission.fait) {
         setRecompense({ mission, xp: gainXP(mission), titre: titreRecompense(mission) });
       } else {
         showToast("Mission replacée dans la liste");
       }
       router.refresh();
-    } catch {
-      showToast("Impossible de mettre à jour cette mission");
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : "Impossible de mettre à jour cette mission");
     } finally {
       setEnCours(null);
     }
@@ -74,7 +78,8 @@ export default function LobbyMissionList({ taches, aujourdHui }: { taches: Missi
               type="button"
               aria-label={mission.fait ? `Remettre « ${mission.texte} » dans les missions` : `Terminer « ${mission.texte} »`}
               aria-pressed={mission.fait}
-              disabled={enCours !== null}
+              disabled={enCours !== null || (!mission.fait && mission.bloquants.length > 0)}
+              title={mission.bloquants.length ? `Attend ${mission.bloquants.join(", ")}` : undefined}
               onClick={() => basculer(mission)}
             ><IconCheck /></button>
             <span className="lobby-mission-copy"><strong>{mission.texte}</strong><span className="lobby-mission-meta">
@@ -82,6 +87,7 @@ export default function LobbyMissionList({ taches, aujourdHui }: { taches: Missi
               {mission.objectif && <span><IconTarget /> {mission.objectif}</span>}
               {mission.discipline && <span>{mission.discipline}</span>}
               {reportee && <span className="lobby-overdue-tag">À reprendre</span>}
+              {!mission.fait && mission.bloquants.length > 0 && <span>Attend {mission.bloquants.join(", ")}</span>}
             </span></span>
             {!mission.fait && <span className="lobby-mission-xp" aria-label={`${gainXP(mission)} points d'expérience`}>✦ <strong>+{gainXP(mission)}</strong><small>XP</small></span>}
             <span className="lobby-mission-state">{mission.fait ? "Accomplie" : "En attente"}</span>
