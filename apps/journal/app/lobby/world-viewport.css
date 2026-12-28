@@ -1,0 +1,25 @@
+/* Le lobby occupe la fenêtre et garde les commandes de zone visibles. */
+@media (min-width: 901px) {
+  .world-lobby {
+    height: 100svh;
+    min-height: 620px;
+    max-height: 1050px;
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .world-scene { left: 39%; top: 10%; bottom: 21%; }
+  .world-content { padding: 18px 0 18px clamp(28px, 5vw, 86px); }
+  .world-content h1 { font-size: clamp(52px, 5.7vw, 100px); word-spacing: .08em; letter-spacing: -.055em; }
+  .world-quest { margin-top: clamp(15px, 2.4vh, 30px); }
+  .world-zones { margin-bottom: 20px; }
+  .world-scene-caption { bottom: 3%; }
+  .world-scene-tools { bottom: 2%; }
+}
+@media (min-width: 901px) and (max-height: 760px) {
+  .world-header { padding-top: 12px; padding-bottom: 12px; }
+  .world-content h1 { margin-top: 10px; margin-bottom: 8px; }
+  .world-level { margin-top: 12px; }
+  .world-quest { padding: 14px 18px; }
+  .world-zones { padding: 10px 15px; margin-bottom: 12px; }
+  .world-zone-list { margin: 7px 0; }
+}

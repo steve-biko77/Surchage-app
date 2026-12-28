@@ -1,3 +1,4 @@
+import "./world-viewport.css";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Lobby — Productivity", description: "Ton espace de jeu personnel et ta progression." };
 
