@@ -7,7 +7,7 @@ const COUCHE = 5; // px par couche imprimée
 const borne = (x: number) => Math.max(0, Math.min(1, x));
 const doux = (x: number) => { x = borne(x); return x * x * (3 - 2 * x); };
 const phase = (t: number, a: number, b: number) => borne((t - a) / (b - a));
-type Cadre = { el: HTMLElement; x: number; y: number; w: number; h: number; bas: number; r: number; d: number };
+type Cadre = { el: HTMLElement; x: number; y: number; w: number; h: number; bas: number; pied: number; r: number; d: number };
 
 /**
  * Le chapitre s'imprime comme un objet 3D quand la ligne de lumière l'atteint :
@@ -44,7 +44,7 @@ export function Impression() {
       cadres = pieces.map((el, i) => {
         const r = el.getBoundingClientRect(), y = r.top - z.top, visible = Math.max(y + 60, Math.min(y + r.height, basVue + 40));
         // Une carte plus haute que l'écran commence à s'imprimer au bas de l'écran, pas hors de vue.
-        return { el, x: r.left - z.left, y, w: r.width, h: r.height, bas: visible, r: parseFloat(getComputedStyle(el).borderRadius) || 14, d: Math.min(0.36, i * 0.09) };
+        return { el, x: r.left - z.left, y, w: r.width, h: r.height, bas: visible, pied: visible, r: parseFloat(getComputedStyle(el).borderRadius) || 14, d: Math.min(0.36, i * 0.09) };
       });
     };
 
@@ -66,10 +66,13 @@ export function Impression() {
       if (tp > 0 && tp < 1) { const h = tr.height; c.fillStyle = "rgba(255,227,189,.9)"; c.fillRect(tx, tr.top - z.top + 4, 1.5, h - 8); halo(tx, tr.top - z.top + h * (0.35 + 0.3 * Math.sin(t * 34)), 34, 0.85); }
 
       for (const k of cadres) {
-        const u = t - k.d, dernier = k.bas, haut = k.y, X = k.x, L = k.w;
+        const u = t - k.d;
+        // On défile pendant l'impression : la base reste au bas de l'écran, rien n'arrive déjà fini.
+        k.bas = Math.max(k.bas, Math.min(k.y + k.h, window.innerHeight - z.top + 12));
+        const dernier = k.bas, haut = k.y, X = k.x, L = k.w;
         // 2. Un fil quitte la ligne et rejoint le pied de la pièce.
         if (k === cadres[0]) {
-          const cible = Math.min(dernier, haut + k.h) - k.r, f = new Path2D(); f.moveTo(px, py); f.bezierCurveTo(px + (X - px) * 0.15, py + (cible - py) * 0.55, px + (X - px) * 0.35, cible, X, cible);
+          const cible = Math.min(k.pied, haut + k.h) - k.r, f = new Path2D(); f.moveTo(px, py); f.bezierCurveTo(px + (X - px) * 0.15, py + (cible - py) * 0.55, px + (X - px) * 0.35, cible, X, cible);
           const long = Math.hypot(X - px, cible - py) * 1.25; trait(f, long, doux(phase(u, 0.05, 0.6)), 1 - doux(phase(u, 2.5, 3)), 1.5);
         }
         // 3. Le volume : deux traits partent du pied et se rejoignent en haut à droite, avec sa profondeur.
