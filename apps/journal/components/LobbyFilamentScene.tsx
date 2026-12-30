@@ -85,9 +85,13 @@ export default function LobbyFilamentScene({tons}:{tons:(string|null)[]}){
         const m=new THREE.Mesh(geo,gerbe);journey.add(m);return m;
       });
     };
+    let bande=false;
     const resize=()=>{
       width=window.innerWidth;height=window.innerHeight;
-      renderer.setSize(width,height);camera.left=0;camera.right=width;camera.top=0;camera.bottom=-height;camera.updateProjectionMatrix();
+      // Passé le héros, il ne reste que la ligne : la toile se réduit à une bande.
+      const w=bande?Math.min(width,Math.ceil(Math.max(...anchors.map(a=>docPoint(a).x))+90)):width;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,bande?1.5:1));
+      renderer.setSize(w,height);camera.left=0;camera.right=w;camera.top=0;camera.bottom=-height;camera.updateProjectionMatrix();
       signature="";
     };
     const observer=new ResizeObserver(()=>{signature="";});observer.observe(root);
@@ -98,6 +102,8 @@ export default function LobbyFilamentScene({tons}:{tons:(string|null)[]}){
       if(!reduced.matches) time+=dt;
       const bounds=root.getBoundingClientRect();
       if(bounds.bottom<0 || bounds.top>height || document.hidden){renderer.clear();return;}
+      const passe=!!hero && hero.getBoundingClientRect().bottom<-height*.42;
+      if(passe!==bande){const garde=signature;bande=passe;resize();signature=garde;}
       rebuild(now);
       journey.position.y=window.scrollY;
       if(curve){
