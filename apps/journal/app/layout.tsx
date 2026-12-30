@@ -10,6 +10,7 @@ import ToastHost from "@/components/ToastHost";
 import AppNotices from "@/components/AppNotices";
 import OpeningSequence from "@/components/OpeningSequence";
 import SpotlightLayer from "@/components/SpotlightLayer";
+import ImpressionPage from "@/components/monde/ImpressionPage";
 
 const display = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -61,8 +62,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={`${display.variable} ${sans.variable} ${livre.variable}`}>
+    <html lang="fr" suppressHydrationWarning className={`${display.variable} ${sans.variable} ${livre.variable}`}>
       <body>
+        {/* Avant le premier rendu : cache les cartes que la ligne va dessiner. */}
+        <script dangerouslySetInnerHTML={{ __html: `if(!location.pathname.startsWith("/lobby")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.dataset.trace="page"` }} />
         <OpeningSequence />
         <SpotlightLayer />
         <div className="app">
@@ -74,6 +77,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </div>
         <MobileBar />
         <ToastHost />
+        <ImpressionPage />
       </body>
     </html>
   );

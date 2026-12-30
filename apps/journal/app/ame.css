@@ -63,5 +63,10 @@ html:root:has(.journey-world), :root body:has(.journey-world), :root .journey-wo
 .parcours-map { border-color: var(--line-2); }
 
 /* ─── Impression des chapitres (voir monde/Impression.tsx) ─── */
-.impression-toile { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.impression-toile { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 45; pointer-events: none; }
 .journey-stop[data-impression="attente"] :is(.journey-heading, .lobby-main-quest, .lobby-skill-panel, .lobby-stat-card, .lobby-missions-panel) { clip-path: inset(0 0 100% 0); }
+/* Pages : ce qui se dessine. Caché dès le premier rendu (html[data-trace], posé
+   par un script en tête de page) ; si le dessin ne démarre pas, tout apparaît. */
+[data-trace="attente"] { clip-path: inset(0 0 100% 0); }
+html[data-trace="page"] .content :is(.wdg, .panel, .stat, .week-day, .disc-card, .disc-nouvelle, .parcours-map, .biblio-cadre, .idees-saisie, .idees-liste > li, .journal-archive-toolbar, .journal-archive-empty, .journal-reader-entry, .achievement-rank, .achievement-section, .page-head > div:first-child, .achievements-head) { clip-path: inset(0 0 100% 0); animation: trace-secours 0s 5s forwards; }
+@keyframes trace-secours { to { clip-path: none; } }
