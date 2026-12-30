@@ -76,7 +76,7 @@ export default function LobbyFilamentScene({tons}:{tons:(string|null)[]}){
     const semer=(source:THREE.Vector3,bottom:number)=>{
       brins.forEach(b=>{journey.remove(b);b.geometry.dispose();});
       brins=BRAISES.map((braise,i)=>{
-        const choix=tonsRef.current,ton=(choix.length?choix[(i+1)%choix.length]:null)??braise;
+        const choix=tonsRef.current,ton=(i<choix.length*2-1?choix[(i+1)%choix.length]:null)??braise;
         const k=(i-3)/3,fin=bottom+height*.4,cible=width*(.5+k*.46);
         const c=new THREE.CatmullRomCurve3([source.clone(),new THREE.Vector3(source.x+k*width*.05,source.y-height*.24,0),new THREE.Vector3(source.x+(cible-source.x)*.42,-(bottom+height*.06),0),new THREE.Vector3(cible-k*width*.05+Math.sin(i*2.3)*width*.03,-(bottom+height*.22),0),new THREE.Vector3(cible,-fin,0)],false,"centripetal");
         const N=110,geo=new THREE.TubeGeometry(c,N,1.1,4,false),n=geo.attributes.position.count,col=new Float32Array(n*3),t=new THREE.Color(ton);

@@ -83,7 +83,7 @@ html[data-trace="page"] .content :is(.wdg, .panel, .stat, .week-day, .disc-card,
 :root .journey-stop .journey-pin, :root .journey-stop-1 .journey-pin { top: calc(92svh + 10px); }
 :root .journey-heading { text-shadow: 0 2px 24px #000c, 0 0 60px #000; }
 :root .journey-heading h2 { color: #fdf6ec; } :root .journey-heading p { color: #e9dcc9; }
-:root .journey-content :is(.lobby-main-quest, .lobby-panel, .lobby-stat-card), :root .journey-footer :is(.lobby-panel, .lobby-report-card) { background: #100c09e0; backdrop-filter: blur(14px); }
+:root .journey-content :is(.lobby-main-quest, .lobby-panel, .lobby-stat-card), :root .journey-footer :is(.lobby-panel, .lobby-report-card) { background: #0e0b08ef; backdrop-filter: none; }
 :root .journey-footer { padding-top: 46svh; }
 :root .journey-footer-pin { top: calc(46svh - 12px); }
 @media (max-width: 640px) { :root .journey-stop { padding-top: 78svh; } :root .journey-stop .journey-pin, :root .journey-stop-1 .journey-pin { top: calc(78svh + 10px); } }

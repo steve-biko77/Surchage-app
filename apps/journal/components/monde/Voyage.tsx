@@ -22,8 +22,8 @@ vec3 air(vec3 c,vec3 p){ vec3 v=p-uCam; float d=length(v); vec3 dir=v/d;
 /** Lumière que les faisceaux jettent autour d'eux, calculée au point près à partir de leur vraie trajectoire. */
 const ECLAIRAGE = /* glsl */ `${VALLEE}
 uniform vec3 uC[${NB_FAISCEAUX}]; uniform float uV[${NB_FAISCEAUX}];
-vec3 lueur(vec3 p,float portee){ vec3 s=vec3(0.); for(int i=0;i<${NB_FAISCEAUX};i++){ float x=p.x-faisceau(i,p.z),flux=.75+.25*sin(p.z*.55+uT*(1.6+float(i)*.17)+float(i)*2.);
-  s+=uC[i]*uV[i]*flux*exp(-x*x/(portee*portee)); } return s*smoothstep(6.,-6.,p.z)*smoothstep(-300.,-215.,p.z); }`;
+vec3 lueur(vec3 p,float pres,float loin,float part){ if(p.z>6.||p.z<-300.) return vec3(0.); vec3 s=vec3(0.); for(int i=0;i<${NB_FAISCEAUX};i++){ float x=p.x-faisceau(i,p.z),flux=.75+.25*sin(p.z*.55+uT*(1.6+float(i)*.17)+float(i)*2.);
+  s+=uC[i]*uV[i]*flux*(exp(-x*x/(pres*pres))+part*exp(-x*x/(loin*loin))); } s/=1.+max(s.r,max(s.g,s.b))*.45; return mix(s,vec3(dot(s,vec3(.3,.5,.2)))*vec3(1.15,.95,.75),.38)*smoothstep(6.,-6.,p.z)*smoothstep(-300.,-215.,p.z); }`;
 
 /** Un sapin de nuit, dessiné branche par branche : trois individus différents sur la même planche. */
 function planterSapins(): THREE.CanvasTexture {
@@ -102,13 +102,13 @@ export default function Voyage({ disciplines, progression, missions }: DonneesVo
       fragmentShader: `uniform float uProg; varying vec3 vP,vN; ${BRUIT}${AIR}${ECLAIRAGE}
       void main(){ float d=length(vP-uCam); vec2 q=vP.xz; float grain=1.-smoothstep(18.,75.,d);
         // Relief fin : le bruit creuse la roche au-delà du maillage.
-        float e=.09,a=fb(q*1.7+vP.y*.9),bx=fb((q+vec2(e,0.))*1.7+vP.y*.9)-a,bz=fb((q+vec2(0.,e))*1.7+vP.y*.9)-a; vec3 N=normalize(vN+vec3(-bx,0.,-bz)*7.*grain);
+        float e=.09,a=fb(q*1.7+vP.y*.9),bx=0.,bz=0.; if(grain>.02){ bx=fb((q+vec2(e,0.))*1.7+vP.y*.9)-a; bz=fb((q+vec2(0.,e))*1.7+vP.y*.9)-a; } vec3 N=normalize(vN+vec3(-bx,0.,-bz)*7.*grain);
         float plat=smoothstep(.55,.86,N.y+(a-.5)*.35),neige=smoothstep(8.,15.,vP.y+a*5.)*plat,foret=smoothstep(-60.,-92.,vP.z);
         vec3 roche=mix(vec3(.060,.054,.050),vec3(.155,.142,.130),a)*(.7+.6*n2(vec2(vP.y*3.2+a*4.,q.x*.3))),herbe=mix(vec3(.030,.034,.024),vec3(.075,.078,.052),fb(q*3.1)),blanc=vec3(.62,.66,.74)*(.82+a*.3);
         vec3 m=mix(roche,mix(roche*.8,herbe,foret),plat*.85); m=mix(m,blanc,neige);
         // Une lune basse et froide pour les formes ; toute la chaleur vient des faisceaux.
         vec3 L=normalize(vec3(-.62,.46,.34)); float lune=max(dot(N,L),0.); vec3 c=m*(vec3(.20,.245,.34)*lune*1.9+vec3(.022,.024,.032)*(.5+.5*N.y));
-        float h=vP.y; vec3 l=lueur(vP,2.1)*1.05+lueur(vP,7.5)*.17; c+=(m+.02)*l*(.45+.55*N.y);
+        float h=vP.y; vec3 l=lueur(vP,2.1,7.5,.16)*1.15; c+=(m+.02)*l*(.45+.55*N.y);
         float ds=length(vP-vec3(${SOMMET.x}.,23.,${SOMMET.z}.)); c+=m*vec3(1.,.55,.22)*exp(-ds*ds*.028)*(.5+uProg*2.4);
         gl_FragColor=vec4(air(c,vP),1.);${FIN}}` }))); terre.frustumCulled = false; scene.add(terre);
 
@@ -123,14 +123,14 @@ export default function Voyage({ disciplines, progression, missions }: DonneesVo
       }
       instances.setAttribute("pied", new THREE.InstancedBufferAttribute(new Float32Array(p), 3)); instances.setAttribute("genre", new THREE.InstancedBufferAttribute(new Float32Array(k), 3)); instances.instanceCount = p.length / 3; }
     const foret = new THREE.Mesh(instances, garde(new THREE.ShaderMaterial({ uniforms: { ...U, tS: { value: sapins } }, side: THREE.DoubleSide,
-      vertexShader: `attribute vec3 pied,genre; varying vec2 vU; varying vec3 vP,vB; varying float vG; uniform float uT; uniform vec3 uCam;
+      vertexShader: `attribute vec3 pied,genre; varying vec2 vU; varying vec3 vP,vB,vL,vM; varying float vG; uniform float uT; uniform vec3 uCam; ${ECLAIRAGE}
         void main(){ vec3 v=uCam-pied; vec2 d=normalize(v.xz+1e-4); vec3 dr=vec3(d.y,0.,-d.x); float H=genre.x,souffle=sin(uT*.8+pied.x*.7+pied.z*.4)*.035*position.y*position.y*H; vec3 p=pied+dr*(position.x*H*.5+souffle)+vec3(0.,position.y*H,0.);
-          float a=floor(genre.y),f=fract(genre.y)>.2?1.-uv.x:uv.x; vU=vec2((a+f)/3.,uv.y); vP=p; vB=pied; vG=genre.z; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`,
-      fragmentShader: `uniform sampler2D tS; varying vec2 vU; varying vec3 vP,vB; varying float vG; ${BRUIT}${AIR}${ECLAIRAGE}
+          float a=floor(genre.y),f=fract(genre.y)>.2?1.-uv.x:uv.x; vU=vec2((a+f)/3.,uv.y); vP=p; vB=pied; vG=genre.z; vL=lueur(vec3(p.x,0.,pied.z),5.2,9.,.0); vM=lueur(pied,9.,9.,0.); gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`,
+      fragmentShader: `uniform sampler2D tS; varying vec2 vU; varying vec3 vP,vB,vL,vM; varying float vG; ${BRUIT}${AIR}
         void main(){ vec4 t=texture2D(tS,vU); if(t.a<.32) discard; float y=vP.y-vB.y,lu=t.r;
           vec3 m=mix(vec3(.030,.040,.028),vec3(.055,.060,.036),vG)*(.4+lu*1.5); vec3 c=m*(vec3(.19,.24,.34)*(.18+smoothstep(.2,1.,vU.y)*.75)*lu);
           // Éclairé d'en bas par ce qui court au sol, côté faisceaux surtout.
-          vec3 l=lueur(vec3(vP.x,0.,vB.z),5.2)*exp(-y*.30)+lueur(vB,9.)*.22*exp(-y*.16); c+=(m*2.3+.012)*l*lu*1.35;
+          vec3 l=vL*exp(-y*.42)+vM*.13*exp(-y*.18); c+=(m*2.3+.012)*l*lu*1.9;
           gl_FragColor=vec4(air(c,vP),1.);${FIN}}` }))); foret.frustumCulled = false; scene.add(foret);
 
     // ── Faisceaux : rubans tournés vers l'œil, jamais plus fins qu'un pixel ──
@@ -199,6 +199,8 @@ export default function Voyage({ disciplines, progression, missions }: DonneesVo
     cadrer(); const taille = new ResizeObserver(recompter); taille.observe(monde); window.addEventListener("resize", recompter);
     let s = ou(window.scrollY), avant = 0, mx = 0, my = 0, cx = 0, cy = 0; const souris = (e: PointerEvent) => { mx = e.clientX / window.innerWidth - 0.5; my = e.clientY / window.innerHeight - 0.5; }; window.addEventListener("pointermove", souris, { passive: true });
     const vise = new THREE.Vector3(), M = new THREE.Matrix4(), R = new THREE.Euler(), Q = new THREE.Quaternion(), un = new THREE.Vector3(1, 1, 1), lieu = new THREE.Vector3();
+    // Les matières se préparent pendant qu'on lit le héros, pas au premier défilement.
+    void rendu.compileAsync(scene, camera).catch(() => {});
     let dernier = -1, masque = "", lenteur = 16, baisse = 0;
     const image = (now: number) => {
       const ecart = avant ? now - avant : 16, dt = Math.min(0.05, ecart / 1000); avant = now; if (document.hidden || document.documentElement.dataset.ouverture === "pleine") return;
@@ -209,7 +211,7 @@ export default function Voyage({ disciplines, progression, missions }: DonneesVo
       const voile = bas > -window.innerHeight * 0.3 ? `linear-gradient(to bottom, transparent ${Math.round(bas - 4)}px, #000 ${Math.round(bas + window.innerHeight * 0.3)}px)` : "none"; if (voile !== masque) { masque = voile; el.style.maskImage = voile; }
       if (calme && dernier === s) return; dernier = s;
       if (!calme) U.uT.value += dt; const D = donnees.current, k = calme ? 1 : 1 - Math.exp(-dt * 2);
-      for (let i = 0; i < NB_FAISCEAUX; i++) { const d = D.disciplines.length ? D.disciplines[i % D.disciplines.length] : null, on = !!d?.validee; force[i] += ((on ? 1 : 0.34) - force[i]) * k; tons[i].lerp(teinte.set(on && /^#[0-9a-f]{6}$/i.test(d!.couleur) ? d!.couleur : i % 2 ? "#ff8a3a" : "#ffb262"), k); }
+      for (let i = 0; i < NB_FAISCEAUX; i++) { const n = D.disciplines.length, d = i < n * 2 ? D.disciplines[i % n] : null, on = !!d?.validee; force[i] += ((on ? 1 : d || !n ? 0.34 : 0.34 + 0.5 * (D.disciplines.filter((x) => x.validee).length / n)) - force[i]) * k; tons[i].lerp(teinte.set(on && /^#[0-9a-f]{6}$/i.test(d!.couleur) ? d!.couleur : i % 2 ? "#ff8a3a" : "#ffb262"), k); }
       U.uProg.value += (Math.max(0, Math.min(1, D.progression / 100)) - U.uProg.value) * (calme ? 1 : 1 - Math.exp(-dt * (s > 0.7 ? 1.1 : 0))); U.uAube.value = 0.05 + 0.3 * passage(2.4, 3, s) + 0.65 * passage(3.1, 4, s);
       const p = param(Math.max(0, Math.min(4, s))); pos.getPoint(p, camera.position); vue.getPoint(p, vise); cx += (mx - cx) * k; cy += (my - cy) * k;
       camera.position.x += cx * 1.1; camera.position.y -= cy * 0.5; camera.position.y = Math.max(camera.position.y, hauteur(camera.position.x, camera.position.z) + 1.9, 1.6); camera.lookAt(vise); camera.updateMatrixWorld(); ciel.position.copy(camera.position);
