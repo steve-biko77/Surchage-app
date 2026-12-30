@@ -22,7 +22,7 @@ export function creerEtagere(hote: HTMLElement, livres: Livre[], ordre: string[]
 }): Etagere | null {
   let rendu: THREE.WebGLRenderer;
   try { rendu = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "low-power" }); } catch { return null; }
-  rendu.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  rendu.debug.checkShaderErrors = process.env.NODE_ENV !== "production"; rendu.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   rendu.shadowMap.enabled = true; rendu.shadowMap.type = THREE.PCFSoftShadowMap;
   rendu.toneMapping = THREE.ACESFilmicToneMapping; rendu.toneMappingExposure = 1.15;
   hote.appendChild(rendu.domElement);

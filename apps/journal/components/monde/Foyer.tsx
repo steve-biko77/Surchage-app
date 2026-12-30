@@ -55,7 +55,7 @@ export function Foyer({ branches, faites, choisie, rotation, reset, impulsion, o
     if (!el) return;
     let rendu: THREE.WebGLRenderer;
     try { rendu = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "low-power" }); } catch { return; }
-    rendu.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
+    rendu.debug.checkShaderErrors = process.env.NODE_ENV !== "production"; rendu.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
     rendu.setClearColor(0, 0);
     el.appendChild(rendu.domElement);
     const calme = window.matchMedia("(prefers-reduced-motion: reduce)");

@@ -12,7 +12,7 @@ export default function LobbyFilamentScene({tons}:{tons:(string|null)[]}){
     let renderer:THREE.WebGLRenderer;
     try{renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:"low-power"});}
     catch{return;}
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,1.5));
+    renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production"; renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,1.5));
     renderer.setClearColor(0,0);renderer.outputColorSpace=THREE.SRGBColorSpace;
     el.appendChild(renderer.domElement);
     const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(0,1,0,-1,.1,2000);

@@ -89,7 +89,7 @@ export default function Voyage({ disciplines, progression, missions }: DonneesVo
     let rendu: THREE.WebGLRenderer;
     try { rendu = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" }); } catch { return; }
     const petit = window.innerWidth < 760, calme = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    rendu.setPixelRatio(Math.min(window.devicePixelRatio || 1, petit ? 1.2 : 1)); el.appendChild(rendu.domElement);
+    rendu.debug.checkShaderErrors = process.env.NODE_ENV !== "production"; rendu.setPixelRatio(Math.min(window.devicePixelRatio || 1, petit ? 1.2 : 1)); el.appendChild(rendu.domElement);
     const voileEl = document.createElement("div"); voileEl.className = "voyage-voile"; el.appendChild(voileEl);
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(46, 1, 0.2, 520);
     const jeter = new Set<{ dispose: () => void }>(), garde = <T extends { dispose: () => void }>(x: T) => { jeter.add(x); return x; };
@@ -173,7 +173,7 @@ export default function Voyage({ disciplines, progression, missions }: DonneesVo
     // ── Points de lumière : la balise du sommet, les lucioles, les lanternes ──
     type Point = { x: number; y: number; z: number; t: number; genre: number }; const points: Point[] = [{ x: SOMMET.x, y: hauteur(SOMMET.x, SOMMET.z) + 1.7, z: SOMMET.z, t: 5.5, genre: 0 }];
     { let g = 7; const r = () => { g = (g * 16807) % 2147483647; return g / 2147483647; }; for (let i = 0; i < (petit ? 60 : 150); i++) { const z = -76 - r() * 78, x = vallee(z) + (r() - 0.5) * 26; points.push({ x, y: Math.max(0.4, hauteur(x, z)) + 0.4 + r() * 3.4, z, t: 0.16 + r() * 0.16, genre: 1 + r() * 0.9 }); } }
-    const lanternes = Array.from({ length: nbMissions }, (_, i) => { const u = nbMissions > 1 ? i / (nbMissions - 1) : 0.5, z = -181 - ((i * 7) % 5) * 7.5 - (i % 2) * 3; return { x: (u - 0.5) * (petit ? 15 : 34) * (0.8 + (-z - 180) * 0.012) + Math.sin(i * 5.1) * 1.4 - 1, z, phase: i * 1.9 }; });
+    const lanternes = Array.from({ length: nbMissions }, (_, i) => { const u = nbMissions > 1 ? i / (nbMissions - 1) : 0.5, z = -181 - ((i * 7) % 5) * 7.5 - (i % 2) * 3; return { x: (u - 0.5) * (petit ? 15 : 34) * Math.min(1, 0.18 + nbMissions * 0.13) * (0.8 + (-z - 180) * 0.012) + Math.sin(i * 5.1) * 1.4 - 1, z, phase: i * 1.9 }; });
     lanternes.forEach((l) => points.push({ x: l.x, y: 0.75, z: l.z, t: 4.2, genre: 3 }));
     const pg = garde(new THREE.BufferGeometry()); pg.setAttribute("position", new THREE.Float32BufferAttribute(points.flatMap((p) => [p.x, p.y, p.z]), 3)); pg.setAttribute("t", new THREE.Float32BufferAttribute(points.map((p) => p.t), 1)); pg.setAttribute("genre", new THREE.Float32BufferAttribute(points.map((p) => p.genre), 1));
     const allume = new THREE.Float32BufferAttribute(points.map(() => 0), 1); pg.setAttribute("allume", allume);
@@ -212,13 +212,20 @@ export default function Voyage({ disciplines, progression, missions }: DonneesVo
     let s = ou(window.scrollY), avant = 0, mx = 0, my = 0, cx = 0, cy = 0; const souris = (e: PointerEvent) => { mx = e.clientX / window.innerWidth - 0.5; my = e.clientY / window.innerHeight - 0.5; }; window.addEventListener("pointermove", souris, { passive: true });
     const vise = new THREE.Vector3(), M = new THREE.Matrix4(), R = new THREE.Euler(), Q = new THREE.Quaternion(), un = new THREE.Vector3(1, 1, 1), lieu = new THREE.Vector3();
     // Les matières se préparent pendant qu'on lit le héros, pas au premier défilement.
-    void rendu.compileAsync(scene, camera).catch(() => {});
+    // Deux jeux : l'écran, et le reflet du lac qui a ses propres réglages.
+    let pret = false, parti = false;
+    const preparer = async () => {
+      try { await rendu.compileAsync(scene, camera); if (parti) return; const avantCible = rendu.getRenderTarget(); rendu.setRenderTarget(lac.getRenderTarget()); const reflet = rendu.compileAsync(scene, camera); rendu.setRenderTarget(avantCible); await reflet; } catch { /* le premier dessin s'en chargera */ }
+      if (parti) return;
+      const vus = [lac.visible, foret.visible, papier.visible]; lac.visible = foret.visible = papier.visible = true; pos.getPoint(param(3), camera.position); vue.getPoint(param(3), vise); camera.lookAt(vise); camera.updateMatrixWorld(); rendu.render(scene, camera); [lac.visible, foret.visible, papier.visible] = vus; pret = true;
+    };
+    const attente = window.setTimeout(preparer, 350);
     let dernier = -1, masque = NaN, rendue = 0, lenteur = 16, baisse = 0;
     const image = (now: number) => {
       const ecart = avant ? now - avant : 16, dt = Math.min(0.05, ecart / 1000); avant = now; if (document.hidden || document.documentElement.dataset.ouverture === "pleine") return;
       const but = ou(window.scrollY); s += (but - s) * (calme ? 1 : 1 - Math.exp(-dt * 5)); if (calme) s = Math.round(s);
       // Tant que le héros remplit l'écran, le monde n'est pas visible : rien à calculer.
-      const bas = hero ? hero.getBoundingClientRect().bottom : 0, cache = bas > window.innerHeight * 0.97; el.style.visibility = cache ? "hidden" : ""; if (cache) return;
+      const bas = hero ? hero.getBoundingClientRect().bottom : 0, cache = bas > window.innerHeight * 0.97; el.style.visibility = cache ? "hidden" : ""; if (cache || !pret) return;
       // Le paysage sort du noir sous le bord du héros, sans couture.
       const voile = Math.round(Math.max(-window.innerHeight * 0.31, bas)); if (voile !== masque) { masque = voile; voileEl.style.transform = `translate3d(0,${voile - window.innerHeight}px,0)`; }
       if (calme && dernier === s) return; // 60 images par seconde en mouvement, 30 quand on s'arrête pour regarder.
@@ -235,7 +242,7 @@ export default function Voyage({ disciplines, progression, missions }: DonneesVo
       lenteur += (Math.min(80, ecart) - lenteur) * 0.03; if (lenteur > 24 && rendu.getPixelRatio() > 0.56 && now - baisse > 1500) { baisse = now; lenteur = 16; rendu.setPixelRatio(Math.max(0.55, rendu.getPixelRatio() * 0.8)); cadrer(); }
     };
     const teinte = new THREE.Color(), quitter = subscribeLobbyFrame(image);
-    return () => { quitter(); taille.disconnect(); window.removeEventListener("resize", recompter); window.removeEventListener("pointermove", souris); jeter.forEach((x) => x.dispose()); papier.dispose(); lac.dispose(); rendu.dispose(); rendu.domElement.remove(); voileEl.remove(); };
+    return () => { parti = true; window.clearTimeout(attente); quitter(); taille.disconnect(); window.removeEventListener("resize", recompter); window.removeEventListener("pointermove", souris); jeter.forEach((x) => x.dispose()); papier.dispose(); lac.dispose(); rendu.dispose(); rendu.domElement.remove(); voileEl.remove(); };
   }, [nbMissions]);
   return <div ref={hote} className="voyage" aria-hidden="true" />;
 }

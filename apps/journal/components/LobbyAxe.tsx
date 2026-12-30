@@ -38,7 +38,7 @@ export default function LobbyAxe({branches,selectedId,rotation,onSelect}:Props) 
 
     catch { setFallback(true); return; }
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,1.5));
+    renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production"; renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,1.5));
 
     renderer.setClearColor(0,0);
 

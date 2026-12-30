@@ -49,6 +49,8 @@ export default function LobbyMissionList({ taches, aujourdHui }: { taches: Missi
         const data = await response.json();
         throw new Error(data.error ?? "La mission n'a pas pu être mise à jour.");
       }
+      const { avance } = await response.json();
+      if (avance) showToast(avance);
       if (!mission.fait) {
         setRecompense({ mission, xp: gainXP(mission), titre: titreRecompense(mission) });
       } else {
