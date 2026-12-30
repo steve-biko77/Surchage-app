@@ -5,6 +5,7 @@ import "./rituel.css";
 import "./ame.css";
 import "./bibliotheque.css";
 import "./rapport.css";
+import "./ouverture.css";
 import { Sidebar, MobileBar } from "@/components/Nav";
 import ToastHost from "@/components/ToastHost";
 import AppNotices from "@/components/AppNotices";
@@ -64,8 +65,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="fr" suppressHydrationWarning className={`${display.variable} ${sans.variable} ${livre.variable}`}>
       <body>
-        {/* Avant le premier rendu : cache les cartes que la ligne va dessiner. */}
-        <script dangerouslySetInnerHTML={{ __html: `if(!location.pathname.startsWith("/lobby")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.dataset.trace="page"` }} />
+        {/* Avant le premier rendu : l'ouverture couvre le lobby, ou la ligne cache les cartes qu'elle va dessiner. */}
+        <script dangerouslySetInnerHTML={{ __html: `(function(){var d=document.documentElement.dataset;if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;if(!location.pathname.startsWith("/lobby")){d.trace="page";return}try{if(!location.hash&&!sessionStorage.getItem("journal_opening_played"))d.ouverture="pleine"}catch(e){}})()` }} />
         <OpeningSequence />
         <SpotlightLayer />
         <div className="app">

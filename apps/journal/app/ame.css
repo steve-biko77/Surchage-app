@@ -70,3 +70,5 @@ html:root:has(.journey-world), :root body:has(.journey-world), :root .journey-wo
 [data-trace="attente"] { clip-path: inset(0 0 100% 0); }
 html[data-trace="page"] .content :is(.wdg, .panel, .stat, .week-day, .disc-card, .disc-nouvelle, .parcours-map, .biblio-cadre, .idees-saisie, .idees-liste > li, .journal-archive-toolbar, .journal-archive-empty, .journal-reader-entry, .achievement-rank, .achievement-section, .page-head > div:first-child, .achievements-head) { clip-path: inset(0 0 100% 0); animation: trace-secours 0s 5s forwards; }
 @keyframes trace-secours { to { clip-path: none; } }
+:root .world-progress i b, :root .world-level i u { background: linear-gradient(90deg, #f0813a, #ffd9a3); box-shadow: 0 0 10px #ffb76580; }
+:root .world-quest p b { color: #ffcf95; }

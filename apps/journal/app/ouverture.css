@@ -1,0 +1,36 @@
+/* ═══ Ouverture : l'eau, les gouttes, les mots ═══ */
+/* Avant que React n'arrive : la nuit, jamais un éclair de page. Le secours évite un écran bloqué. */
+html[data-ouverture="pleine"]::before { content: ""; position: fixed; inset: 0; z-index: 9998; background: #070605; animation: ouv-secours 0s 9s forwards; }
+@keyframes ouv-secours { to { visibility: hidden; } }
+html[data-ouverture] { overflow: hidden; }
+.opening-overlay { position: fixed; inset: 0; z-index: 9999; overflow: hidden; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.opening-overlay canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.opening-overlay.sans-eau { background: radial-gradient(60% 50% at 50% 42%, #1c120a, #070605); }
+.ouv-scene { position: absolute; inset: 0; }
+
+.ouv-carte { position: absolute; transform: translate(-50%, -50%); --c: #ffb765; }
+/* La goutte tombe vers nous : grosse et floue, puis un point net à l'impact. */
+.ouv-carte > i, .ouv-finale { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: #fff1dc; box-shadow: 0 0 12px 3px var(--c, #ffb765); animation: ouv-goutte .2s cubic-bezier(.5, 0, 1, .6) both; }
+@keyframes ouv-goutte { 0% { opacity: 0; transform: scale(5); filter: blur(5px); } 40% { opacity: .8; } 100% { opacity: 1; transform: scale(.7); filter: none; } }
+.ouv-carte > i { animation: ouv-goutte .2s cubic-bezier(.5, 0, 1, .6) both, ouv-fond .25s .2s both; }
+@keyframes ouv-fond { to { opacity: 0; } }
+.ouv-carte > div {
+  position: relative; padding: 11px 15px 12px 30px; border-radius: 17px; color: #f6ecdd;
+  background: linear-gradient(160deg, #2a2019, #17110d); border: 1px solid #ffdcae30; box-shadow: 0 14px 34px -14px #000, inset 0 1px 0 #ffe2ba1f;
+  animation: ouv-eclore .5s .19s cubic-bezier(.16, 1.25, .35, 1) both;
+}
+@keyframes ouv-eclore { 0% { opacity: 0; transform: scale(.06); border-radius: 60px; } 45% { opacity: 1; } 100% { opacity: 1; transform: none; border-radius: 17px; } }
+.ouv-carte > div::before { content: ""; position: absolute; left: 13px; top: 17px; width: 7px; height: 7px; border-radius: 50%; background: var(--c); box-shadow: 0 0 9px 1px var(--c); }
+.ouv-carte small { display: block; margin-bottom: 3px; color: #d9b07f; font-size: 12px; font-weight: 600; }
+.ouv-carte p { margin: 0; font-size: 14px; line-height: 1.42; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+/* Une citation est une voix d'ailleurs : plus discrète, dans la police des livres. */
+.ouv-carte[data-genre="citation"] > div { background: linear-gradient(160deg, #1b1612, #110d0a); border-color: #ffdcae1a; color: #d8cbb9; }
+.ouv-carte[data-genre="citation"] p { font-family: var(--font-livre), Georgia, serif; font-style: italic; font-size: 15px; }
+.ouv-carte[data-genre="citation"] > div::before { background: #a08767; box-shadow: none; } .ouv-carte[data-genre="citation"] small { color: #a5937c; }
+.ouv-carte.coule { transition: opacity .34s ease-in, transform .42s cubic-bezier(.5, 0, .9, .5); opacity: 0; transform: translate(-50%, -50%) scale(.72) !important; }
+.ouv-finale { width: 18px; height: 18px; margin: -9px; box-shadow: 0 0 40px 14px #ffb765, 0 0 120px 40px #ff9a3d66; animation-duration: .42s; }
+
+.ouv-passer { position: absolute; right: 18px; bottom: max(16px, env(safe-area-inset-bottom)); min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: #0d0a08b8; color: #d8c4a8; font: 600 14px var(--font-sans), sans-serif; cursor: pointer; animation: ouv-apparait .5s .9s both; }
+.ouv-passer:hover { color: #fff1dc; } .opening-overlay.leaving .ouv-passer { visibility: hidden; } .opening-overlay.leaving { pointer-events: none; }
+@keyframes ouv-apparait { from { opacity: 0; } }
+@media (max-width: 700px) { .ouv-carte > div { padding: 9px 12px 10px 27px; } .ouv-carte p { font-size: 13px; -webkit-line-clamp: 2; } .ouv-carte[data-genre="citation"] p { font-size: 14px; } }

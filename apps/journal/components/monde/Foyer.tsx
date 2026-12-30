@@ -236,15 +236,17 @@ gl_FragColor.rgb+=(h3(vec3(gl_FragCoord.xy*.37,3.))-.5)*.014*smoothstep(0.,.02,g
     const vue = new IntersectionObserver(([v]) => { visible = v.isIntersecting; }); vue.observe(el);
     const origine = el.parentElement?.querySelector<HTMLElement>("[data-crystal-origin]");
     const cible = new THREE.Vector3();
-    let image = 0, avant = performance.now(), cx = 0, cy = 0;
+    let image = 0, pret = 0, avant = performance.now(), cx = 0, cy = 0;
     if (calme.matches) commun.uR.value = 1;
     const boucle = () => {
       image = requestAnimationFrame(boucle);
       const m = performance.now(), dt = Math.min((m - avant) / 1000, 0.05); avant = m;
+      // Sous l'eau de l'ouverture, rien à montrer : l'axe s'élance quand l'onde le découvre.
+      const ouverture = document.documentElement.dataset.ouverture; if (ouverture === "pleine" && pret > 3) return; pret++;
       if (!visible || document.hidden) return;
       const r = reglages.current, vivant = r.rotation && !calme.matches;
       if (vivant) commun.uT.value += dt * (1 + impulsion.current * 1.6);
-      commun.uR.value = Math.min(1, commun.uR.value + dt / 2.2);
+      if (ouverture !== "pleine") commun.uR.value = Math.min(1, commun.uR.value + dt / 2.2);
       if (dernier !== r.reset) { dernier = r.reset; angle = 0.35; elan = 0; }
       if (!glisse) { elan *= Math.exp(-dt * 3); angle += elan + (vivant ? dt * 0.09 : 0); }
       const faitesNb = liste.filter((b) => r.faites.includes(b.id)).length, vise = chaleurDuJour(faitesNb, liste.length);
