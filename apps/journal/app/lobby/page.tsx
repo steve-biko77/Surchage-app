@@ -285,7 +285,7 @@ export default async function LobbyPage() {
         chemin={cheminActif.map(o => o.nom)}
         etape={prochaineEtape ? { texte: prochaineEtape.texte, date: prochaineEtape.date, xp: xpProchaineEtape } : null} />}
         objectif={<section className="lobby-main-quest" aria-labelledby="lobby-main-quest-title">
-            <div className="lobby-quest-orbit" aria-hidden="true"><i /><b /><span /></div>
+            <svg className="quete-cadran" viewBox="-100 -100 200 200" aria-hidden="true">{Array.from({ length: 60 }, (_, i) => <line key={i} data-allume={i < Math.round((objectifsProgression ?? 0) * 0.6)} x1="0" y1="-72" x2="0" y2="-92" transform={`rotate(${i * 6})`} />)}<text y="12">{objectifsProgression ?? 0}%</text></svg>
             <div className="lobby-main-quest-copy">
               <div className="lobby-chip"><span /> QUÊTE PRINCIPALE</div>
               {objectifPrincipal ? (

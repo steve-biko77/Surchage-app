@@ -34,11 +34,11 @@ export type CarteObjectif = {
 
 /** Teintes des cartes, prises aux accents de l'app et cyclées. */
 const TEINTES = [
-  ["#1d7fe0", "#0f5fae"],
-  ["#6d6ff0", "#4f51d8"],
-  ["#0ea98f", "#0a8a74"],
-  ["#e2912c", "#b5701a"],
-  ["#de5168", "#c23a50"],
+  ["#ffb765", "#d9822f"],
+  ["#c9a7e8", "#9a74c4"],
+  ["#56c9a0", "#2f9a76"],
+  ["#f2a94b", "#b5701a"],
+  ["#f07f87", "#c9535e"],
 ];
 
 /**

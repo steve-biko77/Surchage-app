@@ -17,44 +17,25 @@ export default function LobbyFilamentScene(){
     el.appendChild(renderer.domElement);
     const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(0,1,0,-1,.1,2000);
     camera.position.z=800;
-    const journey=new THREE.Group(),atmosphere=new THREE.Group();
-    scene.add(journey,atmosphere);
+    const journey=new THREE.Group();
+    scene.add(journey);
     const resources=new Set<{dispose:()=>void}>();
     const keep=<T extends {dispose:()=>void}>(v:T)=>{resources.add(v);return v;};
-    const light=keep(new THREE.MeshBasicMaterial({color:0xb8f7ff,transparent:true,opacity:.94,blending:THREE.AdditiveBlending,depthWrite:false}));
-    const bloom=keep(new THREE.MeshBasicMaterial({color:0x36bfff,transparent:true,opacity:.19,blending:THREE.AdditiveBlending,depthWrite:false}));
-    const mist=keep(new THREE.MeshBasicMaterial({color:0x3199ff,transparent:true,opacity:.045,blending:THREE.AdditiveBlending,depthWrite:false}));
+    const light=keep(new THREE.MeshBasicMaterial({color:0xffe3bd,transparent:true,opacity:.94,blending:THREE.AdditiveBlending,depthWrite:false}));
+    const bloom=keep(new THREE.MeshBasicMaterial({color:0xff9a3d,transparent:true,opacity:.19,blending:THREE.AdditiveBlending,depthWrite:false}));
+    const mist=keep(new THREE.MeshBasicMaterial({color:0xff7a22,transparent:true,opacity:.045,blending:THREE.AdditiveBlending,depthWrite:false}));
     const head=new THREE.Group();journey.add(head);
     const ball=keep(new THREE.SphereGeometry(3,10,8));
     head.add(new THREE.Mesh(ball,light));
     const canvas=document.createElement("canvas");canvas.width=canvas.height=64;
     const ctx=canvas.getContext("2d");
-    if(ctx){const g=ctx.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,"#e5ffff");g.addColorStop(.14,"#7ce4ffbb");g.addColorStop(.5,"#29aaff33");g.addColorStop(1,"#168cff00");ctx.fillStyle=g;ctx.fillRect(0,0,64,64);}
+    if(ctx){const g=ctx.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,"#fff4e2");g.addColorStop(.14,"#ffc987bb");g.addColorStop(.5,"#ff8f3333");g.addColorStop(1,"#ff7a1a00");ctx.fillStyle=g;ctx.fillRect(0,0,64,64);}
     const texture=keep(new THREE.CanvasTexture(canvas));
     const spriteMat=keep(new THREE.SpriteMaterial({map:texture,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));
     const halo=new THREE.Sprite(spriteMat);halo.scale.set(48,48,1);head.add(halo);
     const dustGeo=keep(new THREE.SphereGeometry(1,5,4));
     const motes=Array.from({length:24},()=>{const m=new THREE.Mesh(dustGeo,light);journey.add(m);return m;});
-    let seed=73;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
-    const ambientMat=keep(new THREE.LineBasicMaterial({color:0x52cfff,transparent:true,opacity:.075,blending:THREE.AdditiveBlending,depthWrite:false}));
-    const orbitMotes:THREE.Mesh[]=[];
     let width=1,height=1;
-    const orbital:THREE.Line[]=[];
-    for(let i=0;i<8;i++){
-      const points:THREE.Vector3[]=[];
-      for(let j=0;j<=90;j++){
-        const t=j/90;
-        points.push(new THREE.Vector3(-120+t*1240,-85-i*83+Math.sin(t*5.2+i*.34)*48,-80+i*4));
-      }
-      const line=new THREE.Line(keep(new THREE.BufferGeometry().setFromPoints(points)),ambientMat);
-      atmosphere.add(line);orbital.push(line);
-      const mote=new THREE.Mesh(dustGeo,light);atmosphere.add(mote);orbitMotes.push(mote);
-    }
-    const dustArray=new Float32Array(240*3);
-    const dustGeometry=keep(new THREE.BufferGeometry());
-    const dustMaterial=keep(new THREE.PointsMaterial({color:0x87d9ff,size:1.6,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false}));
-    dustGeometry.setAttribute("position",new THREE.BufferAttribute(dustArray,3));
-    const dust=new THREE.Points(dustGeometry,dustMaterial);scene.add(dust);
     // Each frame is printed in horizontal layers, with depth visible on its sides.
     const wirePoints:number[]=[];
     const edge=(a:number[],b:number[])=>wirePoints.push(...a,...b);
@@ -72,9 +53,9 @@ export default function LobbyFilamentScene(){
     ],3));
     const boxes: {node:THREE.LineSegments;mat:THREE.LineBasicMaterial;scan:THREE.LineSegments;scanMat:THREE.LineBasicMaterial;target:HTMLElement}[]=[];
     root.querySelectorAll<HTMLElement>(".lobby-main-quest,.lobby-skill-panel,.lobby-stats,.lobby-missions-panel,.lobby-layout > * > .lobby-panel").forEach(target=>{
-      const mat=keep(new THREE.LineBasicMaterial({color:0x71d9ff,transparent:true,opacity:.14,blending:THREE.AdditiveBlending,depthWrite:false}));
+      const mat=keep(new THREE.LineBasicMaterial({color:0xffc98a,transparent:true,opacity:.14,blending:THREE.AdditiveBlending,depthWrite:false}));
       const node=new THREE.LineSegments(keep(wireGeo.clone()),mat);journey.add(node);
-      const scanMat=keep(new THREE.LineBasicMaterial({color:0xb5f5ff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));
+      const scanMat=keep(new THREE.LineBasicMaterial({color:0xffe0b5,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));
       const scan=new THREE.LineSegments(scanGeo,scanMat);journey.add(scan);
       boxes.push({node,mat,scan,scanMat,target});
     });
@@ -116,8 +97,6 @@ export default function LobbyFilamentScene(){
       width=window.innerWidth;height=window.innerHeight;
       renderer.setSize(width,height);camera.left=0;camera.right=width;camera.top=0;camera.bottom=-height;camera.updateProjectionMatrix();
       signature="";
-      for(let i=0;i<240;i++){dustArray[i*3]=rnd()*width;dustArray[i*3+1]=-rnd()*height;dustArray[i*3+2]=-rnd()*100;}
-      dustGeometry.attributes.position.needsUpdate=true;
     };
     const observer=new ResizeObserver(()=>{signature="";});observer.observe(root);
     window.addEventListener("resize",resize);resize();
@@ -165,17 +144,6 @@ export default function LobbyFilamentScene(){
           scanMat.opacity=Math.sin(p*Math.PI)*.8;
         }
         target.style.setProperty("--print-progress",String(p));
-      });
-      // Keep box draw ranges independent even though they share the same vertices.
-      atmosphere.scale.set(width/1000,height/700,1);
-      atmosphere.position.y=-Math.sin(window.scrollY/1800)*12;
-      orbital.forEach((line,i)=>{
-        line.position.y=Math.sin(time*.15+i)*5;
-        const attr=line.geometry.getAttribute("position");
-        const n=Math.floor(((time*.025+i*.093)%1)*(attr.count-1));
-        orbitMotes[i].position.fromBufferAttribute(attr,n).add(line.position);
-        orbitMotes[i].scale.setScalar(.85);
-        orbitMotes[i].visible=!reduced.matches;
       });
       renderer.render(scene,camera);
     };

@@ -374,8 +374,8 @@ export default function ObjectifsClient({
                       size={54}
                       stroke={6}
                       delay={i * 90}
-                      color={o.type === "metrique" ? "#6d6ff0" : "#1d7fe0"}
-                      colorSoft={o.type === "metrique" ? "#9294f6" : "#4aa3f5"}
+                      color={o.type === "metrique" ? "#c9a7e8" : "#ffb765"}
+                      colorSoft={o.type === "metrique" ? "#e0c8f5" : "#ffd9a3"}
                     >
                       <span style={{ fontSize: 12.5, fontWeight: 800, letterSpacing: "-0.02em" }}>{o.progression}%</span>
                     </ProgressRing>

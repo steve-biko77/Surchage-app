@@ -1,14 +1,14 @@
 /* The lobby remains in the same filament space from the crystal to the footer. */
 .journey-world {
-  background:radial-gradient(ellipse at 68% 12%,#21476a 0%,#102b46 31%,#091c32 66%,#08172a 100%);
+  background:radial-gradient(ellipse at 68% 12%,#2a241e 0%,#1a1613 31%,#120f0d 66%,#0f0d0b 100%);
 }
 .journey-world::before {
   content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
   background:
-    radial-gradient(ellipse at 76% 32%,#4cb9ff1c,transparent 37%),
-    radial-gradient(ellipse at 20% 75%,#3198e51a,transparent 42%),
-    radial-gradient(1px 1px at 20% 30%,#bbebff99 80%,transparent),
-    radial-gradient(1.5px 1.5px at 65% 60%,#bbebff88 80%,transparent);
+    radial-gradient(ellipse at 76% 32%,#f4a6571c,transparent 37%),
+    radial-gradient(ellipse at 20% 75%,#f18b251a,transparent 42%),
+    radial-gradient(1px 1px at 20% 30%,#f7bd8299 80%,transparent),
+    radial-gradient(1.5px 1.5px at 65% 60%,#f7bd8288 80%,transparent);
   background-size:auto,auto,127px 149px,211px 193px;
 }
 .filament-scene {
@@ -16,7 +16,7 @@
 }
 .filament-scene canvas { display:block; width:100%; height:100%; }
 .world-lobby { background:transparent; }
-.world-atmosphere { background:radial-gradient(ellipse at 68% 38%,#63c7ff16,transparent 44%); }
+.world-atmosphere { background:radial-gradient(ellipse at 68% 38%,#f6b16c16,transparent 44%); }
 .world-scene .crystal-origin {
   left:50%; top:45%; width:2px; height:2px;
   background:transparent; box-shadow:none; animation:none; border:0;
@@ -27,33 +27,33 @@
 .journey-stop::after { animation:none; background:none; }
 .journey-stop-inner { animation:none; }
 .journey-content .lobby-main-quest,.journey-content .lobby-panel,.journey-content .lobby-stat-card {
-  background:linear-gradient(145deg,#173b55ed,#0d263ded);
-  border-color:#4e91b66e; box-shadow:0 12px 35px #06192b45,inset 0 1px 0 #a9eaff15;
+  background:linear-gradient(145deg,#211c18ed,#161310ed);
+  border-color:#6857456e; box-shadow:0 12px 35px #00000045,inset 0 1px 0 #f0994215;
 }
 [data-print-zone] .lobby-main-quest,[data-print-zone] .lobby-skill-panel,
 [data-print-zone] .lobby-missions-panel,[data-print-zone] .lobby-stat-card {
-  border-color:color-mix(in srgb,#70cfff calc(25% + var(--print-progress,1) * 28%),#16364c);
+  border-color:color-mix(in srgb,#e5ac6c calc(25% + var(--print-progress,1) * 28%),#312921);
 }
 .journey-footer {
   position:relative; z-index:2;
   padding:35px clamp(14px,5vw,80px) 65px;
-  border-top:1px solid #65caff40;
-  background:linear-gradient(180deg,#0d263b55,#0a1c30cc);
+  border-top:1px solid #e5ac6c40;
+  background:linear-gradient(180deg,#16131055,#110f0dcc);
 }
 .journey-footer .lobby-layout { padding:0!important; max-width:1420px!important; margin:auto!important; }
 .journey-footer .lobby-panel,.journey-footer .lobby-report-card {
-  color:#d5efff; background:linear-gradient(145deg,#173b55ed,#0d263ded);
-  border:1px solid #4e91b66e; border-radius:15px;
+  color:#f1ebe3; background:linear-gradient(145deg,#211c18ed,#161310ed);
+  border:1px solid #6857456e; border-radius:15px;
 }
-.journey-footer .lobby-panel h2,.journey-footer .lobby-panel strong,.journey-footer .lobby-report-card strong { color:#e4f6ff; }
-.journey-footer .lobby-panel p,.journey-footer .lobby-panel small,.journey-footer .lobby-report-card small { color:#a9cce0; }
-.journey-footer .lobby-overline,.journey-footer a,.journey-footer summary { color:#a6e2ff; }
-.journey-footer .lobby-secondary-details summary { color:#d9f3ff; }
+.journey-footer .lobby-panel h2,.journey-footer .lobby-panel strong,.journey-footer .lobby-report-card strong { color:#f6f2ed; }
+.journey-footer .lobby-panel p,.journey-footer .lobby-panel small,.journey-footer .lobby-report-card small { color:#d9c8b0; }
+.journey-footer .lobby-overline,.journey-footer a,.journey-footer summary { color:#fbd5a7; }
+.journey-footer .lobby-secondary-details summary { color:#f3ede5; }
 .journey-footer .lobby-guide-message,.journey-footer .lobby-note-entry,
 .journey-footer .lobby-agenda-list,.journey-footer .lobby-calendar-note {
-  background:#183d54; color:#c0e1f3; border-color:#477791;
+  background:#211c18; color:#fbd5a7; border-color:#615141;
 }
-.journey-footer .lobby-report-card { box-shadow:0 0 24px #48baff14; }
+.journey-footer .lobby-report-card { box-shadow:0 0 24px #f0994214; }
 @media(prefers-reduced-motion:reduce) {
   .journey-world::before { background-attachment:initial; }
   .journey-stop-inner { animation:none; }
@@ -61,8 +61,8 @@
 .journey-footer { padding-left:clamp(43px,10vw,160px); padding-right:clamp(20px,8vw,130px); }
 .journey-footer-pin {
   position:absolute; left:var(--journey-rail); top:24px;
-  width:12px; height:12px; border:1px solid #8ce5ff; border-radius:50%;
-  background:#39799c; box-shadow:0 0 15px #59ceff;
+  width:12px; height:12px; border:1px solid #e5ac6c; border-radius:50%;
+  background:#3b322b; box-shadow:0 0 15px #f09942;
 }
 .journey-footer .lobby-layout {
   display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr));
@@ -70,10 +70,10 @@
 }
 .journey-footer .lobby-main-column,.journey-footer .lobby-side-column { display:contents; }
 .journey-footer .lobby-panel,.journey-footer .lobby-report-card { min-width:0; margin:0; }
-.journey-footer .lobby-discipline { color:#bfe4f8; background:#173952; border-color:#477791; }
-.journey-footer .lobby-discipline.active { background:#20546a; color:#e4faff; }
-.journey-footer .lobby-discipline b { color:#a4d5ec; }
-.journey-footer .lobby-guide-actions a,.journey-footer .lobby-note-link { color:#a6e2ff; }
+.journey-footer .lobby-discipline { color:#fbd5a7; background:#201b17; border-color:#615141; }
+.journey-footer .lobby-discipline.active { background:#2a231e; color:#f6f2ed; }
+.journey-footer .lobby-discipline b { color:#fbd5a7; }
+.journey-footer .lobby-guide-actions a,.journey-footer .lobby-note-link { color:#fbd5a7; }
 @media(max-width:640px) {
   .journey-footer { padding-left:43px; padding-right:14px; }
   .journey-footer .lobby-layout { grid-template-columns:1fr; }

@@ -23,5 +23,5 @@ export function DisciplineGlyph({name,size=18}:{name:string;size?:number}){
   return <Icon size={size} strokeWidth={1.8} aria-hidden="true"/>;
 }
 export function disciplineColor(value:string){
-  return /^#[0-9a-f]{6}$/i.test(value) ? value : "#75cfff";
+  return /^#[0-9a-f]{6}$/i.test(value) ? value : "#ffb765";
 }

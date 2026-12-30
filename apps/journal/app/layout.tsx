@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans, Inter } from "next/font/google";
+import { Plus_Jakarta_Sans, Inter, Literata } from "next/font/google";
 import "./globals.css";
 import "./rituel.css";
+import "./ame.css";
+import "./bibliotheque.css";
 import { Sidebar, MobileBar } from "@/components/Nav";
 import ToastHost from "@/components/ToastHost";
 import AppNotices from "@/components/AppNotices";
@@ -20,6 +22,16 @@ const sans = Inter({
   weight: ["400", "500", "600", "700"],
   variable: "--font-sans",
   display: "swap",
+});
+
+/** La voix des livres : dessinée pour la lecture longue à l'écran. */
+const livre = Literata({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
+  variable: "--font-livre",
+  display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -43,12 +55,12 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#eef4fb",
+  themeColor: "#0b0908",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={`${display.variable} ${sans.variable}`}>
+    <html lang="fr" className={`${display.variable} ${sans.variable} ${livre.variable}`}>
       <body>
         <OpeningSequence />
         <SpotlightLayer />

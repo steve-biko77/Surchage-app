@@ -153,6 +153,15 @@ export const notesJour = pgTable("notes_jour", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+/** Idées notées au vol, sans date ni échéance. `lanceeLe` : jour où l'idée est devenue une tâche. */
+export const idees = pgTable("idees", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  texte: text("texte").notNull(),
+  lanceeLe: text("lancee_le"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 /** Refresh token OAuth Google (une seule ligne, app mono-utilisateur). Jamais loggee en clair. */
 export const googleAuth = pgTable("google_auth", {
   id: uuid("id").defaultRandom().primaryKey(),

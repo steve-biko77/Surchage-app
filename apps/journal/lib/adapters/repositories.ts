@@ -7,6 +7,7 @@ import {
   taches,
   tachesRecurrentes,
   notesJour,
+  idees,
   googleAuth,
   journalCalendar,
   nudgeState,
@@ -421,6 +422,24 @@ export const notesJourRepository = {
   },
   async recentes(limite = 3) {
     return db.select().from(notesJour).orderBy(desc(notesJour.date)).limit(limite);
+  },
+};
+
+export const ideesRepository = {
+  async toutes() {
+    return db.select().from(idees).orderBy(desc(idees.createdAt));
+  },
+  async creer(texte: string) {
+    const [row] = await db.insert(idees).values({ texte }).returning();
+    return row;
+  },
+  async modifier(id: string, champs: { texte?: string; lanceeLe?: string | null }) {
+    const [row] = await db.update(idees).set({ ...champs, updatedAt: new Date() }).where(eq(idees.id, id)).returning();
+    return row ?? null;
+  },
+  async supprimer(id: string) {
+    const [row] = await db.delete(idees).where(eq(idees.id, id)).returning();
+    return row ?? null;
   },
 };
 

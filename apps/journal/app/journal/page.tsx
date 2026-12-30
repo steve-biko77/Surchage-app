@@ -1,6 +1,8 @@
 export const dynamic = "force-dynamic";
-import { notesJourRepository, joursValidesRepository, disciplinesRepository } from "@/lib/adapters/repositories";
-import JournalArchive from "@/components/JournalArchive";
+import { notesJourRepository, joursValidesRepository, disciplinesRepository, ideesRepository } from "@/lib/adapters/repositories";
+import NotesClient from "@/components/bibliotheque/NotesClient";
+import { relier } from "@/lib/domain/bibliotheque";
+import { todayISO } from "@/lib/domain/services";
 
 type Entree = {
   date: string;
@@ -11,11 +13,13 @@ type Entree = {
   couleur?: string;
 };
 
-export default async function JournalPage() {
-  const [notes, checkinsAvecNote, disciplines] = await Promise.all([
+export default async function JournalPage({ searchParams }: { searchParams: Promise<{ vue?: string }> }) {
+  const { vue } = await searchParams;
+  const [notes, checkinsAvecNote, disciplines, lignesIdees] = await Promise.all([
     notesJourRepository.toutes(),
     joursValidesRepository.avecNotes(),
     disciplinesRepository.all(),
+    ideesRepository.toutes(),
   ]);
 
   const disciplineParId = new Map(disciplines.map((d) => [d.id, d]));
@@ -44,20 +48,28 @@ export default async function JournalPage() {
 
   const joursDistincts = new Set(entrees.map((e) => e.date)).size;
 
+  const aujourdHui = todayISO();
+  const idees = lignesIdees.map((i) => ({
+    id: i.id, texte: i.texte, lanceeLe: i.lanceeLe,
+    date: i.createdAt.toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" }),
+  }));
+  const livres = relier(entrees, idees, disciplines.map((d) => ({ nom: d.nom, couleur: /^#[0-9a-f]{6}$/i.test(d.couleur) ? d.couleur : "#8a6a4a" })), aujourdHui);
+
   return (
     <>
       <header className="page-head">
         <div>
-          <h1 className="page-title">Journal</h1>
+          <h1 className="page-title">Notes</h1>
           <p className="page-sub">
             {entrees.length === 0
-              ? "Aucune note écrite pour l'instant."
-              : `${entrees.length} entrée${entrees.length > 1 ? "s" : ""} sur ${joursDistincts} jour${joursDistincts > 1 ? "s" : ""}.`}
+              ? "Tes notes et tes idées, reliées au fil des mois."
+              : `${entrees.length} note${entrees.length > 1 ? "s" : ""} sur ${joursDistincts} jour${joursDistincts > 1 ? "s" : ""}, reliées au fil des mois.`}
           </p>
         </div>
       </header>
 
-      <JournalArchive entrees={entrees} />
+      <NotesClient livres={livres} idees={idees} entrees={entrees} aujourdHui={aujourdHui}
+        vueInitiale={vue === "idees" || vue === "chronique" ? vue : "bibliotheque"} />
     </>
   );
 }

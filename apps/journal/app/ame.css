@@ -1,0 +1,63 @@
+/* ═══ L'âme du site ═══
+   Une idée : la lumière est la constance. Partout la même nuit chaude, une
+   seule source de lumière, une seule ligne. Rien d'autre ne brille. */
+
+:root { --encre-lumiere: #241304; --axe: linear-gradient(180deg, transparent, #ffb76566 12%, #ffe3bd 50%, #ffb76566 88%, transparent); }
+
+/* Une lampe haute, jamais un patchwork. */
+body::before { background: radial-gradient(60% 42% at 78% -12%, rgba(255, 176, 92, .13), transparent 70%); }
+::selection { background: #ffb765; color: var(--encre-lumiere); }
+
+/* Texte sombre sur tout ce qui est éclairé. */
+.sb-mark, button.btn-primary, .btn-primary, .nd-creer, .coh-jours li.ok, .mb-item.active, .lobby-reward-continue, .achievement-rank-mark,
+.world-lobby .nd-creer, .push-banner button, .wdg-chk svg { color: var(--encre-lumiere); }
+.world-quest > a, .journey-content .lobby-primary-button { color: var(--encre-lumiere) !important; }
+.toast { background: #f6efe6; color: #1a120b; }
+
+/* La ligne de lumière borde la navigation : elle vient du cristal du lobby. */
+.sidebar { background: #0e0b09d9; border-right: 0; }
+.sidebar::after { content: ""; position: absolute; inset: 0 0 0 auto; width: 1px; background: var(--axe); opacity: .5; }
+.sb-item.active { background: linear-gradient(90deg, transparent, #ffb7651c); box-shadow: none; }
+.sb-item.active::before { left: auto; right: -17px; width: 7px; height: 7px; border-radius: 50%; background: #ffe9cc; box-shadow: 0 0 6px 2px #ffb765, 0 0 22px 6px #ff9a3d77; }
+
+/* Carte de série : verre sombre et braise, plus un aplat de couleur. */
+.wdg-serie { color: var(--ink); background: radial-gradient(90% 130% at 88% 20%, #ff9a3d4d, transparent 62%), linear-gradient(150deg, #2a1d12, #15100c); box-shadow: var(--sh-3); }
+.wdg-sem-jour.ok .wdg-sem-case { background: #ffcf95; color: var(--encre-lumiere); }
+.wdg-serie .wdg-disc { color: #f6e6d2; background: #ffdcae1a; }
+
+/* ─── Le lobby : une scène, bord à bord ─── */
+html:root:has(.journey-world), :root body:has(.journey-world), :root .journey-world { background: #0b0908; }
+:root .journey-world::before { background: none; }
+:root .world-lobby { background: none; }
+:root .world-atmosphere { display: none; }
+:root .world-header { background: none; border-bottom: 0; backdrop-filter: none; }
+:root .world-brand > span, :root .world-rank > span { background: #ffdcae12; border-color: #ffdcae2e; box-shadow: none; color: #ffcf95; }
+:root .world-content h1 { color: #fbf3e8; text-shadow: none; }
+:root .world-content h1 em { background: linear-gradient(100deg, #fff1dc, #ffb765 70%, #f0813a); -webkit-background-clip: text; background-clip: text; }
+:root .world-kicker, :root .world-quest-label, :root .world-level > span { color: #e2b27c; }
+:root .world-quest { background: #15100ccc; border-color: #ffdcae24; box-shadow: none; }
+:root .world-quest > a { background: #ffd09a; box-shadow: none; }
+:root .world-quest > a:hover { box-shadow: 0 0 26px #ffb76566; }
+:root .world-zones { background: #120e0bd9; border-color: #ffdcae24; }
+:root .world-scene-tools button { background: #15100cb3; border-color: #ffdcae33; color: #f0dfc8; }
+:root .world-fallback i { background: linear-gradient(120deg, #2a211a, #ffb765 48%, #1a1410 55%, #6b3a14); filter: drop-shadow(0 0 30px #ff9a3d); }
+@media (min-width: 901px) {
+  :root .world-lobby .world-scene { inset: 0; }
+  :root .world-lobby .world-scene-tools { top: 50%; right: clamp(20px, 4vw, 70px); bottom: auto; flex-direction: column; }
+  /* Sous le texte, les filaments restent un murmure. */
+  :root .world-lobby .world-canvas canvas { mask-image: linear-gradient(90deg, rgb(0 0 0 / .3), rgb(0 0 0 / .45) 30%, #000 46%); }
+}
+:root .journey-footer { border-top: 0; background: none; }
+:root .journey-content .lobby-main-quest, :root .journey-content .lobby-panel, :root .journey-content .lobby-stat-card, :root .journey-footer .lobby-panel, :root .journey-footer .lobby-report-card { background: #15110ed9; border-color: #ffdcae1f; box-shadow: inset 0 1px 0 #ffe2ba0f; }
+:root .quest-recommendation { background: radial-gradient(ellipse at top right, #4a2c12, #1b1410 72%); border-color: #ffb76559; box-shadow: none; }
+:root .journey-pin { background: #1a130d; border-color: #ffb765; box-shadow: 0 0 20px #ff9a3d66; }
+:root .journey-pin i { background: #ffe9cc; box-shadow: 0 0 10px #ffb765; }
+
+:root .world-progress i, :root .world-level i, :root .lobby-root .lobby-goal-progress i { background: #ffdcae1f; }
+/* Le cadran de la quête : soixante traits, éclairés à mesure que l'objectif avance. */
+.quete-cadran { position: absolute; right: 7%; top: 50%; width: 200px; translate: 0 -50%; }
+.quete-cadran line { stroke: #ffdcae2e; stroke-width: 1.6; stroke-linecap: round; }
+.quete-cadran line[data-allume="true"] { stroke: #ffcf95; stroke-width: 2.6; filter: drop-shadow(0 0 4px #ff9a3d); }
+.quete-cadran text { fill: #fbf3e8; font-size: 34px; font-weight: 700; text-anchor: middle; letter-spacing: -.03em; }
+@media (max-width: 640px) { .quete-cadran { width: 116px; right: 3%; opacity: .75; } }
+.parcours-map { border-color: var(--line-2); }

@@ -27,7 +27,7 @@
 .orbe[data-fait="true"] .orbe-coeur { color: #fff; background: var(--c); box-shadow: 0 0 0 5px color-mix(in srgb, var(--c) 14%, transparent), 0 6px 20px -4px var(--halo); }
 .orbe-coche {
   position: absolute; right: -2px; bottom: -2px; z-index: 2; display: grid; place-items: center;
-  width: 19px; height: 19px; border-radius: 50%; color: #fff; background: #0c8f63; border: 2px solid var(--orbe-fond, #fff);
+  width: 19px; height: 19px; border-radius: 50%; color: #fff; background: #0c8f63; border: 2px solid var(--orbe-fond, #231f1a);
 }
 
 /* Charge (0 à 300 ms), puis éclat. */
@@ -64,8 +64,8 @@
 }
 
 /* ─── Dock du lobby ─── */
-.world-lobby .orbe { --orbe-fond: #0f2a42; --halo: color-mix(in srgb, var(--c) 70%, transparent); }
-.world-lobby .orbe-anneau circle:first-child { stroke: #9cc9e640; }
+.world-lobby .orbe { --orbe-fond: #181512; --halo: color-mix(in srgb, var(--c) 70%, transparent); }
+.world-lobby .orbe-anneau circle:first-child { stroke: #e5ac6c40; }
 .world-lobby .orbe-coeur { color: color-mix(in srgb, var(--c) 45%, #fff); background: color-mix(in srgb, var(--c) 22%, #10283d); }
 .world-lobby .orbe[data-fait="true"] .orbe-coeur { background: radial-gradient(circle at 35% 28%, color-mix(in srgb, var(--c) 45%, #fff), var(--c) 62%); box-shadow: 0 0 22px 1px var(--halo); }
 .world-lobby .orbe .charge { stroke: color-mix(in srgb, var(--c) 72%, #fff); }
@@ -76,23 +76,23 @@
 .acolyte { display: block; flex: none; }
 /* Il se tient au bord du dock, à moitié dehors : sa taille ne coûte pas de hauteur. */
 .rituel-tete .acolyte { margin: -62px 0 -10px -14px; pointer-events: none; }
-.rituel-tete h2 { font-size: 16px; font-weight: 700; color: #f0faff; }
-.rituel-tete p { margin: 2px 0 0; color: #cfe6f5; font-size: 14px; line-height: 1.35; }
+.rituel-tete h2 { font-size: 16px; font-weight: 700; color: #f7f3ee; }
+.rituel-tete p { margin: 2px 0 0; color: #ece4d8; font-size: 14px; line-height: 1.35; }
 .rituel-tete p span { display: block; animation: rituel-entre .4s ease-out both; }
-.rituel-compte { align-self: start; color: #f0faff; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.rituel-compte small { color: #a9c9de; font-size: 13px; font-weight: 600; }
+.rituel-compte { align-self: start; color: #f7f3ee; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.rituel-compte small { color: #d8c7af; font-size: 13px; font-weight: 600; }
 .rituel-orbes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 14px 0 12px; padding: 0; list-style: none; }
 .rituel-orbes[data-large="true"] { grid-auto-columns: minmax(78px, 1fr); overflow-x: auto; margin: 0 -20px; padding: 16px 20px 12px; scrollbar-width: none; }
 .rituel-orbes li { position: relative; display: grid; justify-items: center; align-content: start; gap: 2px; min-width: 0; text-align: center; }
-.rituel-orbes strong { margin-top: 7px; max-width: 100%; padding: 0 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #e6f5ff; font-size: 13px; font-weight: 650; }
-.rituel-orbes small { color: #a9c9de; font-size: 12px; }
+.rituel-orbes strong { margin-top: 7px; max-width: 100%; padding: 0 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #f7f3ee; font-size: 13px; font-weight: 650; }
+.rituel-orbes small { color: #d8c7af; font-size: 12px; }
 .rituel-orbes small[data-monte="true"] { color: color-mix(in srgb, var(--c) 45%, #fff); animation: serie-monte .5s .42s cubic-bezier(.2,.9,.3,1.2) both; }
 @keyframes serie-monte { from { opacity: 0; transform: translateY(9px); } }
 .orbe[data-choisi] { filter: none; }
 .rituel-orbes .orbe[data-choisi] .orbe-anneau circle:first-child { stroke: color-mix(in srgb, var(--c) 60%, #fff); }
 
 /* Filament entre deux orbes : il s'allume quand les deux le sont. */
-.rituel-orbes li + li::before { content: ""; position: absolute; top: 26px; left: calc(-50% + 33px); right: calc(50% + 33px); height: 2px; border-radius: 2px; background: #9cc9e630; }
+.rituel-orbes li + li::before { content: ""; position: absolute; top: 26px; left: calc(-50% + 33px); right: calc(50% + 33px); height: 2px; border-radius: 2px; background: #f7bd8230; }
 .rituel-orbes li[data-lie="true"]::after {
   content: ""; position: absolute; top: 26px; left: calc(-50% + 33px); right: calc(50% + 33px); height: 2px; border-radius: 2px;
   background: linear-gradient(90deg, var(--p), #fff 50%, var(--c)); box-shadow: 0 0 10px var(--c); transform-origin: left;
@@ -112,16 +112,16 @@
 .goutte[data-sens="gauche"] { transition: left .24s cubic-bezier(.4,0,.2,1), right .5s cubic-bezier(.5,0,.15,1); }
 .rituel-orbes li:not(.goutte) { z-index: 1; }
 
-.orbe-plus { display: grid; place-items: center; width: 54px; height: 54px; border: 1.5px dashed #8fbdd8; border-radius: 50%; color: #cfeaff; background: none; cursor: pointer; transition: background .2s, transform .28s cubic-bezier(.3,1.6,.5,1); }
-.orbe-plus:hover { background: #8fc9ee26; }
+.orbe-plus { display: grid; place-items: center; width: 54px; height: 54px; border: 1.5px dashed #615346; border-radius: 50%; color: #efe8df; background: none; cursor: pointer; transition: background .2s, transform .28s cubic-bezier(.3,1.6,.5,1); }
+.orbe-plus:hover { background: #f7bd8226; }
 .orbe-plus[aria-expanded="true"] svg { transform: rotate(45deg); }
 .orbe-plus svg { transition: transform .25s; }
-.orbe-plus:focus-visible { outline: 2px solid #bfe9ff; outline-offset: 3px; }
+.orbe-plus:focus-visible { outline: 2px solid #e5ac6c; outline-offset: 3px; }
 
-.rituel-detail { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 40px; color: #b3d0e3; font-size: 13px; }
-.rituel-detail > a { display: inline-flex; align-items: center; gap: 6px; flex: 0 1 auto; min-width: 0; color: #bfeaff !important; font-weight: 650; }
+.rituel-detail { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 40px; color: #ddceb9; font-size: 13px; }
+.rituel-detail > a { display: inline-flex; align-items: center; gap: 6px; flex: 0 1 auto; min-width: 0; color: #fbd5a7 !important; font-weight: 650; }
 .rituel-detail > a svg { flex: none; }
-.rituel[data-complet="true"] .rituel-tete h2 { background: linear-gradient(90deg, #f0faff 35%, #ffe3a3 50%, #f0faff 65%) 100% 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: journee-complete 1.5s .7s ease-out both; }
+.rituel[data-complet="true"] .rituel-tete h2 { background: linear-gradient(90deg, #f7f3ee 35%, #ffe3a3 50%, #f7f3ee 65%) 100% 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: journee-complete 1.5s .7s ease-out both; }
 @keyframes journee-complete { from { background-position: 100% 0; } to { background-position: 0 0; } }
 
 /* ─── Note facultative ─── */
@@ -130,9 +130,9 @@
 .ndj input { flex: 1 1 auto; min-width: 0; height: 40px; }
 .ndj button { height: 40px; padding: 0 10px; border: 0; border-radius: 9px; background: none; color: var(--ink-2); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 .ndj button:hover { text-decoration: underline; }
-.world-lobby .ndj button { color: #cfe6f5; }
-.world-lobby .rituel input:not([type="radio"]) { color: #f0faff; background: #071a2c; border-color: #4d7693; box-shadow: none; }
-.world-lobby .rituel input::placeholder { color: #93b3c9; }
+.world-lobby .ndj button { color: #ece4d8; }
+.world-lobby .rituel input:not([type="radio"]) { color: #f7f3ee; background: #0f0d0b; border-color: #655443; box-shadow: none; }
+.world-lobby .rituel input::placeholder { color: #cab392; }
 @keyframes rituel-entre { from { opacity: 0; transform: translateY(5px); } }
 
 /* ─── Création ─── */
@@ -145,16 +145,16 @@
 .nd-apercu[data-allume="true"] > span { background: var(--c); color: #fff; box-shadow: 0 0 20px color-mix(in srgb, var(--c) 60%, transparent); }
 @keyframes nd-pulse { from { transform: scale(.82); } }
 .nd-fermer { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border: 0; border-radius: 9px; background: none; color: inherit; cursor: pointer; }
-.nd { color: var(--ink-2); } .world-lobby .nd { color: #cfe6f5; }
+.nd { color: var(--ink-2); } .world-lobby .nd { color: #ece4d8; }
 .nd-couleurs { display: flex; flex: 1; min-width: 0; margin-left: -6px; }
 .nd-couleurs label { position: relative; display: grid; place-items: center; flex: 0 1 34px; height: 38px; cursor: pointer; }
 .nd-couleurs input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .nd-couleurs span { width: 20px; height: 20px; border-radius: 50%; background: var(--c); transition: transform .25s cubic-bezier(.3,1.6,.5,1), box-shadow .2s; }
-.nd-couleurs input:checked + span { transform: scale(1.18); box-shadow: 0 0 0 2.5px var(--nd-fond, #fff), 0 0 0 4.5px var(--c); }
-.world-lobby .nd-couleurs { --nd-fond: #0f2a42; }
+.nd-couleurs input:checked + span { transform: scale(1.18); box-shadow: 0 0 0 2.5px var(--nd-fond, #1c1a17), 0 0 0 4.5px var(--c); }
+.world-lobby .nd-couleurs { --nd-fond: #181512; }
 .nd-couleurs input:focus-visible + span { outline: 2px solid currentColor; outline-offset: 6px; }
 .nd-creer { flex: none; height: 40px; padding: 0 18px; border: 0; border-radius: 10px; color: #fff; background: var(--brand); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
-.world-lobby .nd-creer { color: #06243a; background: #8fdcff; }
+.world-lobby .nd-creer { color: #e8e2da; background: #f7bd82; }
 .nd-creer:disabled { opacity: .45; cursor: default; }
 .nd-erreur { margin: 0; color: var(--rose); font-size: 13px; } .world-lobby .nd-erreur { color: #ffb3bd; }
 
@@ -164,13 +164,13 @@
 .disc-onde::before { content: ""; position: absolute; left: 41px; top: 41px; width: 40px; height: 40px; margin: -20px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--c) 34%, transparent), transparent 70%); animation: disc-onde 1s .3s cubic-bezier(.2,.6,.3,1) both; }
 @keyframes disc-onde { 0% { opacity: 0; transform: scale(.5); } 20% { opacity: 1; } 100% { opacity: 0; transform: scale(36); } }
 .disc-card .disc-streak { color: color-mix(in srgb, var(--c) 72%, var(--ink)); }
-.disc-valider { flex: none; height: 40px; padding: 0 15px; border: 1px solid color-mix(in srgb, var(--c) 38%, transparent); border-radius: 10px; color: color-mix(in srgb, var(--c) 62%, var(--ink)); background: color-mix(in srgb, var(--c) 9%, #fff); font: inherit; font-size: 13.5px; font-weight: 650; cursor: pointer; transition: background .2s, transform .12s; }
-.disc-valider:hover { background: color-mix(in srgb, var(--c) 17%, #fff); }
+.disc-valider { flex: none; height: 40px; padding: 0 15px; border: 1px solid color-mix(in srgb, var(--c) 38%, transparent); border-radius: 10px; color: color-mix(in srgb, var(--c) 45%, var(--ink)); background: color-mix(in srgb, var(--c) 16%, var(--surface)); font: inherit; font-size: 13.5px; font-weight: 650; cursor: pointer; transition: background .2s, transform .12s; }
+.disc-valider:hover { background: color-mix(in srgb, var(--c) 28%, var(--surface)); }
 .disc-valider:active { transform: scale(.97); }
 .disc-valider[data-fait="true"] { border-color: transparent; background: none; }
 .disc-nouvelle { display: flex; align-items: center; justify-content: center; gap: 11px; min-height: 144px; border: 1.5px dashed var(--line-2); border-radius: var(--r-lg); color: var(--ink-2); background: none; font: inherit; font-size: 14.5px; font-weight: 650; cursor: pointer; transition: border-color .2s, color .2s, background .2s; }
 .disc-nouvelle span { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; border: 1.5px dashed currentColor; transition: transform .35s cubic-bezier(.3,1.6,.5,1); }
-.disc-nouvelle:hover { border-color: var(--brand); color: var(--brand-deep); background: #ffffff80; }
+.disc-nouvelle:hover { border-color: var(--brand); color: var(--brand-deep); background: #18161380; }
 .disc-nouvelle:hover span { transform: rotate(90deg); }
 
 /* ─── Lobby : remise au propre sous l'arbre et dans les missions ─── */
@@ -178,17 +178,17 @@
 .lobby-root .lobby-skill-node-orb { gap: 8px; order: 0; }
 .lobby-root .lobby-skill-node > strong { flex: 1; font-size: 13px; }
 .lobby-root .lobby-skill-node-orb b { order: 2; font-size: 11px; opacity: 1; }
-.lobby-root .lobby-mission { background: #0d2a42; border-color: #3f688580; }
-.lobby-root .lobby-mission:hover { background: #12344f; border-color: #6da5c6; }
-.lobby-root .lobby-mission.completed { background: #0f3440; border-color: #3f8f7d80; }
-.lobby-root .lobby-mission-copy > strong { color: #ecf8ff; font-size: 14px; }
+.lobby-root .lobby-mission { background: #181411; border-color: #584a3b80; }
+.lobby-root .lobby-mission:hover { background: #1d1915; border-color: #766655; }
+.lobby-root .lobby-mission.completed { background: #181411; border-color: #3f8f7d80; }
+.lobby-root .lobby-mission-copy > strong { color: #f7f3ee; font-size: 14px; }
 .lobby-root .lobby-mission.completed .lobby-mission-copy > strong { color: #a9cfc6; }
-.lobby-root .lobby-mission-meta, .lobby-root .lobby-mission-state { color: #a9c9de; font-size: 12px; }
-.lobby-root .lobby-mission-meta svg { color: #7cc7ee; }
-.lobby-root .lobby-mission-check { background: transparent; border-color: #7fa9c4; color: transparent; }
-.lobby-root .lobby-mission-check:hover { background: #7cc7ee2e; border-color: #b9e6ff; }
+.lobby-root .lobby-mission-meta, .lobby-root .lobby-mission-state { color: #d8c7af; font-size: 12px; }
+.lobby-root .lobby-mission-meta svg { color: #fbce98; }
+.lobby-root .lobby-mission-check { background: transparent; border-color: #6f6051; color: transparent; }
+.lobby-root .lobby-mission-check:hover { background: #f6b5742e; border-color: #e5ac6c; }
 .lobby-root .lobby-mission.completed .lobby-mission-check { background: #17a673; border-color: #17a673; color: #fff; }
-.lobby-root .lobby-mission-xp { color: #a5e3ff; background: #7cc7ee1f; border-color: #7cc7ee52; }
+.lobby-root .lobby-mission-xp { color: #fbd5a7; background: #f6b5741f; border-color: #e5ac6c52; }
 
 @media (max-width: 640px) {
   .rituel-orbes, .rituel-orbes[data-large="true"] { grid-auto-columns: minmax(70px, 1fr); overflow-x: auto; margin: 0 -12px; padding: 16px 12px 12px; scrollbar-width: none; }
@@ -223,10 +223,10 @@
 .lobby-root .lobby-skill-nodes { grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); }
 .lobby-root .lobby-skill-node > strong { overflow-wrap: normal; }
 .lobby-root .lobby-skill-node .lobby-skill-node-orb { width: auto; height: auto; min-width: 0; padding: 0; border: 0; background: none; box-shadow: none; }
-.lobby-root .lobby-stat-icon, .lobby-root .lobby-skill-detail-icon { color: #a5e3ff; background: #7cc7ee24; border-color: #7cc7ee45; box-shadow: none; }
+.lobby-root .lobby-stat-icon, .lobby-root .lobby-skill-detail-icon { color: #fbd5a7; background: #f6b57424; border-color: #e5ac6c45; box-shadow: none; }
 .lobby-root .lobby-skill-detail-icon { color: color-mix(in srgb, var(--skill-color) 55%, #fff); }
-.lobby-root .lobby-skill-detail-track, .lobby-root .lobby-xp-stat-track { background: #7cc7ee2e; }
-.lobby-root .lobby-chip, .lobby-root .lobby-link-tag { color: #bfeaff; background: #7cc7ee1f; border-color: #7cc7ee45; }
+.lobby-root .lobby-skill-detail-track, .lobby-root .lobby-xp-stat-track { background: #f6b5742e; }
+.lobby-root .lobby-chip, .lobby-root .lobby-link-tag { color: #fbd5a7; background: #f6b5741f; border-color: #e5ac6c45; }
 .lobby-root .lobby-rank-seal { color: #ffd896; background: #ffc86a14; border-color: #ffc86a4d; }
 .lobby-root .lobby-rank-seal strong { color: #ffd896; }
 .lobby-root .lobby-rank-seal small { color: #e6cfa3; }
@@ -244,8 +244,8 @@
 
 /* ─── Carte de l'acolyte, en bas du lobby ─── */
 .lobby-root .lobby-guide-row { grid-template-columns: auto minmax(0, 1fr); gap: 16px; }
-.lobby-root .journey-footer .lobby-guide-message { color: #e6f5ff; background: none; font-size: 15px; line-height: 1.5; }
-.lobby-root .lobby-guide-actions { border-top-color: #7cc7ee33; }
-.lobby-root .lobby-guide-actions > a, .lobby-root .lobby-panel-heading > a { color: #a5e3ff !important; font-size: 13px; }
-.lobby-root .lobby-guide-actions small { color: #a9c9de; font-size: 12px; }
+.lobby-root .journey-footer .lobby-guide-message { color: #f7f3ee; background: none; font-size: 15px; line-height: 1.5; }
+.lobby-root .lobby-guide-actions { border-top-color: #e5ac6c33; }
+.lobby-root .lobby-guide-actions > a, .lobby-root .lobby-panel-heading > a { color: #fbd5a7 !important; font-size: 13px; }
+.lobby-root .lobby-guide-actions small { color: #d8c7af; font-size: 12px; }
 .world-lobby .world-scene-caption { display: none; } /* place de l’acolyte */

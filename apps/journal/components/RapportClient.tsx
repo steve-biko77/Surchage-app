@@ -266,7 +266,7 @@ export default function RapportClient({
           </div>
           <div className="s-foot">{joursPct}% de la période</div>
           <div className="s-spark">
-            <MiniSpark data={sparkJours} color="#0ea98f" variant="bars" />
+            <MiniSpark data={sparkJours} color="#56c9a0" variant="bars" />
           </div>
         </div>
 
@@ -279,7 +279,7 @@ export default function RapportClient({
           </div>
           <div className="s-foot">du total planifié</div>
           <div className="s-spark">
-            <MiniSpark data={sparkTaches} color="#4aa3f5" />
+            <MiniSpark data={sparkTaches} color="#ffd9a3" />
           </div>
         </div>
 
@@ -371,7 +371,7 @@ export default function RapportClient({
               <span className="delta up">{joursPct}% de jours actifs</span>
             </div>
           </div>
-          <AreaChart data={serieChart} highlight={(d) => (d.value >= 100 ? "#0ea98f" : null)} />
+          <AreaChart data={serieChart} highlight={(d) => (d.value >= 100 ? "#56c9a0" : null)} />
           <p style={{ fontSize: 11.5, color: "var(--ink-4)", margin: "10px 0 0" }}>
             Les points verts marquent les journées bouclées à 100 %.
           </p>
@@ -422,7 +422,7 @@ export default function RapportClient({
                 : "Aucune coche horodatée sur la période"}
             </div>
             {engagement.taches.total > 0 ? (
-              <HourHistogram parHeure={engagement.taches.parHeure} accent="#0ea98f" />
+              <HourHistogram parHeure={engagement.taches.parHeure} accent="#56c9a0" />
             ) : (
               <p style={{ fontSize: 12, color: "var(--ink-4)", margin: 0 }}>
                 L'heure des tâches n'est enregistrée que depuis peu. Ce graphe se remplira

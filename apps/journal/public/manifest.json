@@ -4,8 +4,8 @@
   "start_url": "/jour",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#F3FAFF",
-  "theme_color": "#2C8FE0",
+  "background_color": "#0b0908",
+  "theme_color": "#0b0908",
   "lang": "fr",
   "icons": [
     {

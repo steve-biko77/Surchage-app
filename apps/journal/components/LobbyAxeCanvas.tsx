@@ -46,7 +46,7 @@ export default function LobbyAxe({ branches, selectedId, rotation }: Props) {
     const DPR = Math.min(1.6, window.devicePixelRatio || 1);
     const reduce = window.matchMedia("(prefers-reduced-motion:reduce)").matches;
     const rnd = (a: number, b: number) => a + Math.random() * (b - a);
-    const list = branches.length ? branches : [{ id: "_", couleur: "#8fd3ff" }];
+    const list = branches.length ? branches : [{ id: "_", couleur: "#ffb765" }];
     const N = list.length;
     let W = 0, H = 0, raf = 0, rot = 0, dragging = false, lastX = 0;
     let visible = true, dernierDessin = 0;
@@ -157,7 +157,7 @@ export default function LobbyAxe({ branches, selectedId, rotation }: Props) {
         ctx.setLineDash([5, 13]); ctx.lineDashOffset = reduce ? fl.seed : fl.seed - t * 0.05;
         ctx.beginPath(); ctx.moveTo(SP[0], SP[1]); for (let k = 1; k < n; k++) ctx.lineTo(SP[k * 2], SP[k * 2 + 1]); ctx.stroke();
         ctx.setLineDash([]); ctx.globalAlpha = .85 * fog * dim;
-        ctx.fillStyle = "#d8faff"; ctx.beginPath(); ctx.arc(SP[(n-1)*2], SP[(n-1)*2+1], 2.1, 0, 6.283); ctx.fill();
+        ctx.fillStyle = "#fff0da"; ctx.beginPath(); ctx.arc(SP[(n-1)*2], SP[(n-1)*2+1], 2.1, 0, 6.283); ctx.fill();
       }
       ctx.setLineDash([]); ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
     }

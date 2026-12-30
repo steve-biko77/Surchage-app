@@ -42,13 +42,13 @@ export function GaugeArc({
       <svg viewBox="0 0 200 128" style={{ width: "100%", display: "block", overflow: "visible" }}>
         <defs>
           <linearGradient id={`g${id}`} x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#de5168" />
-            <stop offset="42%" stopColor="#e2912c" />
-            <stop offset="78%" stopColor="#3ec8a8" />
-            <stop offset="100%" stopColor="#0ea98f" />
+            <stop offset="0%" stopColor="#f07f87" />
+            <stop offset="42%" stopColor="#f2a94b" />
+            <stop offset="78%" stopColor="#8fdcb9" />
+            <stop offset="100%" stopColor="#56c9a0" />
           </linearGradient>
           <filter id={`s${id}`} x="-50%" y="-50%" width="200%" height="200%">
-            <feDropShadow dx="0" dy="2" stdDeviation="2.5" floodColor="#0d2a4c" floodOpacity="0.28" />
+            <feDropShadow dx="0" dy="2" stdDeviation="2.5" floodColor="#000000" floodOpacity="0.28" />
           </filter>
         </defs>
 
@@ -56,7 +56,7 @@ export function GaugeArc({
         <path
           d={`M 20 100 A ${R} ${R} 0 0 1 180 100`}
           fill="none"
-          stroke="#e8eff7"
+          stroke="#2b241d"
           strokeWidth={13}
           strokeLinecap="round"
         />
@@ -79,7 +79,7 @@ export function GaugeArc({
           const y1 = 100 + Math.sin(rad) * (R - 11);
           const x2 = 100 + Math.cos(rad) * (R - 16);
           const y2 = 100 + Math.sin(rad) * (R - 16);
-          return <line key={t} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#cfdeec" strokeWidth={1.4} strokeLinecap="round" />;
+          return <line key={t} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#4a3f34" strokeWidth={1.4} strokeLinecap="round" />;
         })}
 
         {/* Aiguille */}
@@ -88,10 +88,10 @@ export function GaugeArc({
           style={{ transition: "transform 1.25s cubic-bezier(.34,1.3,.5,1)" }}
           filter={`url(#s${id})`}
         >
-          <path d="M 100 100 L 30 97.6 L 30 102.4 Z" fill="#0d1b2e" />
+          <path d="M 100 100 L 30 97.6 L 30 102.4 Z" fill="#f6efe6" />
         </g>
-        <circle cx="100" cy="100" r="7" fill="#fff" stroke="#0d1b2e" strokeWidth={2.4} />
-        <circle cx="100" cy="100" r="2.2" fill="#0d1b2e" />
+        <circle cx="100" cy="100" r="7" fill="#fff" stroke="#f6efe6" strokeWidth={2.4} />
+        <circle cx="100" cy="100" r="2.2" fill="#f6efe6" />
       </svg>
 
       {(label || caption) && (
@@ -140,23 +140,23 @@ export function RadarChart({
     <svg viewBox="0 0 300 268" style={{ width: "100%", maxWidth: size, display: "block", margin: "0 auto", overflow: "visible" }}>
       <defs>
         <radialGradient id={`r${id}`} cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#4aa3f5" stopOpacity="0.42" />
-          <stop offset="100%" stopColor="#1d7fe0" stopOpacity="0.14" />
+          <stop offset="0%" stopColor="#ffd9a3" stopOpacity="0.42" />
+          <stop offset="100%" stopColor="#ffb765" stopOpacity="0.14" />
         </radialGradient>
       </defs>
 
       {[0.25, 0.5, 0.75, 1].map((f) => (
-        <polygon key={f} points={ring(f)} fill="none" stroke="#e3ebf4" strokeWidth={1} />
+        <polygon key={f} points={ring(f)} fill="none" stroke="#2b241d" strokeWidth={1} />
       ))}
       {axes.map((_, i) => {
         const [x, y] = pt(i, R);
-        return <line key={i} x1={cx} y1={cy} x2={x} y2={y} stroke="#e8eff7" strokeWidth={1} />;
+        return <line key={i} x1={cx} y1={cy} x2={x} y2={y} stroke="#2b241d" strokeWidth={1} />;
       })}
 
       <polygon
         points={shape}
         fill={`url(#r${id})`}
-        stroke="#1d7fe0"
+        stroke="#ffb765"
         strokeWidth={2}
         strokeLinejoin="round"
         style={{
@@ -176,7 +176,7 @@ export function RadarChart({
             cy={y}
             r={3.4}
             fill="#fff"
-            stroke="#1d7fe0"
+            stroke="#ffb765"
             strokeWidth={2}
             style={{ opacity: on ? 1 : 0, transition: `opacity .4s ease ${0.5 + i * 0.06}s` }}
           />
@@ -188,11 +188,11 @@ export function RadarChart({
         const anchor = x < cx - 6 ? "end" : x > cx + 6 ? "start" : "middle";
         return (
           <g key={`l${i}`} style={{ opacity: on ? 1 : 0, transition: `opacity .5s ease ${0.3 + i * 0.05}s` }}>
-            <text x={x} y={y} textAnchor={anchor} fontSize={11} fontWeight={650} fill="#44566e">
+            <text x={x} y={y} textAnchor={anchor} fontSize={11} fontWeight={650} fill="#cbbfb0">
               {a.label}
             </text>
             {a.sub && (
-              <text x={x} y={y + 12} textAnchor={anchor} fontSize={10} fill="#8699ad">
+              <text x={x} y={y + 12} textAnchor={anchor} fontSize={10} fill="#a29585">
                 {a.sub}
               </text>
             )}
@@ -224,8 +224,8 @@ function smooth(points: { x: number; y: number }[], tension = 0.4) {
 
 export function AreaChart({
   data,
-  accent = "#1d7fe0",
-  accentSoft = "#4aa3f5",
+  accent = "#ffb765",
+  accentSoft = "#ffd9a3",
   highlight,
 }: {
   data: { label: string; value: number }[];
@@ -276,7 +276,7 @@ export function AreaChart({
 
         {[0, 0.5, 1].map((f) => {
           const y = padT + f * (H - padT - padB);
-          return <line key={f} x1={padL} y1={y} x2={W - padR} y2={y} stroke="#e8eff7" strokeWidth={1} strokeDasharray={f === 1 ? "0" : "3 4"} />;
+          return <line key={f} x1={padL} y1={y} x2={W - padR} y2={y} stroke="#2b241d" strokeWidth={1} strokeDasharray={f === 1 ? "0" : "3 4"} />;
         })}
 
         <path d={area} fill={`url(#a${id})`} style={{ opacity: on ? 1 : 0, transition: "opacity .9s ease .3s" }} />
@@ -328,7 +328,7 @@ export function AreaChart({
               textAnchor="middle"
               fontSize={10}
               fontWeight={600}
-              fill={hover === i ? "#0d1b2e" : "#a9b9c9"}
+              fill={hover === i ? "#f6efe6" : "#85796b"}
             >
               {d.label}
             </text>
@@ -367,8 +367,8 @@ export function ProgressRing({
   value,
   size = 92,
   stroke = 9,
-  color = "#1d7fe0",
-  colorSoft = "#4aa3f5",
+  color = "#ffb765",
+  colorSoft = "#ffd9a3",
   children,
   delay = 0,
 }: {
@@ -395,7 +395,7 @@ export function ProgressRing({
             <stop offset="100%" stopColor={color} />
           </linearGradient>
         </defs>
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#e8eff7" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#2b241d" strokeWidth={stroke} />
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -429,7 +429,7 @@ export function ProgressRing({
 
 export function MiniSpark({
   data,
-  color = "#4aa3f5",
+  color = "#ffd9a3",
   variant = "line",
 }: {
   data: number[];
@@ -460,7 +460,7 @@ export function MiniSpark({
               width={bw}
               height={on ? h : 0}
               rx={1.8}
-              fill={v > 0 ? color : "#e4ecf5"}
+              fill={v > 0 ? color : "#2b241d"}
               opacity={v > 0 ? 0.85 : 1}
               style={{ transition: `height .5s cubic-bezier(.22,1,.36,1) ${i * 0.04}s, y .5s cubic-bezier(.22,1,.36,1) ${i * 0.04}s` }}
             />
@@ -514,7 +514,7 @@ export function MiniSpark({
  */
 export function HourHistogram({
   parHeure,
-  accent = "#1d7fe0",
+  accent = "#ffb765",
 }: {
   parHeure: number[];
   accent?: string;
@@ -581,7 +581,7 @@ export function HourHistogram({
             textAnchor="middle"
             fontSize={10}
             fontWeight={600}
-            fill="#a9b9c9"
+            fill="#85796b"
           >
             {h}h
           </text>

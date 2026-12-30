@@ -45,7 +45,7 @@ function cible(forme: Forme, i: number, t: number): Point {
 }
 
 const rvb = (hex: string): Point => [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16)) as Point;
-const REPOS: Point = [168, 214, 240];
+const REPOS: Point = [214, 158, 104];
 
 /**
  * L'acolyte : une seule matière de points qui change de forme selon le moment.

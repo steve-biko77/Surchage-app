@@ -337,7 +337,7 @@ export default function JourClient({
         <div className="stack">
           <section className="panel panel-hero spot">
             <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-              <ProgressRing value={pct} size={86} stroke={9} color={pct >= 100 ? "#0ea98f" : "#1d7fe0"} colorSoft={pct >= 100 ? "#3ed0b6" : "#4aa3f5"}>
+              <ProgressRing value={pct} size={86} stroke={9} color={pct >= 100 ? "#56c9a0" : "#ffb765"} colorSoft={pct >= 100 ? "#8fdcb9" : "#ffd9a3"}>
                 <span style={{ fontSize: 19, fontWeight: 800, letterSpacing: "-0.03em" }}>{pct}%</span>
               </ProgressRing>
               <div style={{ minWidth: 0 }}>

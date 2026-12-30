@@ -14,8 +14,9 @@ import { useRituel } from "./useRituel";
 const jours = (n: number) => (n === 0 ? "à lancer" : `${n} j`);
 
 /** Le rituel du lobby : un toucher par discipline, tout le reste est facultatif. */
-export function RituelDuJour({ branches, choisie, anime, onChoisir, onValider }: {
+export function RituelDuJour({ branches, choisie, anime, onChoisir, onValider, onFaites }: {
   branches: BrancheCompetence[]; choisie: string; anime: boolean; onChoisir: (id: string) => void;
+  onFaites: (ids: string[]) => void;
   onValider: (depuis: HTMLElement, couleur: string, complet: boolean) => void;
 }) {
   const suivis = branches.map((b) => ({ id: b.id, fait: b.validee, serie: b.serie }));
@@ -33,6 +34,8 @@ export function RituelDuJour({ branches, choisie, anime, onChoisir, onValider }:
 
   const etats = suivis.map(etat);
   const faites = etats.filter((e) => e.fait).length;
+  const allumees = suivis.filter((_, i) => etats[i].fait).map((s) => s.id).join();
+  useEffect(() => { onFaites(allumees ? allumees.split(",") : []); }, [allumees, onFaites]);
   const complet = branches.length > 0 && faites === branches.length;
   const index = branches.findIndex((b) => b.id === choisie);
   const active = branches[index];

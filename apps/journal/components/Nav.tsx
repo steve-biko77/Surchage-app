@@ -31,7 +31,7 @@ const GROUPES: { titre: string; items: Item[] }[] = [
     items: [
       { href: "/jour", label: "Jour", short: "Jour", Icon: IconSun },
       { href: "/semaine", label: "Semaine", short: "Semaine", Icon: IconWeek },
-      { href: "/journal", label: "Journal", short: "Journal", Icon: IconBook },
+      { href: "/journal", label: "Notes", short: "Notes", Icon: IconBook },
     ],
   },
   {

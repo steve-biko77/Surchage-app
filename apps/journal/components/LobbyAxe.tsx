@@ -54,11 +54,11 @@ export default function LobbyAxe({branches,selectedId,rotation,onSelect}:Props) 
 
     camera.position.set(0,2.1,10.8); camera.lookAt(0,.1,0);
 
-    scene.add(new THREE.AmbientLight(0xb6e5ff,2.3));
+    scene.add(new THREE.AmbientLight(0xffe6c8,2.3));
 
-    const key=new THREE.DirectionalLight(0xa6eaff,3); key.position.set(4,6,5); scene.add(key);
+    const key=new THREE.DirectionalLight(0xffd9a8,3); key.position.set(4,6,5); scene.add(key);
 
-    const rim=new THREE.PointLight(0x54bdff,24,18); rim.position.set(-2,1,-2); scene.add(rim);
+    const rim=new THREE.PointLight(0xff9a3d,24,18); rim.position.set(-2,1,-2); scene.add(rim);
 
     const stemGeo=new THREE.CylinderGeometry(.76,1,1,7);
 
@@ -68,17 +68,17 @@ export default function LobbyAxe({branches,selectedId,rotation,onSelect}:Props) 
 
     const baseGeo=new THREE.CylinderGeometry(1.48,1.65,.18,32);
 
-    const baseMat=new THREE.MeshStandardMaterial({color:0x173b51,metalness:.65,roughness:.3});
+    const baseMat=new THREE.MeshStandardMaterial({color:0x1c1612,metalness:.65,roughness:.3});
 
     const base=new THREE.Mesh(baseGeo,baseMat); base.position.y=-2.24; world.add(base);
 
-    const ringMat=new THREE.MeshBasicMaterial({color:0x5bcfff,transparent:true,opacity:.75});
+    const ringMat=new THREE.MeshBasicMaterial({color:0xffb765,transparent:true,opacity:.75});
 
     const ring=new THREE.Mesh(ringGeo,ringMat); ring.rotation.x=Math.PI/2; ring.scale.setScalar(1.5); ring.position.y=-2.13; world.add(ring);
 
     const materials:THREE.Material[]=[baseMat,ringMat];
 
-    const bark=new THREE.MeshStandardMaterial({color:0x4ca9ce,emissive:0x123e65,emissiveIntensity:1.2,metalness:.45,roughness:.3});
+    const bark=new THREE.MeshStandardMaterial({color:0x8a6a4a,emissive:0x4a2408,emissiveIntensity:1.2,metalness:.45,roughness:.3});
 
     materials.push(bark);
 
@@ -130,7 +130,7 @@ export default function LobbyAxe({branches,selectedId,rotation,onSelect}:Props) 
 
     list.forEach((b,i)=>{
 
-      const color=new THREE.Color(/^#[0-9a-f]{6}$/i.test(b.couleur)?b.couleur:"#65d5ff");
+      const color=new THREE.Color(/^#[0-9a-f]{6}$/i.test(b.couleur)?b.couleur:"#ffb765");
 
       const mat=new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.75,metalness:.35,roughness:.28});
 
@@ -186,7 +186,7 @@ export default function LobbyAxe({branches,selectedId,rotation,onSelect}:Props) 
 
     dustGeo.setAttribute("position",new THREE.BufferAttribute(dust,3));
 
-    const dustMat=new THREE.PointsMaterial({color:0xa8eaff,size:.034,transparent:true,opacity:.75,depthWrite:false});
+    const dustMat=new THREE.PointsMaterial({color:0xffd2a0,size:.034,transparent:true,opacity:.75,depthWrite:false});
 
     materials.push(dustMat);const motes=new THREE.Points(dustGeo,dustMat);world.add(motes);
 
