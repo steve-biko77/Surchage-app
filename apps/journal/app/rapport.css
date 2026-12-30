@@ -1,0 +1,52 @@
+/* ═══ Le rapport : une feuille claire sous la lampe ═══
+   Le site est une nuit ; ce qui est écrit y est posé sur du papier (livres,
+   rapport). Ici le papier est blanc et l'encre bleue. Tout passe par les
+   jetons : les graphiques et composants partagés suivent sans exception. */
+.rapport {
+  --canvas: #edf3fa; --surface: #ffffff; --surface-2: #f6f9fd; --surface-3: #e9f0f8;
+  --ink: #0f1f35; --ink-2: #40536c; --ink-3: #5c7088; --ink-4: #697d94;
+  --line: #e0e9f3; --line-2: #cbdaea;
+  --brand: #1d7fe0; --brand-2: #58abf7; --brand-deep: #0f5fae; --brand-wash: #e8f2fe;
+  --teal: #0ea98f; --teal-wash: #e0f6f1; --amber: #df8b22; --amber-wash: #fdf1de; --rose: #dd4c64; --rose-wash: #fdeaed; --violet: #6466e8; --violet-wash: #ededfe;
+  --sh-1: 0 1px 2px rgb(13 42 76 / .06);
+  --sh-2: 0 1px 2px rgb(13 42 76 / .05), 0 10px 24px -16px rgb(13 42 76 / .32);
+  --sh-3: 0 1px 2px rgb(13 42 76 / .06), 0 20px 38px -22px rgb(13 42 76 / .42);
+  color-scheme: light; color: var(--ink); position: relative; isolation: isolate;
+  padding: clamp(16px, 2.6vw, 34px); border-radius: 26px;
+  background: radial-gradient(75% 420px at 88% -40px, #ffe6bf, transparent 72%), radial-gradient(60% 480px at 4% 0, #d3e6fa, transparent 70%), var(--canvas);
+  box-shadow: 0 -1px 0 #fff8ea, 0 0 90px -18px #ffb76566, 0 40px 80px -40px #000;
+  animation: feuille-posee .7s cubic-bezier(.2,.85,.25,1) both;
+}
+@keyframes feuille-posee { from { opacity: 0; transform: translateY(26px) scale(.985); } }
+.rapport .page-head { margin-bottom: 20px; }
+.rapport .page-title { font-size: clamp(30px, 3.4vw, 42px); letter-spacing: -.035em; color: var(--ink); }
+.rapport .page-sub { color: var(--ink-2); font-size: 14px; }
+.rapport > .panel + .panel { margin-top: 16px; }
+
+.rapport .panel, .rapport .stat { background: var(--surface); border-color: transparent; box-shadow: var(--sh-2); }
+.rapport .panel-hero { background: radial-gradient(90% 130% at 100% 0, #4aa3f526, transparent 60%), linear-gradient(170deg, #fff, var(--surface-2)); box-shadow: var(--sh-3); }
+.rapport .panel-accent-teal { background: radial-gradient(90% 130% at 100% 0, #0ea98f29, transparent 60%), #fff; }
+.rapport .panel-accent-amber { background: radial-gradient(90% 130% at 100% 0, #e2912c2e, transparent 60%), #fff; }
+.rapport .spot::after { background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 0%), #1d7fe014, transparent 62%); }
+.rapport .panel-head h2 { font-size: 16px; } .rapport .panel-head p { font-size: 12.5px; }
+
+.rapport .chip { background: var(--brand-wash); color: var(--brand-deep); border-color: #1d7fe024; }
+.rapport .chip.teal { background: var(--teal-wash); color: #0a7f6b; border-color: #0ea98f2e; }
+.rapport .chip.amber { background: var(--amber-wash); color: #a86512; border-color: #e2912c38; }
+.rapport .chip.violet { background: var(--violet-wash); color: #4f51d8; border-color: #6d6ff033; }
+.rapport .delta { font-size: 12px; padding: 3px 9px; } .rapport .delta.up { background: var(--teal-wash); color: #0a7461; } .rapport .delta.flat { background: var(--surface-3); color: var(--ink-2); }
+
+.rapport .meter-track { height: 8px; background: var(--surface-3); }
+.rapport .meter-fill { background: linear-gradient(90deg, var(--brand-2), var(--brand-deep)); }
+.rapport .meter-fill.violet { background: linear-gradient(90deg, #9294f6, var(--violet)); }
+.rapport .meter-name { font-size: 14px; } .rapport .meter-value { font-size: 14px; color: var(--ink); }
+.rapport .stat { padding-bottom: 18px; } .rapport .stat .s-label { font-size: 13px; } .rapport .stat .s-value { font-size: 32px; } .rapport .stat .s-foot { font-size: 12.5px; }
+
+.rapport .seg { background: #dfeaf5; border-color: transparent; box-shadow: none; }
+.rapport .seg-thumb { background: #fff; border-color: transparent; box-shadow: var(--sh-1); }
+.rapport .seg-btn { color: var(--ink-3); } .rapport .seg-btn.active { color: var(--brand-deep); }
+/* Les deux cartes ont la même hauteur : le tracé se place au centre de la sienne. */
+.rapport .g-split { align-items: stretch; } .rapport .g-split > .panel { display: flex; flex-direction: column; } .rapport .g-split > .panel > .panel-head + * { margin-block: auto; }
+@media (max-width: 760px) { .rapport { margin-inline: -8px; border-radius: 20px; } }
+@media (prefers-reduced-motion: reduce) { .rapport { animation: none; } }
+body:has(.rapport) .mobilebar { background: #15110ef2; }

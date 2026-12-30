@@ -1,4 +1,5 @@
 "use client";
+import { Impression } from "./monde/Impression";
 import LobbyFilamentScene from "./LobbyFilamentScene";
 import { subscribeLobbyFrame } from "./lobbyScroll";
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
@@ -30,6 +31,7 @@ export default function LobbyJourney({ hero, objectif, competences, missions, fo
     return <section id={id} data-print-zone className={"journey-stop journey-stop-"+index} aria-labelledby={"journey-title-"+index}>
       <div className="journey-ground" aria-hidden="true"/>
       <span className="journey-pin" data-journey-pin aria-hidden="true"><i/></span>
+      <Impression/>
       <div className="journey-stop-inner">
         <header className="journey-heading"><span>CHAPITRE {String(index).padStart(2,"0")}</span><h2 id={"journey-title-"+index}>{title}</h2><p>{description}</p></header>
         <div className="journey-content">{content}</div>

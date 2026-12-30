@@ -4,6 +4,7 @@ import "./globals.css";
 import "./rituel.css";
 import "./ame.css";
 import "./bibliotheque.css";
+import "./rapport.css";
 import { Sidebar, MobileBar } from "@/components/Nav";
 import ToastHost from "@/components/ToastHost";
 import AppNotices from "@/components/AppNotices";

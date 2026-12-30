@@ -125,7 +125,7 @@ export default function RapportClient({
   const sparkJours = rapport.serieJournaliere.map((j) => (j.engage ? 1 : 0));
 
   return (
-    <>
+    <div className="rapport">
       <header className="page-head">
         <div>
           <h1 className="page-title">Rapport</h1>
@@ -156,7 +156,7 @@ export default function RapportClient({
               <p style={{ margin: 0, fontSize: 13.5, color: "var(--ink-2)", lineHeight: 1.6, maxWidth: "44ch" }}>
                 {lecture.texte}
               </p>
-              <p style={{ margin: "14px 0 0", fontSize: 11.5, color: "var(--ink-4)", lineHeight: 1.5, maxWidth: "46ch" }}>
+              <p style={{ margin: "14px 0 0", fontSize: 12.5, color: "var(--ink-4)", lineHeight: 1.5, maxWidth: "46ch" }}>
                 Indice calculé pour moitié sur les tâches cochées, pour moitié sur les jours où tu as fait
                 quelque chose. Il mesure la régularité, pas la valeur de ce que tu fais.
               </p>
@@ -266,7 +266,7 @@ export default function RapportClient({
           </div>
           <div className="s-foot">{joursPct}% de la période</div>
           <div className="s-spark">
-            <MiniSpark data={sparkJours} color="#56c9a0" variant="bars" />
+            <MiniSpark data={sparkJours} color="var(--teal)" variant="bars" />
           </div>
         </div>
 
@@ -279,7 +279,7 @@ export default function RapportClient({
           </div>
           <div className="s-foot">du total planifié</div>
           <div className="s-spark">
-            <MiniSpark data={sparkTaches} color="#ffd9a3" />
+            <MiniSpark data={sparkTaches} color="var(--brand-2)" />
           </div>
         </div>
 
@@ -308,7 +308,7 @@ export default function RapportClient({
       </div>
 
       {/* ─── Activité + radar ─── */}
-      <div className="grid g-split" style={{ marginBottom: 16 }}>
+      <div className="grid g-split g-stretch" style={{ marginBottom: 16 }}>
         <section className="panel panel-pad-lg spot">
           <div className="panel-head">
             <div className="chip violet">
@@ -346,7 +346,7 @@ export default function RapportClient({
                   </div>
                 </div>
               ))}
-              <p style={{ fontSize: 11.5, color: "var(--ink-4)", margin: "12px 0 0" }}>
+              <p style={{ fontSize: 12.5, color: "var(--ink-4)", margin: "12px 0 0" }}>
                 Le radar apparaît à partir de trois disciplines suivies.
               </p>
             </div>
@@ -371,8 +371,8 @@ export default function RapportClient({
               <span className="delta up">{joursPct}% de jours actifs</span>
             </div>
           </div>
-          <AreaChart data={serieChart} highlight={(d) => (d.value >= 100 ? "#56c9a0" : null)} />
-          <p style={{ fontSize: 11.5, color: "var(--ink-4)", margin: "10px 0 0" }}>
+          <AreaChart data={serieChart} highlight={(d) => (d.value >= 100 ? "var(--teal)" : null)} />
+          <p style={{ fontSize: 12.5, color: "var(--ink-4)", margin: "10px 0 0" }}>
             Les points verts marquent les journées bouclées à 100 %.
           </p>
         </section>
@@ -398,7 +398,7 @@ export default function RapportClient({
         <div className="grid g-2" style={{ gap: 22 }}>
           <div>
             <div style={{ fontSize: 12.5, fontWeight: 700, marginBottom: 2 }}>Disciplines</div>
-            <div style={{ fontSize: 11.5, color: "var(--ink-4)", marginBottom: 8 }}>
+            <div style={{ fontSize: 12.5, color: "var(--ink-4)", marginBottom: 8 }}>
               {engagement.disciplines.total > 0
                 ? `${engagement.disciplines.total} validations${
                     engagement.disciplinesDepuis ? ` depuis le ${formatDateCourte(engagement.disciplinesDepuis)}` : ""
@@ -408,7 +408,7 @@ export default function RapportClient({
             {engagement.disciplines.total > 0 ? (
               <HourHistogram parHeure={engagement.disciplines.parHeure} />
             ) : (
-              <p style={{ fontSize: 12, color: "var(--ink-4)", margin: 0 }}>
+              <p style={{ fontSize: 12.5, color: "var(--ink-4)", margin: 0 }}>
                 Rien à montrer tant qu'aucune discipline n'a été validée.
               </p>
             )}
@@ -416,15 +416,15 @@ export default function RapportClient({
 
           <div>
             <div style={{ fontSize: 12.5, fontWeight: 700, marginBottom: 2 }}>Tâches</div>
-            <div style={{ fontSize: 11.5, color: "var(--ink-4)", marginBottom: 8 }}>
+            <div style={{ fontSize: 12.5, color: "var(--ink-4)", marginBottom: 8 }}>
               {engagement.taches.total > 0
                 ? `${engagement.taches.total} coches sur la période`
                 : "Aucune coche horodatée sur la période"}
             </div>
             {engagement.taches.total > 0 ? (
-              <HourHistogram parHeure={engagement.taches.parHeure} accent="#56c9a0" />
+              <HourHistogram parHeure={engagement.taches.parHeure} accent="var(--teal)" />
             ) : (
-              <p style={{ fontSize: 12, color: "var(--ink-4)", margin: 0 }}>
+              <p style={{ fontSize: 12.5, color: "var(--ink-4)", margin: 0 }}>
                 L'heure des tâches n'est enregistrée que depuis peu. Ce graphe se remplira
                 au fil des prochaines journées.
               </p>
@@ -436,7 +436,7 @@ export default function RapportClient({
             côté. Un graphique muet sur son propre trou de données ment par
             omission. */}
         {(engagement.ecartees.sansHeure > 0 || engagement.ecartees.horsJour > 0) && (
-          <p style={{ fontSize: 11.5, color: "var(--ink-4)", margin: "14px 0 0" }}>
+          <p style={{ fontSize: 12.5, color: "var(--ink-4)", margin: "14px 0 0" }}>
             Non comptées :{" "}
             {engagement.ecartees.sansHeure > 0 && (
               <>
@@ -501,11 +501,11 @@ export default function RapportClient({
                     <CountUp to={c.valeur} />
                   </div>
                   <div style={{ fontSize: 12.5, fontWeight: 650, marginTop: 2 }}>{c.nom}</div>
-                  <div style={{ fontSize: 11.5, color: "var(--ink-3)", marginTop: 3 }}>{c.detail}</div>
+                  <div style={{ fontSize: 12.5, color: "var(--ink-3)", marginTop: 3 }}>{c.detail}</div>
                 </div>
               ))}
             </div>
-            <p style={{ fontSize: 11.5, color: "var(--ink-4)", margin: "12px 0 0" }}>
+            <p style={{ fontSize: 12.5, color: "var(--ink-4)", margin: "12px 0 0" }}>
               Deux coches séparées de plus de quatre-vingt-dix minutes comptent comme deux
               passages distincts.
             </p>
@@ -549,7 +549,7 @@ export default function RapportClient({
                 </ProgressRing>
                 <div style={{ minWidth: 0 }}>
                   <div style={{ fontSize: 13.5, fontWeight: 650, letterSpacing: "-0.01em" }}>{o.nom}</div>
-                  <div style={{ fontSize: 11.5, color: "var(--ink-3)", marginTop: 3 }}>{o.unite}</div>
+                  <div style={{ fontSize: 12.5, color: "var(--ink-3)", marginTop: 3 }}>{o.unite}</div>
                 </div>
               </div>
             ))}
@@ -557,10 +557,10 @@ export default function RapportClient({
         )}
       </section>
 
-      <p style={{ fontSize: 11.5, color: "var(--ink-4)", marginTop: 18, display: "flex", alignItems: "center", gap: 6 }}>
+      <p style={{ fontSize: 12.5, color: "var(--ink-4)", marginTop: 18, display: "flex", alignItems: "center", gap: 6 }}>
         <IconSparkle style={{ width: 13, height: 13 }} />
         Tous les chiffres sont recalculés à chaque chargement à partir de tes données réelles.
       </p>
-    </>
+    </div>
   );
 }

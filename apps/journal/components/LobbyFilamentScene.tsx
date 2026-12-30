@@ -36,29 +36,6 @@ export default function LobbyFilamentScene(){
     const dustGeo=keep(new THREE.SphereGeometry(1,5,4));
     const motes=Array.from({length:24},()=>{const m=new THREE.Mesh(dustGeo,light);journey.add(m);return m;});
     let width=1,height=1;
-    // Each frame is printed in horizontal layers, with depth visible on its sides.
-    const wirePoints:number[]=[];
-    const edge=(a:number[],b:number[])=>wirePoints.push(...a,...b);
-    for(let i=0;i<=24;i++){
-      const y=i/24;
-      const corners=[[0,y,0],[1,y,0],[1,y,-1],[0,y,-1]];
-      for(let j=0;j<4;j++) edge(corners[j],corners[(j+1)%4]);
-      if(i<24) for(const [x,z] of [[0,0],[1,0],[1,-1],[0,-1]]) edge([x,y,z],[x,(i+1)/24,z]);
-    }
-    const wireGeo=keep(new THREE.BufferGeometry());
-    wireGeo.setAttribute("position",new THREE.Float32BufferAttribute(wirePoints,3));
-    const scanGeo=keep(new THREE.BufferGeometry());
-    scanGeo.setAttribute("position",new THREE.Float32BufferAttribute([
-      0,0,0,1,0,0, 1,0,0,1,0,-1, 1,0,-1,0,0,-1, 0,0,-1,0,0,0
-    ],3));
-    const boxes: {node:THREE.LineSegments;mat:THREE.LineBasicMaterial;scan:THREE.LineSegments;scanMat:THREE.LineBasicMaterial;target:HTMLElement}[]=[];
-    root.querySelectorAll<HTMLElement>(".lobby-main-quest,.lobby-skill-panel,.lobby-stats,.lobby-missions-panel,.lobby-layout > * > .lobby-panel").forEach(target=>{
-      const mat=keep(new THREE.LineBasicMaterial({color:0xffc98a,transparent:true,opacity:.14,blending:THREE.AdditiveBlending,depthWrite:false}));
-      const node=new THREE.LineSegments(keep(wireGeo.clone()),mat);journey.add(node);
-      const scanMat=keep(new THREE.LineBasicMaterial({color:0xffe0b5,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));
-      const scan=new THREE.LineSegments(scanGeo,scanMat);journey.add(scan);
-      boxes.push({node,mat,scan,scanMat,target});
-    });
     let tubes:THREE.Mesh[]=[],curve:THREE.CatmullRomCurve3|null=null,segments=320;
     const tubeGeos:THREE.BufferGeometry[]=[];
     let signature="",lastBuild=0,lastTime=0,time=0;
@@ -119,6 +96,7 @@ export default function LobbyFilamentScene(){
         const count=Math.floor(segments*progress);
         tubes.forEach(t=>t.geometry.setDrawRange(0,count*5*6));
         head.visible=!reduced.matches; head.position.copy(curve.getPointAt(progress));
+        root.dataset.tete=String(Math.round(-curve.getPointAt(progress).y));
         motes.forEach((m,i)=>{
           const p=Math.max(0,progress-(i+1)*.00065);
           m.visible=!reduced.matches; m.position.copy(curve!.getPointAt(p));
@@ -127,31 +105,12 @@ export default function LobbyFilamentScene(){
           m.scale.setScalar(Math.max(.3,1.7-i*.055));
         });
       }
-      boxes.forEach(({node,mat,scan,scanMat,target})=>{
-        const r=target.getBoundingClientRect();
-        const p=reduced.matches?1:Math.max(0,Math.min(1,(height*.96-r.top)/Math.min(Math.max(100,r.height),height*.65)));
-        node.visible=p>0 && p<1 && r.bottom>0 && r.top<height;
-        if(node.visible){
-          node.position.set(r.left,-(r.bottom+window.scrollY),0);
-          node.scale.set(r.width,r.height,12);
-          node.geometry.setDrawRange(0,Math.min(392,Math.floor(p*24)*16+8));
-          mat.opacity=.32*(1-p)+.045;
-        }
-        scan.visible=node.visible;
-        if(scan.visible){
-          scan.position.set(r.left,-(r.bottom+window.scrollY)+p*r.height,0);
-          scan.scale.set(r.width,1,18);
-          scanMat.opacity=Math.sin(p*Math.PI)*.8;
-        }
-        target.style.setProperty("--print-progress",String(p));
-      });
       renderer.render(scene,camera);
     };
     const unsubscribe=subscribeLobbyFrame(draw);
     return()=>{
       unsubscribe();observer.disconnect();window.removeEventListener("resize",resize);
       tubeGeos.forEach(g=>g.dispose());resources.forEach(r=>r.dispose());
-      root.querySelectorAll<HTMLElement>("[style*='--print-progress']").forEach(t=>t.style.removeProperty("--print-progress"));
       renderer.dispose();renderer.domElement.remove();
     };
   },[]);

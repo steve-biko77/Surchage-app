@@ -59,5 +59,9 @@ html:root:has(.journey-world), :root body:has(.journey-world), :root .journey-wo
 .quete-cadran line { stroke: #ffdcae2e; stroke-width: 1.6; stroke-linecap: round; }
 .quete-cadran line[data-allume="true"] { stroke: #ffcf95; stroke-width: 2.6; filter: drop-shadow(0 0 4px #ff9a3d); }
 .quete-cadran text { fill: #fbf3e8; font-size: 34px; font-weight: 700; text-anchor: middle; letter-spacing: -.03em; }
-@media (max-width: 640px) { .quete-cadran { width: 116px; right: 3%; opacity: .75; } }
+@media (max-width: 640px) { .quete-cadran { width: 104px; right: 4%; top: 25%; } }
 .parcours-map { border-color: var(--line-2); }
+
+/* ─── Impression des chapitres (voir monde/Impression.tsx) ─── */
+.impression-toile { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.journey-stop[data-impression="attente"] :is(.journey-heading, .lobby-main-quest, .lobby-skill-panel, .lobby-stat-card, .lobby-missions-panel) { clip-path: inset(0 0 100% 0); }

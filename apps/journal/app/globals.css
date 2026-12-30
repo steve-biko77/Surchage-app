@@ -709,7 +709,7 @@ button.btn-primary:disabled { opacity: 0.55; cursor: default; }
 .onboarding-btn {
   border: none; border-radius: 8px; padding: 8px 13px; font-family: inherit;
   font-size: 12px; font-weight: 650; cursor: pointer;
-  background: var(--brand); color: #fff; white-space: nowrap;
+  background: var(--brand); color: #241304; white-space: nowrap;
 }
 .onboarding-btn.ghost { background: var(--surface-3); color: var(--ink-2); }
 
@@ -1220,7 +1220,7 @@ body:has(.lobby-root) .sb-item.active::before { box-shadow:0 0 11px rgba(240, 15
 .push-actions button {
   display: inline-flex; align-items: center; gap: 5px;
   padding: 8px 13px; border-radius: 10px; border: 0;
-  font-size: 13px; font-weight: 600; color: #fff;
+  font-size: 13px; font-weight: 600; color: #241304;
   background: var(--brand); cursor: pointer;
   transition: filter 0.15s, transform 0.15s;
 }
