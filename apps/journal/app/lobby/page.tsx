@@ -22,6 +22,7 @@ import {
   heureLocaleParis,
   todayISO,
 } from "@/lib/domain/services";
+import { Acolyte } from "@/components/rituel/Acolyte";
 import LobbyMissionList from "@/components/LobbyMissionList";
 import LobbySkillTree from "@/components/LobbySkillTree";
 import LobbyWorld from "@/components/LobbyWorld";
@@ -374,7 +375,7 @@ export default async function LobbyPage() {
         <aside className="lobby-side-column" aria-label="Ton compagnon, ton agenda et tes notes">
           <section className="lobby-panel lobby-guide-panel">
             <div className="lobby-panel-heading"><div><span className="lobby-overline">TON ACOLYTE</span><h2>À tes côtés</h2></div><span className="lobby-guide-status"><i /> présent</span></div>
-            <div className="lobby-guide-row"><div className="lobby-guide-orb" aria-hidden="true"><span /><i /><b /></div><div className="lobby-guide-message">{messageGuide}</div></div>
+            <div className="lobby-guide-row"><Acolyte taille={84} humeur={taches.length > 0 && !prochaineTache ? "complet" : "attente"} couleurs={branchesCompetences.map((b) => (b.validee ? disciplineColor(b.couleur) : null))} /><div className="lobby-guide-message">{messageGuide}</div></div>
             <div className="lobby-guide-actions"><Link href={prochaineTache ? "/jour" : "/objectifs"}>{prochaineTache ? "Voir cette mission" : "Explorer mes objectifs"} <span aria-hidden="true">→</span></Link><small>Guide déterministe · ses suggestions viennent de tes données</small></div>
           </section>
 

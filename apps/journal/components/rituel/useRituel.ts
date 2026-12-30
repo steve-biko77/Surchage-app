@@ -13,6 +13,7 @@ export function useRituel(disciplines: Suivi[]) {
   const router = useRouter();
   const [local, setLocal] = useState<Record<string, boolean>>({});
   const [eclats, setEclats] = useState<Record<string, number>>({});
+  const [panne, setPanne] = useState(false);
   const enVol = useRef(new Set<string>());
 
   // Dès que le serveur renvoie l'état attendu, la version locale ne sert plus.
@@ -49,12 +50,14 @@ export function useRituel(disciplines: Suivi[]) {
     if (enVol.current.has(d.id) || etat(d).fait === fait) return false;
     enVol.current.add(d.id);
     setLocal((avant) => ({ ...avant, [d.id]: fait }));
+    setPanne(false);
     if (fait) {
       setEclats((avant) => ({ ...avant, [d.id]: (avant[d.id] ?? 0) + 1 }));
       navigator.vibrate?.(14);
     }
     void envoyer(d.id, { fait }).then((ok) => {
       enVol.current.delete(d.id);
+      setPanne(!ok);
       if (!ok) setLocal((avant) => { const { [d.id]: _, ...reste } = avant; return reste; });
     });
     return true;
@@ -64,5 +67,5 @@ export function useRituel(disciplines: Suivi[]) {
     if (await envoyer(id, { fait: true, note })) showToast(note.trim() ? "Note gardée" : "Note effacée");
   }
 
-  return { etat, definir, noter };
+  return { etat, definir, noter, panne };
 }

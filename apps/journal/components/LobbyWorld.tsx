@@ -267,7 +267,7 @@ export default function LobbyWorld({ branches, titre, niveau, xp, prochainTitre,
       <Link className="world-level" href="/realisations"><span>PROGRESSION · NIVEAU {niveau}</span><b>{xp} / 300 XP</b><i><u style={{width: xp/3 + "%"}}/></i><small>Vers {prochainTitre}</small></Link>
     </div>
     <div className="world-zones">
-      <RituelDuJour branches={branches} choisie={selected} onChoisir={setSelected} onValider={celebrer} />
+      <RituelDuJour branches={branches} choisie={selected} anime={rotation} onChoisir={setSelected} onValider={celebrer} />
     </div>
     <a className="world-scroll" href="#lobby-objectif">Suivre l’axe ↓</a>
   </section>;

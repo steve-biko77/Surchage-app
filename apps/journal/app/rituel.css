@@ -71,9 +71,16 @@
 .world-lobby .orbe .charge { stroke: color-mix(in srgb, var(--c) 72%, #fff); }
 
 .rituel { min-width: 0; }
-.rituel-tete { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.rituel-tete { display: flex; align-items: center; gap: 12px; }
+.rituel-tete > div { flex: 1; min-width: 0; }
+.acolyte { display: block; flex: none; }
+/* Il se tient au bord du dock, à moitié dehors : sa taille ne coûte pas de hauteur. */
+.rituel-tete .acolyte { margin: -62px 0 -10px -14px; pointer-events: none; }
 .rituel-tete h2 { font-size: 16px; font-weight: 700; color: #f0faff; }
-.rituel-tete span { color: #b3d0e3; font-size: 13px; }
+.rituel-tete p { margin: 2px 0 0; color: #cfe6f5; font-size: 14px; line-height: 1.35; }
+.rituel-tete p span { display: block; animation: rituel-entre .4s ease-out both; }
+.rituel-compte { align-self: start; color: #f0faff; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.rituel-compte small { color: #a9c9de; font-size: 13px; font-weight: 600; }
 .rituel-orbes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 14px 0 12px; padding: 0; list-style: none; }
 .rituel-orbes[data-large="true"] { grid-auto-columns: minmax(78px, 1fr); overflow-x: auto; margin: 0 -20px; padding: 16px 20px 12px; scrollbar-width: none; }
 .rituel-orbes li { position: relative; display: grid; justify-items: center; align-content: start; gap: 2px; min-width: 0; text-align: center; }
@@ -92,6 +99,18 @@
   animation: filament-lie .5s .45s cubic-bezier(.3,0,.2,1) both;
 }
 @keyframes filament-lie { from { transform: scaleX(0); } }
+
+/* Goutte de lumière sous la discipline choisie : le bord de tête part avant l'autre, elle s'étire. */
+.rituel-orbes { position: relative; }
+.rituel-orbes .goutte { position: absolute; top: var(--y, 27px); left: calc(var(--x, 50%) - 40px); right: calc(100% - var(--x, 50%) - 40px); height: 0; min-width: 0; pointer-events: none; }
+.rituel-orbes .goutte::before { display: none; }
+.rituel-orbes .goutte::after {
+  content: ""; position: absolute; inset: -40px 0; border-radius: 40px; opacity: .55;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 75%, transparent), transparent); transition: background .3s;
+}
+.goutte[data-sens="droite"] { transition: right .24s cubic-bezier(.4,0,.2,1), left .5s cubic-bezier(.5,0,.15,1); }
+.goutte[data-sens="gauche"] { transition: left .24s cubic-bezier(.4,0,.2,1), right .5s cubic-bezier(.5,0,.15,1); }
+.rituel-orbes li:not(.goutte) { z-index: 1; }
 
 .orbe-plus { display: grid; place-items: center; width: 54px; height: 54px; border: 1.5px dashed #8fbdd8; border-radius: 50%; color: #cfeaff; background: none; cursor: pointer; transition: background .2s, transform .28s cubic-bezier(.3,1.6,.5,1); }
 .orbe-plus:hover { background: #8fc9ee26; }
@@ -187,7 +206,7 @@
 /* ─── Ajustements du héros et des chapitres ─── */
 @media (min-width: 901px) {
   /* Le dock est plus haut qu'avant : la scène remonte pour garder ses commandes visibles. */
-  .world-lobby .world-scene { bottom: 27%; }
+  .world-lobby .world-scene { bottom: 31%; }
   /* Les deux colonnes partagent la hauteur : le dock reste entier sur un petit écran. */
   .world-lobby .world-content, .world-lobby .world-zones { grid-row: 2 / 4; }
   .world-lobby .world-zones { align-self: end; }
@@ -211,7 +230,7 @@
 .lobby-root .lobby-rank-seal { color: #ffd896; background: #ffc86a14; border-color: #ffc86a4d; }
 .lobby-root .lobby-rank-seal strong { color: #ffd896; }
 .lobby-root .lobby-rank-seal small { color: #e6cfa3; }
-@media (min-width: 901px) and (max-height: 760px) { .world-lobby .world-scene { bottom: 33%; } }
+@media (min-width: 901px) and (max-height: 760px) { .world-lobby .world-scene { bottom: 39%; } }
 @media (max-width: 900px) {
   /* Sur téléphone, valider passe avant de lire : le rituel vient juste sous le cristal. */
   .world-lobby .world-zones { order: 1; }
@@ -222,3 +241,11 @@
   .rituel-orbes, .rituel-orbes[data-large="true"] { grid-auto-columns: minmax(80px, 1fr); }
   .rituel-orbes li + li::before, .rituel-orbes li[data-lie="true"]::after { left: calc(-50% + 30px); right: calc(50% + 30px); }
 }
+
+/* ─── Carte de l'acolyte, en bas du lobby ─── */
+.lobby-root .lobby-guide-row { grid-template-columns: auto minmax(0, 1fr); gap: 16px; }
+.lobby-root .journey-footer .lobby-guide-message { color: #e6f5ff; background: none; font-size: 15px; line-height: 1.5; }
+.lobby-root .lobby-guide-actions { border-top-color: #7cc7ee33; }
+.lobby-root .lobby-guide-actions > a, .lobby-root .lobby-panel-heading > a { color: #a5e3ff !important; font-size: 13px; }
+.lobby-root .lobby-guide-actions small { color: #a9c9de; font-size: 12px; }
+.world-lobby .world-scene-caption { display: none; } /* place de l’acolyte */
