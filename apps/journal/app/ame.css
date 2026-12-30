@@ -96,3 +96,6 @@ html[data-trace="page"] .content :is(.wdg, .panel, .stat, .week-day, .disc-card,
 @keyframes voyant { 50% { opacity: .5; } }
 :root :is(.world-scene-caption span, .world-kicker i, .lobby-quest-next-signal i, .lobby-tree-signal i, .lobby-skill-node.active .lobby-skill-node-orb) { animation: voyant 2.6s ease-in-out infinite; will-change: opacity; }
 :root .lobby-skill-node.active .lobby-skill-node-orb { animation: none; }
+/* Quantité versée à l'objectif par une routine. */
+.apport { margin: 10px 0 12px; } .apport label { display: block; margin-bottom: 6px; }
+.apport-saisie { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; } .apport-saisie input { width: 92px; } .apport-saisie i { font-style: normal; opacity: .75; }

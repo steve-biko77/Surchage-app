@@ -76,6 +76,8 @@ export const tachesRecurrentes = pgTable("taches_recurrentes", {
   objectifId: uuid("objectif_id").references(() => objectifs.id),
   disciplineId: uuid("discipline_id").references(() => disciplinesInstances.id),
   actif: boolean("actif").notNull().default(true),
+  /** Ce qu'une occurrence cochée ajoute à l'objectif lié : minutes (objectif temps) ou unités (objectif chiffré). */
+  apport: real("apport"),
 });
 
 export const taches = pgTable("taches", {
@@ -134,6 +136,12 @@ export const taches = pgTable("taches", {
    * SANS notification : elle est classee traitee plutot que notifiee en retard.
    */
   rappelEnvoyeA: timestamp("rappel_envoye_a"),
+  /**
+   * Ce que CETTE coche a réellement versé, et à quel objectif. Décocher rend
+   * exactement cela, même si la routine a changé d'objectif ou de quantité.
+   */
+  apportVerse: real("apport_verse"),
+  apportObjectifId: uuid("apport_objectif_id").references(() => objectifs.id, { onDelete: "set null" }),
 });
 
 export const tachesDependances = pgTable("taches_dependances", {

@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic";
 import { NextResponse } from "next/server";
+import { lireApport } from "@/lib/domain/apport";
 import { objectifsRepository, tachesRecurrentesRepository } from "@/lib/adapters/repositories";
 
 export async function GET() {
@@ -8,7 +9,7 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  const { texte, frequence, joursSemaine, heure, objectifId, disciplineId } = await req.json();
+  const { texte, frequence, joursSemaine, heure, objectifId, disciplineId, apport } = await req.json();
 
   if (!texte || !frequence) {
     return NextResponse.json({ error: "texte et frequence sont requis" }, { status: 400 });
@@ -29,6 +30,7 @@ export async function POST(req: Request) {
     heure: heure || null,
     objectifId: objectifId || null,
     disciplineId: disciplineId || null,
+    apport: objectif ? lireApport(apport, objectif.type) : null,
   });
 
   return NextResponse.json(row, { status: 201 });

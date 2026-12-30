@@ -6,6 +6,8 @@ import Segmented from "./Segmented";
 import { IconRepeat, IconPlus, IconX, IconClock } from "./icons";
 import DependancesEditor from "./DependancesEditor";
 import LienObjectif from "./LienObjectif";
+import ApportRoutine from "./ApportRoutine";
+import { libelleApport, uniteApport, type ObjectifApport } from "@/lib/domain/apport";
 import type { LienDependance } from "@/lib/domain/dependances";
 
 type Frequence = "journaliere" | "hebdomadaire";
@@ -19,6 +21,7 @@ type TacheRecurrente = {
   objectifId: string | null;
   disciplineId: string | null;
   actif: boolean;
+  apport: number | null;
 };
 
 const JOURS = [
@@ -40,7 +43,7 @@ function describeFrequence(m: TacheRecurrente): string {
   return `Chaque ${labels.join(", ")}`;
 }
 
-type ObjectifOption = { id: string; nom: string; discipline: string | null };
+type ObjectifOption = ObjectifApport & { id: string; nom: string; discipline: string | null };
 type DisciplineOption = { id: string; nom: string; icone: string };
 
 export default function RecurrentesClient({ initialObjectifId = "", initialModeles, objectifs, disciplines, dependances }: { initialObjectifId?: string; initialModeles: TacheRecurrente[]; objectifs: ObjectifOption[]; disciplines: DisciplineOption[]; dependances: LienDependance[] }) {
@@ -51,7 +54,10 @@ export default function RecurrentesClient({ initialObjectifId = "", initialModel
   const [heure, setHeure] = useState("");
   const [objectifId, setObjectifId] = useState(initialObjectifId);
   const [disciplineId, setDisciplineId] = useState("");
+  const [apport, setApport] = useState("");
   const [saving, setSaving] = useState(false);
+  const objectifDe = (id: string | null) => objectifs.find((o) => o.id === id);
+  const objectifChoisi = objectifDe(objectifId);
 
   function toggleJour(j: number) {
     setJoursSemaine((prev) => (prev.includes(j) ? prev.filter((x) => x !== j) : [...prev, j]));
@@ -78,6 +84,7 @@ export default function RecurrentesClient({ initialObjectifId = "", initialModel
         heure: heure || null,
         objectifId: objectifId || null,
         disciplineId: disciplineId || null,
+        apport: objectifId ? apport : null,
       }),
     });
     setTexte("");
@@ -85,6 +92,7 @@ export default function RecurrentesClient({ initialObjectifId = "", initialModel
     setJoursSemaine([]);
     setHeure("");
     setObjectifId("");
+    setApport("");
     setDisciplineId("");
     setSaving(false);
     showToast("Tâche récurrente créée");
@@ -141,7 +149,7 @@ export default function RecurrentesClient({ initialObjectifId = "", initialModel
           </div>
         ) : (
           <div className="grid g-2">
-            {initialModeles.map((m) => (
+            {initialModeles.map((m) => { const cap = objectifDe(m.objectifId); return (
               <div className="obj-card" key={m.id} style={{ opacity: m.actif ? 1 : 0.6 }}>
                 <div className="obj-top">
                   <div style={{ minWidth: 0 }}>
@@ -161,6 +169,7 @@ export default function RecurrentesClient({ initialObjectifId = "", initialModel
                           {objectifs.find((objectif) => objectif.id === m.objectifId)?.discipline ?? "Objectif"}
                         </span>
                       )}
+                      {cap && m.apport && <span className="tag brand">{libelleApport(cap, m.apport)}</span>}
                       {m.disciplineId && <span className="tag brand">{disciplines.find((discipline) => discipline.id === m.disciplineId)?.nom ?? "Discipline"}</span>}
                     </div>
                   </div>
@@ -171,6 +180,7 @@ export default function RecurrentesClient({ initialObjectifId = "", initialModel
 
                 <div style={{ marginTop: 12 }}>
                   <LienObjectif id={m.id} type="taches-recurrentes" value={m.objectifId} objectifs={objectifs} />
+                  {cap && <ApportRoutine key={`${cap.id}-${m.apport}`} id={m.id} value={m.apport} objectif={cap} />}
                   <DependancesEditor id={m.id} type="taches-recurrentes" options={initialModeles.map((modele) => ({ id: modele.id, texte: modele.texte }))} selection={dependances.filter((lien) => lien.sujetId === m.id).map((lien) => lien.prerequisId)} />
                   <div className="field" style={{ maxWidth: 340, marginBottom: 10 }}>
                     <label htmlFor={`r-discipline-${m.id}`}>Discipline liée</label>
@@ -184,7 +194,7 @@ export default function RecurrentesClient({ initialObjectifId = "", initialModel
                   </button>
                 </div>
               </div>
-            ))}
+            ); })}
           </div>
         )}
       </section>
@@ -216,7 +226,7 @@ export default function RecurrentesClient({ initialObjectifId = "", initialModel
         <div className="row">
           <div className="field">
             <label htmlFor="r-objectif">Objectif et discipline</label>
-            <select id="r-objectif" value={objectifId} onChange={(e) => setObjectifId(e.target.value)}>
+            <select id="r-objectif" value={objectifId} onChange={(e) => { setObjectifId(e.target.value); setApport(""); }}>
               <option value="">Aucun lien</option>
               {objectifs.map((objectif) => (
                 <option key={objectif.id} value={objectif.id}>
@@ -226,6 +236,13 @@ export default function RecurrentesClient({ initialObjectifId = "", initialModel
             </select>
           </div>
         </div>
+
+        {objectifChoisi && (
+          <div className="apport">
+            <label htmlFor="r-apport">À chaque coche, ça avance de</label>
+            <span className="apport-saisie"><input id="r-apport" inputMode="decimal" placeholder="0" value={apport} onChange={(e) => setApport(e.target.value)} /><i>{uniteApport(objectifChoisi)}</i></span>
+          </div>
+        )}
 
         <div className="row">
           <div className="field">

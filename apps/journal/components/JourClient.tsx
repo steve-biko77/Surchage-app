@@ -121,6 +121,8 @@ export default function JourClient({
       showToast(data.error ?? "Impossible de modifier cette tâche");
       return;
     }
+    const { avance } = await response.json();
+    if (avance) showToast(avance);
     router.refresh();
   }
 

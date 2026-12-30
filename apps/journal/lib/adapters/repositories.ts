@@ -13,7 +13,8 @@ import {
   nudgeState,
   pushSubscriptions,
 } from "../db/schema";
-import { eq, and, gte, lte, lt, desc, isNotNull, isNull, inArray } from "drizzle-orm";
+import { eq, and, gte, lte, lt, desc, isNotNull, isNull, inArray, sql } from "drizzle-orm";
+import { libelleApport, variation } from "@/lib/domain/apport";
 import { dependancesRepository } from "./dependances";
 import { DependanceError } from "../domain/dependances";
 
@@ -312,13 +313,37 @@ export const tachesRepository = {
         if (terminee) throw new DependanceError("Une étape terminée dépend de celle-ci. Rouvre-la d’abord.");
       }
     }
-    const [row] = await db
-      .update(taches)
-      .set({ fait, faitA: fait ? new Date() : null })
-      .where(eq(taches.id, id))
-      .returning();
+    // La coche et l'avancement de l'objectif réussissent ensemble ou pas du tout.
+    const { row, avance } = await db.transaction(async (tx) => {
+      // `fait` dans la condition : un double appui ne verse pas deux fois.
+      const [row] = await tx.update(taches).set({ fait, faitA: fait ? new Date() : null })
+        .where(and(eq(taches.id, id), eq(taches.fait, existant.fait))).returning();
+      if (!row) { const [actuelle] = await tx.select().from(taches).where(eq(taches.id, id)); return { row: actuelle, avance: null }; }
+      const verser = async (objectifId: string, apport: number, signe: 1 | -1) => {
+        const [o] = await tx.select().from(objectifs).where(eq(objectifs.id, objectifId));
+        if (!o) return null;
+        const { champ, delta } = variation(o, apport);
+        await tx.update(objectifs).set(champ === "minutes"
+          ? { minutesInvesties: sql`greatest(0, ${objectifs.minutesInvesties} + ${signe * delta}::int)` }
+          : { valeurActuelle: sql`round((coalesce(${objectifs.valeurActuelle}, ${objectifs.valeurDepart}, 0) + ${signe * delta}::real)::numeric, 2)::real` }
+        ).where(eq(objectifs.id, objectifId));
+        return o;
+      };
+      if (!fait) {
+        if (row.apportVerse && row.apportObjectifId) await verser(row.apportObjectifId, row.apportVerse, -1);
+        const [rendue] = await tx.update(taches).set({ apportVerse: null, apportObjectifId: null }).where(eq(taches.id, id)).returning();
+        return { row: rendue, avance: null };
+      }
+      if (!row.tacheRecurrenteId || !row.objectifId) return { row, avance: null };
+      const [modele] = await tx.select().from(tachesRecurrentes).where(eq(tachesRecurrentes.id, row.tacheRecurrenteId));
+      if (!modele?.apport || modele.objectifId !== row.objectifId) return { row, avance: null };
+      const o = await verser(row.objectifId, modele.apport, 1);
+      if (!o) return { row, avance: null };
+      const [versee] = await tx.update(taches).set({ apportVerse: modele.apport, apportObjectifId: o.id }).where(eq(taches.id, id)).returning();
+      return { row: versee, avance: `${libelleApport(o, modele.apport)} sur « ${o.nom} »` };
+    });
     if (row.fait) await nudgeStateRepository.enregistrerAction();
-    return row;
+    return { ...row, avance };
   },
   async delete(id: string) {
     await db.delete(taches).where(eq(taches.id, id));
@@ -369,12 +394,22 @@ export const tachesRecurrentesRepository = {
     heure?: string | null;
     objectifId?: string | null;
     disciplineId?: string | null;
+    apport?: number | null;
   }) {
     const [row] = await db.insert(tachesRecurrentes).values(input).returning();
     return row;
   },
+  async setApport(id: string, apport: number | null) {
+    const [row] = await db.update(tachesRecurrentes).set({ apport }).where(eq(tachesRecurrentes.id, id)).returning();
+    return row ?? null;
+  },
+  async parId(id: string) {
+    const [row] = await db.select().from(tachesRecurrentes).where(eq(tachesRecurrentes.id, id));
+    return row ?? null;
+  },
+  /** Changer d'objectif efface la quantité : 20 minutes ne veulent rien dire sur un objectif en kilos. */
   async setObjectif(id: string, objectifId: string | null, depuis: string) {
-    const [row] = await db.update(tachesRecurrentes).set({ objectifId }).where(eq(tachesRecurrentes.id, id)).returning();
+    const [row] = await db.update(tachesRecurrentes).set({ objectifId, apport: null }).where(eq(tachesRecurrentes.id, id)).returning();
     if (!row) return null;
     await db.update(taches).set({ objectifId }).where(and(
       eq(taches.tacheRecurrenteId, id), gte(taches.date, depuis), eq(taches.fait, false)

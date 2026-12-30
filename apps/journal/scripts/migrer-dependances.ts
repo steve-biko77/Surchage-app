@@ -18,6 +18,7 @@ async function migrer() {
   const structure = await readFile(resolve(process.cwd(), "drizzle/structure-parcours.sql"), "utf8");
   await db.execute(sql.raw(structure));
   await db.execute(sql.raw(await readFile(resolve(process.cwd(), "drizzle/idees.sql"), "utf8")));
+  await db.execute(sql.raw(await readFile(resolve(process.cwd(), "drizzle/apport.sql"), "utf8")));
   console.log("Dépendances et structure des parcours prêtes.");
 }
 

@@ -35,6 +35,9 @@ export default async function RecurrentesPage({ searchParams }: { searchParams: 
         objectifs={objectifs.map((objectif) => ({
           id: objectif.id,
           nom: objectif.nom,
+          type: objectif.type,
+          unite: objectif.unite,
+          sens: objectif.sens,
           discipline: disciplines.find((discipline) => discipline.id === objectif.disciplineId)?.nom ?? null,
         }))}
       />
