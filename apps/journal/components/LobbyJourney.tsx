@@ -1,11 +1,17 @@
 "use client";
+import type { DonneesVoyage } from "./monde/Voyage";
 import { Impression } from "./monde/Impression";
 import LobbyFilamentScene from "./LobbyFilamentScene";
 import { subscribeLobbyFrame } from "./lobbyScroll";
+import dynamic from "next/dynamic";
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 
+// Le monde 3D se charge après le héros : il n'est visible qu'en descendant.
+const Voyage = dynamic(() => import("./monde/Voyage"), { ssr: false });
+
 const chapters = [["lobby-hero","Cristal"],["lobby-objectif","Quête"],["lobby-competences","Compétences"],["lobby-missions","Missions"]];
-export default function LobbyJourney({ hero, objectif, competences, missions, footer }: {
+export default function LobbyJourney({ hero, objectif, competences, missions, footer, voyage }: {
+  voyage: DonneesVoyage;
   hero: ReactNode; objectif: ReactNode; competences: ReactNode; missions: ReactNode; footer: ReactNode;
 }) {
   const root = useRef<HTMLDivElement>(null);
@@ -40,7 +46,8 @@ export default function LobbyJourney({ hero, objectif, competences, missions, fo
   }
   return <div ref={root} className="journey-world">
     <div id="lobby-hero" className="journey-hero">{hero}</div>
-    <LobbyFilamentScene/>
+    <Voyage {...voyage}/>
+    <LobbyFilamentScene tons={voyage.disciplines.map((d) => (d.validee ? d.couleur : null))}/>
     {stop("lobby-objectif",1,"Ta quête principale","Le prochain pas de ton objectif.",objectif)}
     {stop("lobby-competences",2,"Arbre des compétences","Chaque action nourrit une branche de ton axe.",competences)}
     {stop("lobby-missions",3,"Missions du jour","Choisis une action disponible selon ton rythme.",missions)}

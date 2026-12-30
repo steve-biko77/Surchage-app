@@ -280,6 +280,7 @@ export default async function LobbyPage() {
   return (
     <div className="lobby-root">
       <LobbyJourney
+        voyage={{ disciplines: branchesCompetences.map((b) => ({ couleur: disciplineColor(b.couleur), validee: b.validee })), progression: objectifsProgression ?? 0, missions: tachesAujourdhui.map((t) => t.fait) }}
         hero={<LobbyWorld branches={branchesCompetences} titre={titreNiveau} niveau={niveau} xp={xpNiveau}
         prochainTitre={prochainTitre} objectif={objectifPrincipal?.nom ?? null} progression={objectifsProgression}
         chemin={cheminActif.map(o => o.nom)}

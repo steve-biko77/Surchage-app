@@ -4,8 +4,8 @@ import * as THREE from "three";
 import { subscribeLobbyFrame } from "./lobbyScroll";
 
 /** One spatial scene follows the whole lobby. Coordinates are measured in page pixels. */
-export default function LobbyFilamentScene(){
-  const host=useRef<HTMLDivElement>(null);
+export default function LobbyFilamentScene({tons}:{tons:(string|null)[]}){
+  const host=useRef<HTMLDivElement>(null),tonsRef=useRef(tons),repeindre=useRef<(()=>void)|null>(null),cle=tons.join();
   useEffect(()=>{
     const el=host.current,root=el?.closest<HTMLElement>(".journey-world");
     if(!el || !root) return;
@@ -36,7 +36,7 @@ export default function LobbyFilamentScene(){
     const dustGeo=keep(new THREE.SphereGeometry(1,5,4));
     const motes=Array.from({length:24},()=>{const m=new THREE.Mesh(dustGeo,light);journey.add(m);return m;});
     let width=1,height=1;
-    let tubes:THREE.Mesh[]=[],curve:THREE.CatmullRomCurve3|null=null,segments=320;
+    let tubes:THREE.Mesh[]=[],curve:THREE.CatmullRomCurve3|null=null,segments=720;
     const tubeGeos:THREE.BufferGeometry[]=[];
     let signature="",lastBuild=0,lastTime=0,time=0;
     const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -63,11 +63,26 @@ export default function LobbyFilamentScene(){
         points.push(pin.clone());
       }
       const nextCurve=new THREE.CatmullRomCurve3(points,false,"centripetal");
+      semer(source,bottom);
       nextCurve.arcLengthDivisions=800;nextCurve.updateArcLengths();curve=nextCurve;
       tubes.forEach(t=>journey.remove(t));tubeGeos.forEach(g=>g.dispose());tubeGeos.length=0;
       tubes=[1.15,4,10].map((radius,i)=>{
         const geo=new THREE.TubeGeometry(nextCurve,segments,radius,5,false);tubeGeos.push(geo);
         const mesh=new THREE.Mesh(geo,[light,bloom,mist][i]);journey.add(mesh);return mesh;
+      });
+    };
+    const gerbe=keep(new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor,depthWrite:false}));
+    let brins:THREE.Mesh[]=[];const BRAISES=["#ffb262","#ff8a3a","#ffd9a3","#ff9a45","#ffc27c","#ff7a2e","#ffe3bd"];
+    const semer=(source:THREE.Vector3,bottom:number)=>{
+      brins.forEach(b=>{journey.remove(b);b.geometry.dispose();});
+      brins=BRAISES.map((braise,i)=>{
+        const choix=tonsRef.current,ton=(choix.length?choix[(i+1)%choix.length]:null)??braise;
+        const k=(i-3)/3,fin=bottom+height*.4,cible=width*(.5+k*.46);
+        const c=new THREE.CatmullRomCurve3([source.clone(),new THREE.Vector3(source.x+k*width*.05,source.y-height*.24,0),new THREE.Vector3(source.x+(cible-source.x)*.42,-(bottom+height*.06),0),new THREE.Vector3(cible-k*width*.05+Math.sin(i*2.3)*width*.03,-(bottom+height*.22),0),new THREE.Vector3(cible,-fin,0)],false,"centripetal");
+        const N=110,geo=new THREE.TubeGeometry(c,N,1.1,4,false),n=geo.attributes.position.count,col=new Float32Array(n*3),t=new THREE.Color(ton);
+        for(let v=0;v<n;v++){const u=Math.floor(v/5)/N,a=Math.min(1,u*5)*Math.pow(1-u,1.15)*.9;col.set([t.r*a,t.g*a,t.b*a],v*3);}
+        geo.setAttribute("color",new THREE.BufferAttribute(col,3));geo.userData.fin=N;
+        const m=new THREE.Mesh(geo,gerbe);journey.add(m);return m;
       });
     };
     const resize=()=>{
@@ -76,7 +91,7 @@ export default function LobbyFilamentScene(){
       signature="";
     };
     const observer=new ResizeObserver(()=>{signature="";});observer.observe(root);
-    window.addEventListener("resize",resize);resize();
+    window.addEventListener("resize",resize);resize();repeindre.current=resize;
     const draw=(now:number)=>{
       if(lastTime && now-lastTime<32) return;
       const dt=Math.min(.05,(now-lastTime)/1000 || 0);lastTime=now;
@@ -95,6 +110,8 @@ export default function LobbyFilamentScene(){
         const progress=reduced.matches?1:(lo+hi)/2;
         const count=Math.floor(segments*progress);
         tubes.forEach(t=>t.geometry.setDrawRange(0,count*5*6));
+        const chute=reduced.matches?1:Math.min(1,.32+Math.max(0,-bounds.top)/(height*.85));
+        brins.forEach((b,i)=>b.geometry.setDrawRange(0,Math.floor(110*Math.min(1,chute*(1.25-Math.abs(i-3)*.06)))*4*6));
         head.visible=!reduced.matches; head.position.copy(curve.getPointAt(progress));
         root.dataset.tete=String(Math.round(-curve.getPointAt(progress).y));
         motes.forEach((m,i)=>{
@@ -109,10 +126,12 @@ export default function LobbyFilamentScene(){
     };
     const unsubscribe=subscribeLobbyFrame(draw);
     return()=>{
-      unsubscribe();observer.disconnect();window.removeEventListener("resize",resize);
-      tubeGeos.forEach(g=>g.dispose());resources.forEach(r=>r.dispose());
+      repeindre.current=null;unsubscribe();observer.disconnect();window.removeEventListener("resize",resize);
+      brins.forEach(b=>b.geometry.dispose());tubeGeos.forEach(g=>g.dispose());resources.forEach(r=>r.dispose());
       renderer.dispose();renderer.domElement.remove();
     };
   },[]);
+  // Une discipline validée change la couleur de son faisceau.
+  useEffect(()=>{tonsRef.current=tons;repeindre.current?.();},[cle]); // eslint-disable-line react-hooks/exhaustive-deps
   return <div ref={host} className="filament-scene" aria-hidden="true"/>;
 }

@@ -72,3 +72,22 @@ html[data-trace="page"] .content :is(.wdg, .panel, .stat, .week-day, .disc-card,
 @keyframes trace-secours { to { clip-path: none; } }
 :root .world-progress i b, :root .world-level i u { background: linear-gradient(90deg, #f0813a, #ffd9a3); box-shadow: 0 0 10px #ffb76580; }
 :root .world-quest p b { color: #ffcf95; }
+
+/* ─── Le voyage : un monde 3D derrière la page (voir monde/Voyage.tsx) ─── */
+:root .voyage { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+:root .voyage canvas { display: block; width: 100%; height: 100%; }
+/* La ligne passe derrière le contenu, devant le paysage. */
+:root .filament-scene { z-index: 1; }
+/* Chaque chapitre s'ouvre sur son paysage, seul, avant le texte. */
+:root .journey-stop { padding-top: 92svh; padding-bottom: 12svh; }
+:root .journey-stop .journey-pin, :root .journey-stop-1 .journey-pin { top: calc(92svh + 10px); }
+:root .journey-heading { text-shadow: 0 2px 24px #000c, 0 0 60px #000; }
+:root .journey-heading h2 { color: #fdf6ec; } :root .journey-heading p { color: #e9dcc9; }
+:root .journey-content :is(.lobby-main-quest, .lobby-panel, .lobby-stat-card), :root .journey-footer :is(.lobby-panel, .lobby-report-card) { background: #100c09e0; backdrop-filter: blur(14px); }
+:root .journey-footer { padding-top: 46svh; }
+:root .journey-footer-pin { top: calc(46svh - 12px); }
+@media (max-width: 640px) { :root .journey-stop { padding-top: 78svh; } :root .journey-stop .journey-pin, :root .journey-stop-1 .journey-pin { top: calc(78svh + 10px); } }
+/* Les faisceaux partent vraiment du cristal : devant la scène du héros, derrière ses textes et ses cartes. */
+:root .journey-hero, :root .world-lobby { z-index: auto; isolation: auto; }
+:root :is(.world-atmosphere, .world-scene) { z-index: 0; }
+:root .world-lobby > :not(.world-atmosphere, .world-scene) { z-index: 3; }
