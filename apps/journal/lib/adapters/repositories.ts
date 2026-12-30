@@ -24,6 +24,10 @@ export const disciplinesRepository = {
     const [row] = await db.select().from(disciplinesInstances).where(eq(disciplinesInstances.id, id));
     return row ?? null;
   },
+  async creer(valeurs: { nom: string; icone: string; couleur: string }) {
+    const [row] = await db.insert(disciplinesInstances).values(valeurs).returning();
+    return row;
+  },
 };
 
 export const joursValidesRepository = {
@@ -62,6 +66,26 @@ export const joursValidesRepository = {
       return false;
     }
     await db.insert(joursValides).values({ disciplineId, date, note: note || null });
+    await nudgeStateRepository.enregistrerAction();
+    return true;
+  },
+  /**
+   * Pose un etat voulu, contrairement a `toggle` : rejouer la requete (double
+   * tap, reseau lent) ne peut pas defaire une validation. Une note ajoutee
+   * apres coup met la ligne a jour sans la reinserer, donc sans toucher a
+   * `created_at`, qui porte l'heure reelle de la coche.
+   */
+  async definir(disciplineId: string, date: string, fait: boolean, note?: string | null) {
+    const existant = await joursValidesRepository.estValide(disciplineId, date);
+    if (!fait) {
+      if (existant) await db.delete(joursValides).where(eq(joursValides.id, existant.id));
+      return false;
+    }
+    if (existant) {
+      if (note !== undefined) await db.update(joursValides).set({ note }).where(eq(joursValides.id, existant.id));
+      return true;
+    }
+    await db.insert(joursValides).values({ disciplineId, date, note: note ?? null });
     await nudgeStateRepository.enregistrerAction();
     return true;
   },

@@ -1,0 +1,224 @@
+/* ═══ Rituel : valider et ajouter une discipline ═══
+   La lumière est la récompense. Tout est en CSS (transform, opacity), rien ne
+   tourne au repos. Fond clair par défaut ; .world-lobby passe en nuit. */
+
+.orbe {
+  --halo: color-mix(in srgb, var(--c) 45%, transparent);
+  position: relative; display: grid; place-items: center; flex: none;
+  width: var(--t); height: var(--t); padding: 0; border: 0; border-radius: 50%;
+  background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.orbe::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; }
+.orbe:focus-visible { outline: 2px solid var(--c); outline-offset: 4px; }
+.orbe-anneau { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); fill: none; stroke-width: 2.5; }
+.orbe-anneau circle { stroke: color-mix(in srgb, var(--c) 26%, transparent); }
+.orbe-anneau .charge { stroke: var(--c); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; opacity: 0; }
+.orbe-coeur {
+  display: grid; place-items: center; width: 78%; height: 78%; border-radius: 50%;
+  color: var(--c); background: color-mix(in srgb, var(--c) 10%, transparent);
+  transition: transform .28s cubic-bezier(.3,1.6,.5,1), background .3s, color .3s, box-shadow .4s;
+}
+.orbe:active .orbe-coeur { transform: scale(.88); transition-duration: .08s; }
+@media (hover: hover) {
+  .orbe:hover .orbe-coeur { transform: scale(1.07); background: color-mix(in srgb, var(--c) 20%, transparent); }
+  .orbe[data-fait="true"]:hover .orbe-coeur { background: var(--c); }
+}
+.orbe[data-fait="true"] .charge { stroke-dashoffset: 0; opacity: 1; }
+.orbe[data-fait="true"] .orbe-coeur { color: #fff; background: var(--c); box-shadow: 0 0 0 5px color-mix(in srgb, var(--c) 14%, transparent), 0 6px 20px -4px var(--halo); }
+.orbe-coche {
+  position: absolute; right: -2px; bottom: -2px; z-index: 2; display: grid; place-items: center;
+  width: 19px; height: 19px; border-radius: 50%; color: #fff; background: #0c8f63; border: 2px solid var(--orbe-fond, #fff);
+}
+
+/* Charge (0 à 300 ms), puis éclat. */
+.orbe[data-joue="true"] .charge { animation: orbe-charge .32s cubic-bezier(.6,0,.4,1) both; }
+.orbe[data-joue="true"] .orbe-coeur { animation: orbe-coeur .7s both; }
+.orbe[data-joue="true"] .orbe-coche { animation: orbe-coche .42s .42s cubic-bezier(.3,1.7,.5,1) both; }
+.orbe-eclat { position: absolute; inset: 0; pointer-events: none; }
+.orbe-eclat b { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--c); opacity: 0; animation: orbe-onde .75s .3s cubic-bezier(.15,.7,.3,1) both; }
+.orbe-eclat i {
+  position: absolute; left: 50%; top: 50%; width: 9px; height: 2.5px; margin: -1.25px 0 0 -4.5px; border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--c) 45%, #fff); opacity: 0;
+  animation: orbe-etincelle .72s .3s cubic-bezier(.1,.7,.3,1) both;
+}
+@keyframes orbe-charge { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes orbe-coeur {
+  0% { transform: scale(.88); background: color-mix(in srgb, var(--c) 12%, transparent); color: var(--c); box-shadow: none; }
+  42% { transform: scale(.78); background: color-mix(in srgb, var(--c) 40%, transparent); color: var(--c); box-shadow: none; }
+  56% { transform: scale(1.2); background: color-mix(in srgb, var(--c) 45%, #fff); color: #fff; box-shadow: 0 0 34px 10px var(--halo); }
+  100% { transform: scale(1); }
+}
+@keyframes orbe-coche { from { transform: scale(0) rotate(-40deg); } to { transform: none; } }
+@keyframes orbe-onde { 0% { opacity: .9; transform: scale(.8); } 100% { opacity: 0; transform: scale(1.75); } }
+@keyframes orbe-etincelle {
+  0% { opacity: 0; transform: rotate(var(--a)) translateX(calc(var(--t) * .3)) scaleX(.4); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--a)) translateX(calc(var(--t) * var(--d))) scaleX(1); }
+}
+
+/* Grains du filament qui rejoint le cristal (voir comete.ts). */
+.comete {
+  position: fixed; left: calc(var(--s) / -2); top: calc(var(--s) / -2); z-index: 60; width: var(--s); height: var(--s);
+  border-radius: 50%; pointer-events: none; will-change: transform;
+  background: radial-gradient(circle, #fff 0 18%, var(--c) 42%, transparent 72%);
+}
+
+/* ─── Dock du lobby ─── */
+.world-lobby .orbe { --orbe-fond: #0f2a42; --halo: color-mix(in srgb, var(--c) 70%, transparent); }
+.world-lobby .orbe-anneau circle:first-child { stroke: #9cc9e640; }
+.world-lobby .orbe-coeur { color: color-mix(in srgb, var(--c) 45%, #fff); background: color-mix(in srgb, var(--c) 22%, #10283d); }
+.world-lobby .orbe[data-fait="true"] .orbe-coeur { background: radial-gradient(circle at 35% 28%, color-mix(in srgb, var(--c) 45%, #fff), var(--c) 62%); box-shadow: 0 0 22px 1px var(--halo); }
+.world-lobby .orbe .charge { stroke: color-mix(in srgb, var(--c) 72%, #fff); }
+
+.rituel { min-width: 0; }
+.rituel-tete { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.rituel-tete h2 { font-size: 16px; font-weight: 700; color: #f0faff; }
+.rituel-tete span { color: #b3d0e3; font-size: 13px; }
+.rituel-orbes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 14px 0 12px; padding: 0; list-style: none; }
+.rituel-orbes[data-large="true"] { grid-auto-columns: minmax(78px, 1fr); overflow-x: auto; margin: 0 -20px; padding: 16px 20px 12px; scrollbar-width: none; }
+.rituel-orbes li { position: relative; display: grid; justify-items: center; align-content: start; gap: 2px; min-width: 0; text-align: center; }
+.rituel-orbes strong { margin-top: 7px; max-width: 100%; padding: 0 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #e6f5ff; font-size: 13px; font-weight: 650; }
+.rituel-orbes small { color: #a9c9de; font-size: 12px; }
+.rituel-orbes small[data-monte="true"] { color: color-mix(in srgb, var(--c) 45%, #fff); animation: serie-monte .5s .42s cubic-bezier(.2,.9,.3,1.2) both; }
+@keyframes serie-monte { from { opacity: 0; transform: translateY(9px); } }
+.orbe[data-choisi] { filter: none; }
+.rituel-orbes .orbe[data-choisi] .orbe-anneau circle:first-child { stroke: color-mix(in srgb, var(--c) 60%, #fff); }
+
+/* Filament entre deux orbes : il s'allume quand les deux le sont. */
+.rituel-orbes li + li::before { content: ""; position: absolute; top: 26px; left: calc(-50% + 33px); right: calc(50% + 33px); height: 2px; border-radius: 2px; background: #9cc9e630; }
+.rituel-orbes li[data-lie="true"]::after {
+  content: ""; position: absolute; top: 26px; left: calc(-50% + 33px); right: calc(50% + 33px); height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--p), #fff 50%, var(--c)); box-shadow: 0 0 10px var(--c); transform-origin: left;
+  animation: filament-lie .5s .45s cubic-bezier(.3,0,.2,1) both;
+}
+@keyframes filament-lie { from { transform: scaleX(0); } }
+
+.orbe-plus { display: grid; place-items: center; width: 54px; height: 54px; border: 1.5px dashed #8fbdd8; border-radius: 50%; color: #cfeaff; background: none; cursor: pointer; transition: background .2s, transform .28s cubic-bezier(.3,1.6,.5,1); }
+.orbe-plus:hover { background: #8fc9ee26; }
+.orbe-plus[aria-expanded="true"] svg { transform: rotate(45deg); }
+.orbe-plus svg { transition: transform .25s; }
+.orbe-plus:focus-visible { outline: 2px solid #bfe9ff; outline-offset: 3px; }
+
+.rituel-detail { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 40px; color: #b3d0e3; font-size: 13px; }
+.rituel-detail > a { display: inline-flex; align-items: center; gap: 6px; flex: 0 1 auto; min-width: 0; color: #bfeaff !important; font-weight: 650; }
+.rituel-detail > a svg { flex: none; }
+.rituel[data-complet="true"] .rituel-tete h2 { background: linear-gradient(90deg, #f0faff 35%, #ffe3a3 50%, #f0faff 65%) 100% 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: journee-complete 1.5s .7s ease-out both; }
+@keyframes journee-complete { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+/* ─── Note facultative ─── */
+.ndj { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; min-width: 0; animation: rituel-entre .3s ease-out both; }
+.disc-card .ndj { margin-bottom: 14px; }
+.ndj input { flex: 1 1 auto; min-width: 0; height: 40px; }
+.ndj button { height: 40px; padding: 0 10px; border: 0; border-radius: 9px; background: none; color: var(--ink-2); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.ndj button:hover { text-decoration: underline; }
+.world-lobby .ndj button { color: #cfe6f5; }
+.world-lobby .rituel input:not([type="radio"]) { color: #f0faff; background: #071a2c; border-color: #4d7693; box-shadow: none; }
+.world-lobby .rituel input::placeholder { color: #93b3c9; }
+@keyframes rituel-entre { from { opacity: 0; transform: translateY(5px); } }
+
+/* ─── Création ─── */
+.nd { display: grid; gap: 12px; animation: rituel-entre .3s ease-out both; }
+.nd-ligne { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.nd-ligne > input { flex: 1; min-width: 0; height: 42px; }
+.nd-apercu { display: block; flex: none; width: 42px; height: 42px; }
+.nd-apercu > span { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; border: 2px solid var(--c); color: var(--c); transition: background .25s, color .25s, box-shadow .25s; animation: nd-pulse .35s cubic-bezier(.3,1.6,.5,1); }
+.world-lobby .nd-apercu > span { color: color-mix(in srgb, var(--c) 45%, #fff); }
+.nd-apercu[data-allume="true"] > span { background: var(--c); color: #fff; box-shadow: 0 0 20px color-mix(in srgb, var(--c) 60%, transparent); }
+@keyframes nd-pulse { from { transform: scale(.82); } }
+.nd-fermer { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border: 0; border-radius: 9px; background: none; color: inherit; cursor: pointer; }
+.nd { color: var(--ink-2); } .world-lobby .nd { color: #cfe6f5; }
+.nd-couleurs { display: flex; flex: 1; min-width: 0; margin-left: -6px; }
+.nd-couleurs label { position: relative; display: grid; place-items: center; flex: 0 1 34px; height: 38px; cursor: pointer; }
+.nd-couleurs input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.nd-couleurs span { width: 20px; height: 20px; border-radius: 50%; background: var(--c); transition: transform .25s cubic-bezier(.3,1.6,.5,1), box-shadow .2s; }
+.nd-couleurs input:checked + span { transform: scale(1.18); box-shadow: 0 0 0 2.5px var(--nd-fond, #fff), 0 0 0 4.5px var(--c); }
+.world-lobby .nd-couleurs { --nd-fond: #0f2a42; }
+.nd-couleurs input:focus-visible + span { outline: 2px solid currentColor; outline-offset: 6px; }
+.nd-creer { flex: none; height: 40px; padding: 0 18px; border: 0; border-radius: 10px; color: #fff; background: var(--brand); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.world-lobby .nd-creer { color: #06243a; background: #8fdcff; }
+.nd-creer:disabled { opacity: .45; cursor: default; }
+.nd-erreur { margin: 0; color: var(--rose); font-size: 13px; } .world-lobby .nd-erreur { color: #ffb3bd; }
+
+/* ─── Page Disciplines ─── */
+.disc-card[data-fait] { position: relative; }
+.disc-onde { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
+.disc-onde::before { content: ""; position: absolute; left: 41px; top: 41px; width: 40px; height: 40px; margin: -20px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--c) 34%, transparent), transparent 70%); animation: disc-onde 1s .3s cubic-bezier(.2,.6,.3,1) both; }
+@keyframes disc-onde { 0% { opacity: 0; transform: scale(.5); } 20% { opacity: 1; } 100% { opacity: 0; transform: scale(36); } }
+.disc-card .disc-streak { color: color-mix(in srgb, var(--c) 72%, var(--ink)); }
+.disc-valider { flex: none; height: 40px; padding: 0 15px; border: 1px solid color-mix(in srgb, var(--c) 38%, transparent); border-radius: 10px; color: color-mix(in srgb, var(--c) 62%, var(--ink)); background: color-mix(in srgb, var(--c) 9%, #fff); font: inherit; font-size: 13.5px; font-weight: 650; cursor: pointer; transition: background .2s, transform .12s; }
+.disc-valider:hover { background: color-mix(in srgb, var(--c) 17%, #fff); }
+.disc-valider:active { transform: scale(.97); }
+.disc-valider[data-fait="true"] { border-color: transparent; background: none; }
+.disc-nouvelle { display: flex; align-items: center; justify-content: center; gap: 11px; min-height: 144px; border: 1.5px dashed var(--line-2); border-radius: var(--r-lg); color: var(--ink-2); background: none; font: inherit; font-size: 14.5px; font-weight: 650; cursor: pointer; transition: border-color .2s, color .2s, background .2s; }
+.disc-nouvelle span { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; border: 1.5px dashed currentColor; transition: transform .35s cubic-bezier(.3,1.6,.5,1); }
+.disc-nouvelle:hover { border-color: var(--brand); color: var(--brand-deep); background: #ffffff80; }
+.disc-nouvelle:hover span { transform: rotate(90deg); }
+
+/* ─── Lobby : remise au propre sous l'arbre et dans les missions ─── */
+.lobby-root .lobby-skill-node { padding: 9px 11px; border-radius: 12px; gap: 9px; min-height: 44px; }
+.lobby-root .lobby-skill-node-orb { gap: 8px; order: 0; }
+.lobby-root .lobby-skill-node > strong { flex: 1; font-size: 13px; }
+.lobby-root .lobby-skill-node-orb b { order: 2; font-size: 11px; opacity: 1; }
+.lobby-root .lobby-mission { background: #0d2a42; border-color: #3f688580; }
+.lobby-root .lobby-mission:hover { background: #12344f; border-color: #6da5c6; }
+.lobby-root .lobby-mission.completed { background: #0f3440; border-color: #3f8f7d80; }
+.lobby-root .lobby-mission-copy > strong { color: #ecf8ff; font-size: 14px; }
+.lobby-root .lobby-mission.completed .lobby-mission-copy > strong { color: #a9cfc6; }
+.lobby-root .lobby-mission-meta, .lobby-root .lobby-mission-state { color: #a9c9de; font-size: 12px; }
+.lobby-root .lobby-mission-meta svg { color: #7cc7ee; }
+.lobby-root .lobby-mission-check { background: transparent; border-color: #7fa9c4; color: transparent; }
+.lobby-root .lobby-mission-check:hover { background: #7cc7ee2e; border-color: #b9e6ff; }
+.lobby-root .lobby-mission.completed .lobby-mission-check { background: #17a673; border-color: #17a673; color: #fff; }
+.lobby-root .lobby-mission-xp { color: #a5e3ff; background: #7cc7ee1f; border-color: #7cc7ee52; }
+
+@media (max-width: 640px) {
+  .rituel-orbes, .rituel-orbes[data-large="true"] { grid-auto-columns: minmax(70px, 1fr); overflow-x: auto; margin: 0 -12px; padding: 16px 12px 12px; scrollbar-width: none; }
+  .rituel-detail { flex-wrap: wrap; gap: 4px 14px; }
+  .rituel-detail .ndj { flex-basis: 100%; }
+  /* 16 px : iOS ne zoome pas sur le champ. */
+  .ndj input, .nd-ligne > input { font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbe *, .rituel *, .nd, .nd *, .ndj, .rituel-orbes li::after { animation: none !important; transition: none !important; }
+  .orbe-eclat, .disc-onde { display: none; }
+}
+
+/* ─── Ajustements du héros et des chapitres ─── */
+@media (min-width: 901px) {
+  /* Le dock est plus haut qu'avant : la scène remonte pour garder ses commandes visibles. */
+  .world-lobby .world-scene { bottom: 27%; }
+  /* Les deux colonnes partagent la hauteur : le dock reste entier sur un petit écran. */
+  .world-lobby .world-content, .world-lobby .world-zones { grid-row: 2 / 4; }
+  .world-lobby .world-zones { align-self: end; }
+  /* La création tient sur une ligne : ouvrir le formulaire ne pousse rien hors de l'écran. */
+  .world-lobby .nd { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .world-lobby .nd-ligne { display: contents; }
+  .world-lobby .nd-ligne > input { flex: 1 1 150px; height: 40px; }
+  .world-lobby .nd-apercu { width: 40px; height: 40px; }
+  .world-lobby .nd-couleurs { flex: none; flex-wrap: nowrap; margin: 0; }
+  .world-lobby .nd-couleurs label { flex: none; width: 29px; }
+  .world-lobby .nd-fermer { order: 3; width: 32px; }
+  .world-lobby .nd-erreur { order: 4; flex-basis: 100%; }
+}
+.lobby-root .lobby-skill-nodes { grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); }
+.lobby-root .lobby-skill-node > strong { overflow-wrap: normal; }
+.lobby-root .lobby-skill-node .lobby-skill-node-orb { width: auto; height: auto; min-width: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.lobby-root .lobby-stat-icon, .lobby-root .lobby-skill-detail-icon { color: #a5e3ff; background: #7cc7ee24; border-color: #7cc7ee45; box-shadow: none; }
+.lobby-root .lobby-skill-detail-icon { color: color-mix(in srgb, var(--skill-color) 55%, #fff); }
+.lobby-root .lobby-skill-detail-track, .lobby-root .lobby-xp-stat-track { background: #7cc7ee2e; }
+.lobby-root .lobby-chip, .lobby-root .lobby-link-tag { color: #bfeaff; background: #7cc7ee1f; border-color: #7cc7ee45; }
+.lobby-root .lobby-rank-seal { color: #ffd896; background: #ffc86a14; border-color: #ffc86a4d; }
+.lobby-root .lobby-rank-seal strong { color: #ffd896; }
+.lobby-root .lobby-rank-seal small { color: #e6cfa3; }
+@media (min-width: 901px) and (max-height: 760px) { .world-lobby .world-scene { bottom: 33%; } }
+@media (max-width: 900px) {
+  /* Sur téléphone, valider passe avant de lire : le rituel vient juste sous le cristal. */
+  .world-lobby .world-zones { order: 1; }
+  .world-lobby .world-content { order: 2; }
+  .world-lobby .world-scroll { order: 3; }
+}
+@media (max-width: 640px) {
+  .rituel-orbes, .rituel-orbes[data-large="true"] { grid-auto-columns: minmax(80px, 1fr); }
+  .rituel-orbes li + li::before, .rituel-orbes li[data-lie="true"]::after { left: calc(-50% + 30px); right: calc(50% + 30px); }
+}

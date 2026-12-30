@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, Inter } from "next/font/google";
 import "./globals.css";
+import "./rituel.css";
 import { Sidebar, MobileBar } from "@/components/Nav";
 import ToastHost from "@/components/ToastHost";
 import AppNotices from "@/components/AppNotices";

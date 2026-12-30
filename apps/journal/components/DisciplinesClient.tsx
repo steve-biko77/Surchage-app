@@ -1,19 +1,22 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import { showToast } from "@/lib/toast";
-import { IconCheck, IconFlame } from "./icons";
+import { useState } from "react";
+import { Plus } from "lucide-react";
+import { IconFlame } from "./icons";
+import { disciplineColor } from "./DisciplineGlyph";
+import { NoteDuJour } from "./rituel/NoteDuJour";
+import { NouvelleDiscipline } from "./rituel/NouvelleDiscipline";
+import { Orbe } from "./rituel/Orbe";
+import { useRituel } from "./rituel/useRituel";
 
 type Jour = { date: string; fait: boolean };
 
 type DisciplineVM = {
   id: string;
   nom: string;
-  icone: string;
   couleur: string;
   streak: number;
-  niveauFlamme: 0 | 1 | 2 | 3;
   faitAujourdhui: boolean;
+  noteDuJour: string | null;
   historique30: Jour[];
 };
 
@@ -157,133 +160,46 @@ function Calendrier({ jours, couleur }: { jours: Jour[]; couleur: string }) {
 }
 
 export default function DisciplinesClient({ disciplines }: { disciplines: DisciplineVM[] }) {
-  const router = useRouter();
-  const [pending, setPending] = useState<string | null>(null);
-  const [pendingNoteFor, setPendingNoteFor] = useState<string | null>(null);
-  const [noteDraft, setNoteDraft] = useState("");
-
-  const prevStreaks = useRef<Record<string, number>>({});
-  const [popped, setPopped] = useState<Set<string>>(new Set());
-
-  useEffect(() => {
-    const augmentes = new Set<string>();
-    for (const d of disciplines) {
-      const precedent = prevStreaks.current[d.id];
-      if (precedent !== undefined && d.streak > precedent) augmentes.add(d.id);
-      prevStreaks.current[d.id] = d.streak;
-    }
-    if (augmentes.size > 0) {
-      setPopped(augmentes);
-      const t = setTimeout(() => setPopped(new Set()), 600);
-      return () => clearTimeout(t);
-    }
-  }, [disciplines]);
-
-  async function toggle(d: DisciplineVM, note?: string) {
-    setPending(d.id);
-    await fetch(`/api/disciplines/${d.id}/toggle`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ note: note || null }),
-    });
-    if (!d.faitAujourdhui) showToast(`${d.nom} — validé`);
-    setPending(null);
-    setPendingNoteFor(null);
-    setNoteDraft("");
-    router.refresh();
-  }
-
-  function onClickPrincipal(d: DisciplineVM) {
-    if (d.faitAujourdhui) {
-      toggle(d);
-      return;
-    }
-    if (pendingNoteFor === d.id) {
-      setPendingNoteFor(null);
-      setNoteDraft("");
-      return;
-    }
-    setPendingNoteFor(d.id);
-    setNoteDraft("");
-  }
-
-  if (disciplines.length === 0) {
-    return (
-      <section className="panel panel-pad-lg">
-        <div className="empty">
-          <IconFlame />
-          Aucune discipline configurée pour l&apos;instant.
-        </div>
-      </section>
-    );
-  }
+  const suivis = disciplines.map((d) => ({ id: d.id, fait: d.faitAujourdhui, serie: d.streak }));
+  const { etat, definir, noter } = useRituel(suivis);
+  const [ouverte, setOuverte] = useState<string | null>(null);
+  const [ajout, setAjout] = useState(false);
 
   return (
     <div className="grid g-2">
-      {disciplines.map((d) => {
-        const quinzaine = d.historique30.slice(-14);
+      {disciplines.map((d, i) => {
+        const e = etat(suivis[i]);
+        const couleur = disciplineColor(d.couleur);
+        // La case d'aujourd'hui s'allume avec l'orbe, sans attendre le serveur.
+        const jours = d.historique30.map((j, k) => (k === d.historique30.length - 1 ? { ...j, fait: e.fait } : j));
+        const quinzaine = jours.slice(-14);
+        const toucher = () => {
+          if (definir(suivis[i], true)) setOuverte(d.id);
+          else setOuverte(ouverte === d.id ? null : d.id);
+        };
         return (
-          <section className="disc-card spot" key={d.id}>
+          <section className="disc-card spot" key={d.id} data-fait={e.fait} style={{ "--c": couleur } as React.CSSProperties}>
+            {e.eclat > 0 && e.fait && <span className="disc-onde" key={e.eclat} aria-hidden="true" />}
             <div className="disc-top">
               <div className="disc-left">
-                <div
-                  className="disc-icon"
-                  style={{ background: `${d.couleur}1a`, boxShadow: `inset 0 0 0 1px ${d.couleur}33` }}
-                >
-                  {d.icone}
-                </div>
+                <Orbe nom={d.nom} couleur={d.couleur} fait={e.fait} eclat={e.eclat} taille={46}
+                  etiquette={e.fait ? `${d.nom}, validée aujourd’hui. Voir le détail` : `Valider ${d.nom} pour aujourd’hui`} onClick={toucher} />
                 <div style={{ minWidth: 0 }}>
                   <div className="disc-name">{d.nom}</div>
-                  <div className={`disc-streak ${popped.has(d.id) ? "pop" : ""}`} style={{ color: d.couleur }}>
+                  <div className={`disc-streak ${e.eclat > 0 && e.fait ? "pop" : ""}`} key={e.serie}>
                     <IconFlame style={{ width: 13, height: 13 }} />
-                    {d.streak === 0 ? "aucune série" : `${d.streak} jour${d.streak > 1 ? "s" : ""} d'affilée`}
+                    {e.serie === 0 ? "aucune série" : `${e.serie} jour${e.serie > 1 ? "s" : ""} d'affilée`}
                   </div>
                 </div>
               </div>
-
-              <button
-                className="disc-check"
-                disabled={pending === d.id}
-                style={
-                  d.faitAujourdhui
-                    ? { background: d.couleur, color: "#fff", boxShadow: `0 6px 14px -6px ${d.couleur}` }
-                    : pendingNoteFor === d.id
-                      ? { background: "var(--surface-3)", color: "var(--ink-2)" }
-                      : { background: `${d.couleur}14`, color: d.couleur, boxShadow: `inset 0 0 0 1px ${d.couleur}33` }
-                }
-                onClick={() => onClickPrincipal(d)}
-              >
-                {d.faitAujourdhui ? (
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                    <IconCheck style={{ width: 14, height: 14 }} /> Fait
-                  </span>
-                ) : pendingNoteFor === d.id ? (
-                  "Annuler"
-                ) : (
-                  "Valider aujourd'hui"
-                )}
+              <button className="disc-valider" type="button" data-fait={e.fait} aria-expanded={e.fait ? ouverte === d.id : undefined} onClick={toucher}>
+                {e.fait ? "Fait" : "Valider"}
               </button>
             </div>
 
-            {pendingNoteFor === d.id && (
-              <div style={{ display: "flex", gap: 8, alignItems: "flex-start", marginBottom: 14 }}>
-                <textarea
-                  placeholder="Un mot sur cette session ? (optionnel)"
-                  rows={2}
-                  value={noteDraft}
-                  onChange={(e) => setNoteDraft(e.target.value)}
-                  autoFocus
-                />
-                <button
-                  type="button"
-                  className="btn"
-                  style={{ flexShrink: 0, alignSelf: "stretch" }}
-                  disabled={pending === d.id}
-                  onClick={() => toggle(d, noteDraft.trim())}
-                >
-                  Valider
-                </button>
-              </div>
+            {e.fait && ouverte === d.id && (
+              <NoteDuJour note={d.noteDuJour} onNoter={(n) => void noter(d.id, n)}
+                onAnnuler={() => { definir(suivis[i], false); setOuverte(null); }} />
             )}
 
             <div>
@@ -292,7 +208,7 @@ export default function DisciplinesClient({ disciplines }: { disciplines: Discip
                   <div
                     className="disc-sq"
                     key={j.date}
-                    style={j.fait ? { background: d.couleur, boxShadow: `0 2px 6px -2px ${d.couleur}99` } : undefined}
+                    style={j.fait ? { background: couleur, boxShadow: `0 2px 6px -2px ${couleur}99` } : undefined}
                     title={libelleJour(j.date)}
                   />
                 ))}
@@ -303,10 +219,21 @@ export default function DisciplinesClient({ disciplines }: { disciplines: Discip
               </div>
             </div>
 
-            <Calendrier jours={d.historique30} couleur={d.couleur} />
+            <Calendrier jours={jours} couleur={couleur} />
           </section>
         );
       })}
+
+      {ajout ? (
+        <section className="disc-card">
+          <NouvelleDiscipline couleursPrises={disciplines.map((d) => d.couleur)} onFermer={() => setAjout(false)} />
+        </section>
+      ) : (
+        <button type="button" className="disc-nouvelle" onClick={() => setAjout(true)}>
+          <span aria-hidden="true"><Plus size={20} /></span>
+          {disciplines.length === 0 ? "Allume ta première discipline" : "Nouvelle discipline"}
+        </button>
+      )}
     </div>
   );
 }

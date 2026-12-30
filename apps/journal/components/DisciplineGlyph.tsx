@@ -1,14 +1,20 @@
-import { Activity, BookOpen, Code2, Compass, Crown, Dumbbell, GraduationCap, Languages, Target, TrendingUp, Wallet, type LucideIcon } from "lucide-react";
+import { Activity, BookOpen, Brush, Droplets, Flower2, Moon, Music, PenLine, Code2, Compass, Crown, Dumbbell, GraduationCap, Languages, Target, TrendingUp, Wallet, type LucideIcon } from "lucide-react";
 
 const rules:Array<[RegExp,LucideIcon]>=[
   [/trading|bourse|march[eé]|invest/i,TrendingUp],
-  [/sport|fitness|muscu|course|sant[eé]/i,Dumbbell],
+  [/sport|fitness|muscu|course|courir|sant[eé]/i,Dumbbell],
   [/duolingo|langue|anglais|espagnol/i,Languages],
   [/echecs|[eé]checs|chess/i,Crown],
   [/code|programm|dev/i,Code2],
   [/finance|budget|argent|[eé]pargne/i,Wallet],
   [/cours|sorbonne|[eé]tud|formation/i,GraduationCap],
   [/lecture|livre|lire/i,BookOpen],
+  [/m[eé]dit|respir|calme|yoga/i,Flower2],
+  [/sommeil|dormir|dodo|coucher/i,Moon],
+  [/\beau\b|hydrat/i,Droplets],
+  [/musique|guitare|piano|chant/i,Music],
+  [/[eé]cri|journal/i,PenLine],
+  [/dessin|peint|photo/i,Brush],
   [/discipline|objectif|cap/i,Target],
   [/routine|habitude/i,Activity],
 ];

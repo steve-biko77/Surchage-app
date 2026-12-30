@@ -1,7 +1,7 @@
 "use client";
 import LobbyFilamentScene from "./LobbyFilamentScene";
 import { subscribeLobbyFrame } from "./lobbyScroll";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 
 const chapters = [["lobby-hero","Cristal"],["lobby-objectif","Quête"],["lobby-competences","Compétences"],["lobby-missions","Missions"]];
 export default function LobbyJourney({ hero, objectif, competences, missions, footer }: {
@@ -42,7 +42,7 @@ export default function LobbyJourney({ hero, objectif, competences, missions, fo
     {stop("lobby-objectif",1,"Ta quête principale","Le prochain pas de ton objectif.",objectif)}
     {stop("lobby-competences",2,"Arbre des compétences","Chaque action nourrit une branche de ton axe.",competences)}
     {stop("lobby-missions",3,"Missions du jour","Choisis une action disponible selon ton rythme.",missions)}
-    <div className="journey-footer" data-print-zone><span className="journey-footer-pin" data-journey-pin aria-hidden="true"/>{footer}</div>
+    <div className="journey-footer" data-print-zone><span className="journey-footer-pin" data-journey-pin aria-hidden="true"/><Fragment key="pied">{footer}</Fragment></div>
     <nav className="journey-nav" data-visible={visible} inert={!visible} aria-label="Étapes du lobby">
       {chapters.map(([id,label],i)=><a key={id} href={"#"+id} aria-current={active===i?"step":undefined} title={label}><i/><span>{label}</span></a>)}
     </nav>

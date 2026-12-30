@@ -2,7 +2,9 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import * as THREE from "three";
-import { DisciplineGlyph, disciplineColor } from "./DisciplineGlyph";
+import { disciplineColor } from "./DisciplineGlyph";
+import { RituelDuJour } from "./rituel/RituelDuJour";
+import { lancerComete } from "./rituel/comete";
 import { ArrowRight, Compass, Layers3, Pause, Play, RotateCcw, Sparkles } from "lucide-react";
 import type { BrancheCompetence } from "./LobbySkillTree";
 
@@ -12,11 +14,13 @@ type WorldProps = {
   etape: { texte: string; date: string; xp: number } | null;
 };
 
-function Scene({ color, rotation, reset, branches, selected, onSelect }: {
+function Scene({ color, rotation, reset, branches, selected, impulsion, onSelect }: {
   color: string; rotation: boolean; reset: number; branches: BrancheCompetence[];
-  selected: string; onSelect: (id: string) => void;
+  selected: string; impulsion: React.RefObject<number>; onSelect: (id: string) => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
+  // Une discipline ajoutée doit apparaître en orbite sans recharger la page.
+  const signature = branches.map((b) => b.id + b.couleur).join("|");
   const settings = useRef({ color, rotation, reset, selected, onSelect });
   useEffect(() => { settings.current = { color, rotation, reset, selected, onSelect }; }, [color, rotation, reset, selected, onSelect]);
   useEffect(() => {
@@ -178,6 +182,13 @@ function Scene({ color, rotation, reset, branches, selected, onSelect }: {
       });
       target.set(settings.current.color);
       spriteMat.color.lerp(target, .06); lineMat.color.lerp(target, .06); light.color.lerp(target, .06);
+      // Impact d'une validation : le cristal s'embrase puis retombe.
+      const elan = impulsion.current;
+      impulsion.current = elan < .004 ? 0 : elan * Math.exp(-dt * 2.4);
+      light.intensity = 38 + elan * 110; rim.intensity = 28 + elan * 60;
+      halo.scale.setScalar(5 + elan * 3.2);
+      crystal.emissiveIntensity = 1.2 + elan * 1.5; crystal2.emissiveIntensity = 1.1 + elan * 1.5;
+      if (!reduced.matches) { core.scale.setScalar(1 + elan * .05); time += dt * elan * 2.2; }
       camera.position.x += ((reduced.matches ? 0 : pointerX) - camera.position.x) * .035;
       camera.position.y += ((2.1 + (reduced.matches ? 0 : -pointerY)) - camera.position.y) * .035;
       camera.lookAt(0, .05, 0); camera.updateMatrixWorld();
@@ -204,7 +215,8 @@ function Scene({ color, rotation, reset, branches, selected, onSelect }: {
       geometries.forEach((g) => g.dispose()); materials.forEach((m) => m.dispose()); texture.dispose();
       renderer.dispose(); renderer.domElement.remove();
     };
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [signature]);
   return <div ref={host} className="world-canvas" aria-label="Axe de compétences en 3D. Glisse horizontalement pour le tourner." />;
 }
 
@@ -214,15 +226,19 @@ export default function LobbyWorld({ branches, titre, niveau, xp, prochainTitre,
   const [rotation, setRotation] = useState(true);
   const [reset, setReset] = useState(0);
   const active = branches.find((b) => b.id === selected);
-  const mission = active?.parcours.flatMap((p) => p.missions).find((m) => !m.fait && !m.bloquants.length);
+  const impulsion = useRef(0);
+  const origine = useRef<HTMLSpanElement>(null);
+  function celebrer(depuis: HTMLElement, couleur: string, complet: boolean) {
+    lancerComete(depuis, origine.current, couleur, () => { impulsion.current = complet ? 2.2 : 1; });
+  }
   const color = disciplineColor(active?.couleur ?? "");
   useEffect(() => { if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setRotation(false); }, []);
   return <section className="world-lobby" data-motion={rotation ? "on" : "off"} style={{ "--world-accent": color } as React.CSSProperties}>
     <div className="world-atmosphere" aria-hidden="true" />
     <div className="world-scene">
-      <span className="crystal-origin" data-crystal-origin aria-hidden="true"/>
+      <span className="crystal-origin" ref={origine} data-crystal-origin aria-hidden="true"/>
       <div className="world-fallback" aria-hidden="true"><i/><b/><span/></div>
-      <Scene color={color} rotation={rotation} reset={reset} branches={branches} selected={selected} onSelect={setSelected} />
+      <Scene color={color} rotation={rotation} reset={reset} branches={branches} selected={selected} impulsion={impulsion} onSelect={setSelected} />
       <div className="world-scene-tools">
         <button type="button" onClick={() => setRotation(!rotation)} aria-label={rotation ? "Mettre les animations en pause" : "Reprendre les animations"}>{rotation ? <Pause size={16}/> : <Play size={16}/>}</button>
         <button type="button" onClick={() => setReset((v) => v+1)} aria-label="Recentrer l’axe"><RotateCcw size={16}/></button>
@@ -239,7 +255,7 @@ export default function LobbyWorld({ branches, titre, niveau, xp, prochainTitre,
     <div className="world-content">
       <p className="world-kicker"><i/> LOBBY PERSONNEL</p>
       <h1>Ton axe.<br/>{" "}<em>Ton terrain.</em></h1>
-      <p className="world-intro">Explore tes disciplines et choisis le prochain pas de ton parcours.</p>
+      <p className="world-intro">Chaque discipline validée nourrit le cristal.</p>
       <div className="world-quest">
         <span className="world-quest-label"><Layers3 size={15}/> QUÊTE PRINCIPALE</span>
         <strong>{objectif ?? "Choisir un premier objectif"}</strong>
@@ -251,9 +267,7 @@ export default function LobbyWorld({ branches, titre, niveau, xp, prochainTitre,
       <Link className="world-level" href="/realisations"><span>PROGRESSION · NIVEAU {niveau}</span><b>{xp} / 300 XP</b><i><u style={{width: xp/3 + "%"}}/></i><small>Vers {prochainTitre}</small></Link>
     </div>
     <div className="world-zones">
-      <div className="world-zone-heading"><span>EXPLORER LES ZONES</span><small>Sélectionne une discipline</small></div>
-      {branches.length ? <div className="world-zone-list">{branches.map((b) => <button key={b.id} type="button" aria-pressed={selected === b.id} onClick={() => setSelected(b.id)}><span className="world-zone-glyph"><DisciplineGlyph name={b.nom}/></span><span className="world-zone-name">{b.nom}</span></button>)}</div> : <Link href="/disciplines">Ajouter une discipline →</Link>}
-      {active && <div className="world-zone-detail" aria-live="polite"><span>{active.missionsTerminees}/{active.missionsTotal} missions validées</span><Link href={mission ? "/jour?date=" + mission.date : "#lobby-competences"}>{mission ? mission.texte : "Voir le parcours"} <ArrowRight size={15}/></Link></div>}
+      <RituelDuJour branches={branches} choisie={selected} onChoisir={setSelected} onValider={celebrer} />
     </div>
     <a className="world-scroll" href="#lobby-objectif">Suivre l’axe ↓</a>
   </section>;

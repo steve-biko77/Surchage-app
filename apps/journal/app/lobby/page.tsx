@@ -155,8 +155,12 @@ export default async function LobbyPage() {
       route.missions.push({ id: tache.id, texte: tache.texte, date: tache.date, fait: tache.fait, bloquants });
       parcours.set(id, route);
     }
+    const duJourValide = validations.find((validation) => validation.date === today);
     return {
       id: discipline.id,
+      validee: !!duJourValide,
+      note: duJourValide?.note ?? null,
+      serie: calculerStreak(validations.map((validation) => validation.date), today),
       nom: discipline.nom,
       icone: discipline.icone,
       couleur: discipline.couleur,
@@ -398,8 +402,6 @@ export default async function LobbyPage() {
           </details>
 
           <Link className="lobby-report-card" href="/rapport"><span className="lobby-report-icon"><IconChart /></span><span><strong>Voir ton évolution</strong><small>Des chiffres expliqués, jamais une note sur toi.</small></span><span className="lobby-report-arrow">↗</span></Link>
-
-          {disciplines.length > 0 && <section className="lobby-panel lobby-discipline-panel"><div className="lobby-panel-heading"><div><span className="lobby-overline">ARBRES DE COMPÉTENCES</span><h2>Disciplines du jour</h2></div><Link href="/disciplines">Voir <span aria-hidden="true">↗</span></Link></div><div className="lobby-discipline-list">{disciplines.slice(0, 4).map((discipline) => <span key={discipline.id} className={activesDisciplines.has(discipline.id) ? "lobby-discipline active" : "lobby-discipline"}><i style={{ color: disciplineColor(discipline.couleur) }}><DisciplineGlyph name={discipline.nom}/></i>{discipline.nom}<b>{activesDisciplines.has(discipline.id) ? "Activée" : "À explorer"}</b></span>)}</div></section>}
         </aside>
       </div>}
       />

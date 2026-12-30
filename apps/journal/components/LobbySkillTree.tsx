@@ -13,6 +13,10 @@ export type BrancheCompetence = {
   couleur: string;
   joursValides: number;
   activeAujourdhui: boolean;
+  /** Discipline cochée aujourd'hui (distinct de `activeAujourdhui`, qui compte aussi les tâches). */
+  validee: boolean;
+  serie: number;
+  note: string | null;
   missionsTerminees: number;
   missionsTotal: number;
   parcours: Array<{
@@ -78,12 +82,10 @@ export default function LobbySkillTree({ branches }: { branches: BrancheCompeten
                   aria-pressed={selection === branche.id}
                   onClick={() => setSelection(branche.id)}
                 >
-                  <span className="lobby-zone-label" aria-label={`Zone ${index + 1}`}>Z{String(index + 1).padStart(2, "0")}</span>
                   <span className="lobby-skill-node-orb"><i><DisciplineGlyph name={branche.nom} size={19}/></i><b>Lv.{niveau}</b></span>
                   <strong>{branche.nom}</strong>
                   <span className="lobby-skill-node-track"><i style={{ width: `${progression}%` }} /></span>
                   <small>{progression}/100 vers le rang suivant</small>
-                  <span className="lobby-zone-count">{branche.parcours.length} parcours</span>
                 </button>
               );
             })}

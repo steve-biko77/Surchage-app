@@ -1,17 +1,22 @@
 export const dynamic = "force-dynamic";
 import { NextResponse } from "next/server";
-import { joursValidesRepository } from "@/lib/adapters/repositories";
+import { disciplinesRepository, joursValidesRepository } from "@/lib/adapters/repositories";
 import { todayISO } from "@/lib/domain/services";
 
+/**
+ * Avec `fait` dans le corps : pose cet etat (idempotent). Sans : bascule,
+ * comportement historique encore utilise par le widget d'accueil.
+ */
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  let note: string | null = null;
-  try {
-    const body = await req.json();
-    note = typeof body?.note === "string" && body.note.trim() ? body.note.trim() : null;
-  } catch {
-    // pas de corps envoye (un-check) -- pas de note dans ce cas
+  const corps = await req.json().catch(() => null);
+  const note = typeof corps?.note === "string" ? corps.note.trim().slice(0, 500) || null : undefined;
+
+  if (typeof corps?.fait === "boolean") {
+    if (!(await disciplinesRepository.parId(id))) {
+      return NextResponse.json({ error: "Discipline introuvable." }, { status: 404 });
+    }
+    return NextResponse.json({ valide: await joursValidesRepository.definir(id, todayISO(), corps.fait, note) });
   }
-  const valide = await joursValidesRepository.toggle(id, todayISO(), note);
-  return NextResponse.json({ valide });
+  return NextResponse.json({ valide: await joursValidesRepository.toggle(id, todayISO(), note ?? null) });
 }
