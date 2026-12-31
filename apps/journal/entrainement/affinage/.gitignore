@@ -1,0 +1,8 @@
+venv/
+.venv/
+sorties/
+donnees/
+prive/
+__pycache__/
+*.gguf
+*.safetensors

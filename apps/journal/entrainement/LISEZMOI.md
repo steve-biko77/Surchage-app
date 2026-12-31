@@ -8,3 +8,5 @@ Un petit réseau (217 Ko) entraîné de zéro sur des phrases françaises fabriq
 - `npx tsx entrainement/mesurer.ts entrainement/essais-final.txt` : mesure sur des phrases écrites à la main.
 
 Première mesure sur des phrases difficiles jamais vues : 21/30, puis 21/25 après élargissement du vocabulaire. Ces fichiers ont servi depuis à régler le modèle ; pour un nouveau chiffre honnête, écrire de nouvelles phrases.
+
+Sur 40 autres phrases neuves (`affinage/essais-affinage.txt`) : 24/40. C'est le score à battre par un modèle affiné sur carte graphique, voir `affinage/MISSION.md`.

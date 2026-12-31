@@ -1,0 +1,2 @@
+{"message": "jai fini le dossier de lea et demain faut que jappelle le garage", "attente": null, "reponse": {"intention": "contenu", "elements": [{"genre": "fait", "texte": "Finir le dossier de Léa", "quand": ""}, {"genre": "tache", "texte": "Appeler le garage", "quand": "demain"}]}}
+{"message": "non plutot lundi", "attente": [{"genre": "tache", "texte": "Appeler le garage", "quand": "demain"}], "reponse": {"intention": "corrige", "elements": [{"genre": "tache", "texte": "Appeler le garage", "quand": "lundi"}]}}
