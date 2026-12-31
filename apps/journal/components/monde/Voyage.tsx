@@ -35,6 +35,18 @@ function grain(): THREE.DataTexture {
   const t = new THREE.DataTexture(d, N, N, THREE.RGFormat, THREE.HalfFloatType); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
 }
 
+/**
+ * Pendant qu'un chapitre s'écrit, le paysage se dépose lui aussi, de bas en
+ * haut : une nappe de lumière monte, laisse derrière elle ses courbes de
+ * niveau encore chaudes, et tout ce qui est au-dessus attend dans l'ombre.
+ */
+const DEPOT = /* glsl */ `
+uniform float uFront,uMoment;
+vec3 depot(vec3 c,float y,float d,float grain){ if(uMoment<.002) return c;
+  float f=y-uFront+(grain-.5)*.7,pose=1.-smoothstep(-.1,.5,f),age=max(0.,-f),q=y/.62,w=fwidth(q),trait=(1.-smoothstep(.4,1.7,abs(fract(q)-.5)/max(w,.0001)))*(1.-smoothstep(.22,.55,w));
+  c*=mix(1.,mix(.20,1.,pose),uMoment); float loin=exp(-d*.0075)*mix(.22,1.,smoothstep(5.,30.,d));
+  return c+(vec3(1.,.47,.14)*trait*exp(-age*.20)*pose*.75+vec3(1.,.62,.27)*exp(-abs(f)*3.2)*1.15+vec3(1.,.93,.80)*exp(-abs(f)*13.)*1.3)*uMoment*loin; }`;
+
 /** Un sapin de nuit, dessiné branche par branche : trois individus différents sur la même planche. */
 function planterSapins(): THREE.CanvasTexture {
   const c = document.createElement("canvas"); c.width = 1536; c.height = 1024; const x = c.getContext("2d")!; let g = 5; const r = () => { g = (g * 16807) % 2147483647; return g / 2147483647; };
@@ -94,7 +106,7 @@ export default function Voyage({ disciplines, progression, missions }: DonneesVo
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(46, 1, 0.2, 520);
     const jeter = new Set<{ dispose: () => void }>(), garde = <T extends { dispose: () => void }>(x: T) => { jeter.add(x); return x; };
     const tons = Array.from({ length: NB_FAISCEAUX }, () => new THREE.Color("#ff9a45")), force = new Float32Array(NB_FAISCEAUX).fill(0.3);
-    const U = { uT: { value: 0 }, uAube: { value: 0 }, uCam: { value: camera.position }, uC: { value: tons }, uV: { value: force }, uPx: { value: 1 }, uProg: { value: 0 }, uB: { value: garde(grain()) }, uVue: { value: new THREE.Vector2(1, 1) } };
+    const U = { uT: { value: 0 }, uAube: { value: 0 }, uCam: { value: camera.position }, uC: { value: tons }, uV: { value: force }, uPx: { value: 1 }, uProg: { value: 0 }, uFront: { value: -9 }, uMoment: { value: 0 }, uOnde: { value: -1 }, uB: { value: garde(grain()) }, uVue: { value: new THREE.Vector2(1, 1) } };
     const FIN = "\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n";
 
     // ── Ciel ──
@@ -110,7 +122,7 @@ export default function Voyage({ disciplines, progression, missions }: DonneesVo
     { const a = sol.attributes.position as THREE.BufferAttribute; for (let i = 0; i < a.count; i++) a.setY(i, hauteur(a.getX(i), a.getZ(i))); sol.computeVertexNormals(); }
     const terre = new THREE.Mesh(sol, garde(new THREE.ShaderMaterial({ uniforms: U,
       vertexShader: `varying vec3 vP,vN,vLu; uniform float uT; ${ECLAIRAGE} void main(){ vP=position; vN=normal; vLu=lueur(position,2.3,7.5,.16); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-      fragmentShader: `uniform float uProg; varying vec3 vP,vN,vLu; ${BRUIT}${AIR}
+      fragmentShader: `uniform float uProg; varying vec3 vP,vN,vLu; ${BRUIT}${AIR}${DEPOT}
       void main(){ float d=length(vP-uCam); vec2 q=vP.xz; float grain=1.-smoothstep(18.,75.,d);
         // Relief fin : le bruit creuse la roche au-delà du maillage.
         float e=.09,a0=fb(q*1.7+vP.y*.9),a=a0*.62+fb(q.yx*.37+3.1)*.38,bx=0.,bz=0.; if(grain>.02){ bx=fb((q+vec2(e,0.))*1.7+vP.y*.9)-a0; bz=fb((q+vec2(0.,e))*1.7+vP.y*.9)-a0; } vec3 N=normalize(vN+vec3(-bx,0.,-bz)*7.*grain);
@@ -121,7 +133,7 @@ export default function Voyage({ disciplines, progression, missions }: DonneesVo
         vec3 L=normalize(vec3(-.62,.46,.34)); float lune=max(dot(N,L),0.); vec3 c=m*(vec3(.20,.245,.34)*lune*1.9+vec3(.022,.024,.032)*(.5+.5*N.y));
         float h=vP.y; vec3 l=vLu*1.15; c+=(m+.02)*l*(.45+.55*N.y);
         float ds=length(vP-vec3(${SOMMET.x}.,23.,${SOMMET.z}.)); c+=m*vec3(1.,.55,.22)*exp(-ds*ds*.028)*(.5+uProg*2.4);
-        gl_FragColor=vec4(air(c,vP),1.);${FIN}}` }))); terre.frustumCulled = false; terre.renderOrder = -1; scene.add(terre);
+        gl_FragColor=vec4(depot(air(c,vP),vP.y,d,a),1.);${FIN}}` }))); terre.frustumCulled = false; terre.renderOrder = -1; scene.add(terre);
 
     // ── Forêt ──
     const NB = petit ? 420 : 1150, sapins = garde(planterSapins()), arbre = garde(new THREE.PlaneGeometry(1, 1)); arbre.translate(0, 0.5, 0);
@@ -138,12 +150,12 @@ export default function Voyage({ disciplines, progression, missions }: DonneesVo
       vertexShader: `attribute vec3 pied,genre; varying vec2 vU; varying vec3 vP,vB,vL,vM; varying float vG; uniform float uT; uniform vec3 uCam; ${ECLAIRAGE}
         void main(){ vec3 v=uCam-pied; vec2 d=normalize(v.xz+1e-4); vec3 dr=vec3(d.y,0.,-d.x); float H=genre.x,souffle=sin(uT*.8+pied.x*.7+pied.z*.4)*.035*position.y*position.y*H; vec3 p=pied+dr*(position.x*H*.5+souffle)+vec3(0.,position.y*H,0.);
           float a=floor(genre.y),f=fract(genre.y)>.2?1.-uv.x:uv.x; vU=vec2((a+f)/3.,uv.y); vP=p; vB=pied; vG=genre.z; vL=lueur(vec3(p.x,0.,pied.z),5.2,9.,.0); vM=lueur(pied,9.,9.,0.); gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`,
-      fragmentShader: `uniform sampler2D tS; varying vec2 vU; varying vec3 vP,vB,vL,vM; varying float vG; ${BRUIT}${AIR}
+      fragmentShader: `uniform sampler2D tS; varying vec2 vU; varying vec3 vP,vB,vL,vM; varying float vG; ${BRUIT}${AIR}${DEPOT}
         void main(){ vec4 t=texture2D(tS,vU); if(t.a<.32) discard; float y=vP.y-vB.y,lu=t.r;
           vec3 m=mix(vec3(.030,.040,.028),vec3(.055,.060,.036),vG)*(.4+lu*1.5); vec3 c=m*(vec3(.19,.24,.34)*(.18+smoothstep(.2,1.,vU.y)*.75)*lu);
           // Éclairé d'en bas par ce qui court au sol, côté faisceaux surtout.
           vec3 l=vL*exp(-y*.42)+vM*.13*exp(-y*.18); c+=(m*2.3+.012)*l*lu*1.9;
-          gl_FragColor=vec4(air(c,vP),1.);${FIN}}` }))); foret.frustumCulled = false; foret.renderOrder = -2; scene.add(foret);
+          gl_FragColor=vec4(depot(air(c,vP),vP.y,length(vP-uCam),lu),1.);${FIN}}` }))); foret.frustumCulled = false; foret.renderOrder = -2; scene.add(foret);
 
     // ── Faisceaux : rubans tournés vers l'œil, jamais plus fins qu'un pixel ──
     const chemins: THREE.Vector3[][] = [];
@@ -178,7 +190,7 @@ export default function Voyage({ disciplines, progression, missions }: DonneesVo
     const pg = garde(new THREE.BufferGeometry()); pg.setAttribute("position", new THREE.Float32BufferAttribute(points.flatMap((p) => [p.x, p.y, p.z]), 3)); pg.setAttribute("t", new THREE.Float32BufferAttribute(points.map((p) => p.t), 1)); pg.setAttribute("genre", new THREE.Float32BufferAttribute(points.map((p) => p.genre), 1));
     const allume = new THREE.Float32BufferAttribute(points.map(() => 0), 1); pg.setAttribute("allume", allume);
     const eclats = new THREE.Points(pg, garde(new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-      vertexShader: `attribute float t,genre,allume; uniform float uT,uPx,uProg; uniform vec3 uCam; varying float vF,vG; void main(){ vG=genre; vec3 p=position; float f=1.; if(genre<.5) f=.35+uProg*1.5; else if(genre<2.5){ float k=genre*40.; p+=vec3(sin(uT*.5+k),sin(uT*.7+k*2.),cos(uT*.4+k))*.8; f=pow(.5+.5*sin(uT*1.4+k*3.),4.)*1.4; } else { p.y+=sin(uT*.8+p.x)*.05; f=.03+allume*(.99+.08*sin(uT*7.+p.x*3.)); }
+      vertexShader: `attribute float t,genre,allume; uniform float uT,uPx,uProg,uFront,uMoment; uniform vec3 uCam; varying float vF,vG; void main(){ vG=genre; vec3 p=position; float f=1.; if(genre<.5) f=.35+uProg*1.5+uMoment*3.*smoothstep(20.,27.,uFront); else if(genre<2.5){ float k=genre*40.; p+=vec3(sin(uT*.5+k),sin(uT*.7+k*2.),cos(uT*.4+k))*.8; f=pow(.5+.5*sin(uT*1.4+k*3.),4.)*1.4; float pris=uMoment*(1.-smoothstep(0.,1.5,p.y-uFront)); p.y+=pris*(1.2+genre*2.); f=mix(f,1.9,pris); } else { p.y+=sin(uT*.8+p.x)*.05+uMoment*.9*smoothstep(4.,20.,uFront); f=.03+uMoment*.35*smoothstep(4.,20.,uFront)+allume*(.99+.08*sin(uT*7.+p.x*3.)); }
         vec4 m=viewMatrix*vec4(p,1.); vF=f*exp(-length(p-uCam)*.006); gl_PointSize=t*uPx/-m.z; gl_Position=projectionMatrix*m; }`,
       fragmentShader: `varying float vF,vG; void main(){ float d=length(gl_PointCoord-.5)*2.; float g=exp(-d*d*9.)*.75+exp(-d*d*90.)*1.2; g*=1.-smoothstep(.8,1.,d); if(vG>2.5) g*=1.-smoothstep(.44,.655,gl_PointCoord.y); gl_FragColor=vec4(mix(vec3(1.,.50,.18),vec3(1.,.86,.62),exp(-d*d*26.))*g*vF,1.);${FIN}}` }))); eclats.frustumCulled = false; eclats.renderOrder = 6; scene.add(eclats);
     // Lanternes de papier : un corps translucide, plus lumineux vers la flamme.
@@ -192,24 +204,27 @@ export default function Voyage({ disciplines, progression, missions }: DonneesVo
     const lac = new Reflector(garde(new THREE.PlaneGeometry(200, 170, 1, 1)), { textureWidth: petit ? 320 : 640, textureHeight: petit ? 440 : 380, clipBias: 0.02, multisample: 0,
       shader: { name: "Lac", uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, ...U },
         vertexShader: `uniform mat4 textureMatrix; varying vec4 vR; varying vec3 vP; void main(){ vR=textureMatrix*vec4(position,1.); vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
-        fragmentShader: `uniform sampler2D tDiffuse; varying vec4 vR; varying vec3 vP; ${BRUIT}${AIR}
+        fragmentShader: `uniform sampler2D tDiffuse; uniform float uOnde,uMoment; varying vec4 vR; varying vec3 vP; ${BRUIT}${AIR}
           void main(){ vec3 v=uCam-vP; float d=length(v),fin=1.-smoothstep(10.,120.,d); vec2 q=vP.xz; vec2 o=vec2(n2(q*vec2(.8,1.9)+vec2(0.,uT*.55))-.5,n2(q*vec2(1.1,2.6)+vec2(7.,-uT*.6))-.5)*(.35+.65*fin)+vec2(n2(q*4.+uT)-.5,n2(q*5.-uT)-.5)*.16*fin;
+            float rr=length((vP.xz-vec2(-2.5,-178.))*vec2(1.,.8))-uOnde+(n2(q*.6)-.5)*.8,rides=uMoment*step(0.,uOnde)*(1.-smoothstep(0.,1.2,rr))*exp(min(rr,0.)*.13); o+=vec2(0.,sin(rr*2.6)*rides*.55);
             vec2 r=vR.xy/vR.w; vec3 c=vec3(0.); for(int i=0;i<4;i++){ float k=float(i); c+=texture2D(tDiffuse,r+o*vec2(.018,.050)+vec2(0.,(k-1.5)*.0035)).rgb; } c*=.25;
-            float fr=.10+.90*pow(1.-clamp(normalize(v).y,0.,1.),4.); c=c*fr*.92+vec3(.0035,.0045,.0065); gl_FragColor=vec4(air(c,vP),1.);${FIN}}` } });
+            float fr=.10+.90*pow(1.-clamp(normalize(v).y,0.,1.),4.); c=c*fr*.92+vec3(.0035,.0045,.0065); c+=(vec3(1.,.52,.18)*pow(max(sin(rr*2.6),0.),5.)*rides*.34+vec3(1.,.80,.52)*exp(-abs(rr)*2.4)*rides*.8)*exp(-d*.012); gl_FragColor=vec4(air(c,vP),1.);${FIN}}` } });
     const matLac = lac.material as THREE.ShaderMaterial; for (const n of Object.keys(U) as (keyof typeof U)[]) matLac.uniforms[n] = U[n];
     lac.rotation.x = -Math.PI / 2; lac.position.set(0, 0, -232); scene.add(lac);
 
     // ── Voyage ──
     const zones = [...monde.querySelectorAll<HTMLElement>(".journey-stop")], pied = monde.querySelector<HTMLElement>(".journey-footer"), hero = monde.querySelector<HTMLElement>(".journey-hero");
     const reperes = () => { const vh = window.innerHeight, y = window.scrollY, haut = (e: Element) => e.getBoundingClientRect().top + y, r: [number, number][] = [[(hero ? haut(hero) + hero.offsetHeight : vh) - vh * 0.9, 0]];
-      zones.forEach((z, i) => { const t = haut(z), b = t + z.offsetHeight; r.push([t - vh * 0.12, i + 1], [Math.max(t + vh * 0.5, b - vh * 0.85), i + 1.35]); }); if (pied) r.push([haut(pied) + pied.offsetHeight - vh, 4]); return r; };
+      zones.forEach((z, i) => { const t = haut(z), b = t + z.offsetHeight; const ancre = z.querySelector("[data-journey-pin]"), texte = ancre ? haut(ancre) : t + vh * 0.9;
+        // Le voyage s'arrête quand le titre entre à l'écran, et ne repart qu'une fois le chapitre lu.
+        r.push([t - vh * 0.12, i + 1], [Math.max(t + vh * 0.05, texte - vh * 0.72), i + 1.32], [Math.max(t + vh * 0.5, b - vh * 0.85), i + 1.35]); }); if (pied) r.push([haut(pied) + pied.offsetHeight - vh, 4]); return r; };
     let marques = reperes(); const recompter = () => { marques = reperes(); cadrer(); };
     const ou = (y: number) => { if (y <= marques[0][0]) return 0; for (let i = 1; i < marques.length; i++) if (y <= marques[i][0]) { const [a, s] = marques[i - 1], [b, t] = marques[i]; return s + (t - s) * ((y - a) / Math.max(1, b - a)); } return 4; };
     const pos = new THREE.CatmullRomCurve3(ETAPES.map((e) => new THREE.Vector3(...e.p)), false, "centripetal"), vue = new THREE.CatmullRomCurve3(ETAPES.map((e) => new THREE.Vector3(...e.v)), false, "centripetal");
     const param = (s: number) => { for (let i = 1; i < ETAPES.length; i++) if (s <= ETAPES[i].s) return (i - 1 + (s - ETAPES[i - 1].s) / (ETAPES[i].s - ETAPES[i - 1].s)) / (ETAPES.length - 1); return 1; };
     function cadrer() { const w = window.innerWidth, h = window.innerHeight; rendu.setSize(w, h); camera.aspect = w / h; camera.fov = w / h < 0.8 ? 62 : 46; camera.updateProjectionMatrix(); const px = rendu.getPixelRatio(); U.uVue.value.set(w * px, h * px); U.uPx.value = (h * px) / Math.tan((camera.fov * Math.PI) / 360); }
     cadrer(); const taille = new ResizeObserver(recompter); taille.observe(monde); window.addEventListener("resize", recompter);
-    let s = ou(window.scrollY), avant = 0, mx = 0, my = 0, cx = 0, cy = 0; const souris = (e: PointerEvent) => { mx = e.clientX / window.innerWidth - 0.5; my = e.clientY / window.innerHeight - 0.5; }; window.addEventListener("pointermove", souris, { passive: true });
+    let s = ou(window.scrollY), elan = 0, avant = 0, mx = 0, my = 0, cx = 0, cy = 0; const souris = (e: PointerEvent) => { mx = e.clientX / window.innerWidth - 0.5; my = e.clientY / window.innerHeight - 0.5; }; window.addEventListener("pointermove", souris, { passive: true });
     const vise = new THREE.Vector3(), M = new THREE.Matrix4(), R = new THREE.Euler(), Q = new THREE.Quaternion(), un = new THREE.Vector3(1, 1, 1), lieu = new THREE.Vector3();
     // Les matières se préparent pendant qu'on lit le héros, pas au premier défilement.
     // Deux jeux : l'écran, et le reflet du lac qui a ses propres réglages.
@@ -220,23 +235,31 @@ export default function Voyage({ disciplines, progression, missions }: DonneesVo
       const vus = [lac.visible, foret.visible, papier.visible]; lac.visible = foret.visible = papier.visible = true; pos.getPoint(param(3), camera.position); vue.getPoint(param(3), vise); camera.lookAt(vise); camera.updateMatrixWorld(); rendu.render(scene, camera); [lac.visible, foret.visible, papier.visible] = vus; pret = true;
     };
     const attente = window.setTimeout(preparer, 350);
+    let moment = -1, debut = 0;
     let dernier = -1, masque = NaN, rendue = 0, lenteur = 16, baisse = 0;
     const image = (now: number) => {
       const ecart = avant ? now - avant : 16, dt = Math.min(0.05, ecart / 1000); avant = now; if (document.hidden || document.documentElement.dataset.ouverture === "pleine") return;
-      const but = ou(window.scrollY); s += (but - s) * (calme ? 1 : 1 - Math.exp(-dt * 5)); if (calme) s = Math.round(s);
+      const but = ou(window.scrollY); if (calme) s = Math.round(but); else { const w = 4.2, f = (elan + w * (s - but)) * dt, e = Math.exp(-w * dt), x = s - but; s = but + (x + f) * e; elan = (elan - w * f) * e; } // un ressort amorti : départ et arrivée en douceur
       // Tant que le héros remplit l'écran, le monde n'est pas visible : rien à calculer.
       const bas = hero ? hero.getBoundingClientRect().bottom : 0, cache = bas > window.innerHeight * 0.97; el.style.visibility = cache ? "hidden" : ""; if (cache || !pret) return;
       // Le paysage sort du noir sous le bord du héros, sans couture.
       const voile = Math.round(Math.max(-window.innerHeight * 0.31, bas)); if (voile !== masque) { masque = voile; voileEl.style.transform = `translate3d(0,${voile - window.innerHeight}px,0)`; }
       if (calme && dernier === s) return; // 60 images par seconde en mouvement, 30 quand on s'arrête pour regarder.
-      if (now - rendue < (Math.abs(but - s) < 0.0008 ? 31 : 15)) return; const pas = Math.min(0.1, (now - rendue) / 1000); rendue = now; dernier = s;
-      if (!calme) U.uT.value += pas; const D = donnees.current, k = calme ? 1 : 1 - Math.exp(-pas * 2);
+      if (now - rendue < (Math.abs(but - s) < 0.0008 && U.uMoment.value < 0.01 ? 31 : 15)) return; const pas = Math.min(0.1, (now - rendue) / 1000); rendue = now; dernier = s;
+      // Le chapitre s'écrit : le monde retient son souffle et se redessine avec lui.
+      const ecrit = calme ? -1 : zones.findIndex((z) => z.dataset.impression === "encours");
+      if (ecrit >= 0 && ecrit !== moment) { moment = ecrit; debut = now; if (!ecrit) U.uProg.value = 0; }
+      if (ecrit < 0 && moment >= 0 && (now - debut > 5200 || zones[moment].dataset.impression)) moment = -1;
+      const te = moment < 0 ? 9 : (now - debut) / 1000, vif = moment < 0 ? 0 : passage(0, 0.45, te) * (1 - passage(3.1, 4.9, te));
+      U.uMoment.value += (vif - U.uMoment.value) * (1 - Math.exp(-pas * 9));
+      if (moment >= 0) { const u = Math.min(1, te / 3.1); U.uFront.value = -1.5 + (moment === 0 ? 32 : moment === 1 ? 17 : 34) * (0.35 * u + 0.65 * u * u * (3 - 2 * u)); U.uOnde.value = moment === 2 ? te * (9 + te * 3.2) : -1; }
+      if (!calme) U.uT.value += pas * (1 - 0.6 * U.uMoment.value); const D = donnees.current, k = calme ? 1 : 1 - Math.exp(-pas * 2);
       for (let i = 0; i < NB_FAISCEAUX; i++) { const n = D.disciplines.length, d = i < n * 2 ? D.disciplines[i % n] : null, on = !!d?.validee; force[i] += ((on ? 1 : d || !n ? 0.34 : 0.34 + 0.5 * (D.disciplines.filter((x) => x.validee).length / n)) - force[i]) * k; tons[i].lerp(teinte.set(on && /^#[0-9a-f]{6}$/i.test(d!.couleur) ? d!.couleur : i % 2 ? "#ff8a3a" : "#ffb262"), k); }
-      U.uProg.value += (Math.max(0, Math.min(1, D.progression / 100)) - U.uProg.value) * (calme ? 1 : 1 - Math.exp(-pas * (s > 0.7 ? 1.1 : 0))); U.uAube.value = 0.05 + 0.3 * passage(2.4, 3, s) + 0.65 * passage(3.1, 4, s);
+      U.uProg.value += (Math.max(0, Math.min(1, D.progression / 100)) - U.uProg.value) * (calme ? 1 : 1 - Math.exp(-pas * (s > 0.7 ? (moment === 0 && te < 0.9 ? 0 : 1.1) : 0))); U.uAube.value = 0.05 + 0.3 * passage(2.4, 3, s) + 0.65 * passage(3.1, 4, s);
       const p = param(Math.max(0, Math.min(4, s))); pos.getPoint(p, camera.position); vue.getPoint(p, vise); cx += (mx - cx) * k; cy += (my - cy) * k;
       camera.position.x += cx * 1.1; camera.position.y -= cy * 0.5; camera.position.y = Math.max(camera.position.y, hauteur(camera.position.x, camera.position.z) + 1.9, 1.6); camera.lookAt(vise); camera.updateMatrixWorld(); ciel.position.copy(camera.position);
       const pres = s > 2.25; lac.visible = pres; papier.visible = pres && nbMissions > 0; foret.visible = s > 0.5;
-      if (pres) { const base = points.length - nbMissions; lanternes.forEach((l, i) => { const v = feux.getX(i) + ((D.missions[i] ? 1 : 0.0) - feux.getX(i)) * k; feux.setX(i, v); allume.setX(base + i, v); Q.setFromEuler(R.set(Math.sin(U.uT.value * 0.7 + l.phase) * 0.05, l.phase + U.uT.value * 0.05, Math.cos(U.uT.value * 0.6 + l.phase) * 0.05)); papier.setMatrixAt(i, M.compose(lieu.set(l.x, Math.sin(U.uT.value * 0.8 + l.x) * 0.05 + 0.02, l.z), Q, un)); }); feux.needsUpdate = allume.needsUpdate = papier.instanceMatrix.needsUpdate = true; }
+      if (pres) { const base = points.length - nbMissions; lanternes.forEach((l, i) => { const v = feux.getX(i) + ((D.missions[i] ? 1 : 0.0) - feux.getX(i)) * k; feux.setX(i, v); allume.setX(base + i, v); Q.setFromEuler(R.set(Math.sin(U.uT.value * 0.7 + l.phase) * 0.05, l.phase + U.uT.value * 0.05, Math.cos(U.uT.value * 0.6 + l.phase) * 0.05)); papier.setMatrixAt(i, M.compose(lieu.set(l.x, Math.sin(U.uT.value * 0.8 + l.x) * 0.05 + 0.02 + (moment === 2 ? U.uMoment.value * 1.5 * passage(0, 6, U.uOnde.value - Math.hypot(l.x + 2.5, (l.z + 178) * 0.8)) : 0), l.z), Q, un)); }); feux.needsUpdate = allume.needsUpdate = papier.instanceMatrix.needsUpdate = true; }
       rendu.render(scene, camera);
       // Sur une machine qui peine, on baisse la finesse plutôt que la fluidité.
       lenteur += (Math.min(80, ecart) - lenteur) * 0.03; if (lenteur > 24 && rendu.getPixelRatio() > 0.56 && now - baisse > 1500) { baisse = now; lenteur = 16; rendu.setPixelRatio(Math.max(0.55, rendu.getPixelRatio() * 0.8)); cadrer(); }
