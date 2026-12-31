@@ -39,17 +39,17 @@ export default function Agent() {
   const fermer = useCallback(() => { setOuvert(false); bouton.current?.focus(); }, []);
   useEffect(() => { if (!ouvert) return; const f = (e: KeyboardEvent) => { if (e.key === "Escape") fermer(); }; window.addEventListener("keydown", f); return () => window.removeEventListener("keydown", f); }, [ouvert, fermer]);
   useEffect(() => { fil.current?.scrollTo({ top: fil.current.scrollHeight, behavior: "smooth" }); }, [tours]);
-  useEffect(() => { const c = champ.current; if (c) { c.style.height = "auto"; c.style.height = `${Math.min(180, c.scrollHeight)}px`; } }, [texte, ouvert]);
+  useEffect(() => { const c = champ.current; if (c) { c.style.height = "auto"; c.style.height = `${Math.min(180, c.scrollHeight)}px`; c.style.overflowY = c.scrollHeight > 180 ? "auto" : "hidden"; } }, [texte, ouvert]);
 
   async function envoyer(e?: React.FormEvent) {
     e?.preventDefault(); const t = texte.trim(); if (!t || occupe) return; setOccupe(true);
     try {
       if (!ctx.current || panne) await reveiller(); else await pret.current;
-      const dernier = tours.at(-1), c = ctx.current!;
+      const dernier = tours.filter((x) => x.lot.length).at(-1), c = ctx.current!;
       // Le lot encore à l'écran passe avant le dernier fil validé.
       const contexte: Contexte = dernier?.etat === "attente" && dernier.lot.length ? { ...c, fil: { propositions: dernier.lot, valide: false, crees: {} } } : c;
       const l = cerveau.current!.comprendre(t, contexte), id = ++numero.current;
-      setTours((s) => [...s.map((x) => (x.etat === "attente" && (l.remplace || l.propositions.length) ? { ...x, etat: "remplace" as const } : x)), { id, moi: t, lui: l.reponse, lot: l.propositions, etat: "attente" }]); setTexte("");
+      setTours((s) => [...s.map((x) => (l.remplace && x.id === dernier?.id ? { ...x, etat: "remplace" as const } : x)), { id, moi: t, lui: l.reponse, lot: l.propositions, etat: "attente" }]); setTexte("");
     } catch { setPanne("Je n’arrive pas à lire tes données. Vérifie ta connexion, puis renvoie ton message."); } finally { setOccupe(false); champ.current?.focus(); }
   }
   const changer = (tour: number, cle: string, champs: Partial<Proposition>) => setTours((s) => s.map((x) => (x.id === tour ? { ...x, lot: x.lot.map((p) => (p.cle === cle ? { ...p, ...champs } : p)) } : x)));
