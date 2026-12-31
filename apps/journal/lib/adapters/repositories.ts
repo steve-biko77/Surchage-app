@@ -243,6 +243,15 @@ export const tachesRepository = {
   async toutes() {
     return db.select().from(taches);
   },
+  async parId(id: string) {
+    const [row] = await db.select().from(taches).where(eq(taches.id, id));
+    return row ?? null;
+  },
+  /** Un nouveau moment remet le rappel à zéro : il doit pouvoir repartir. */
+  async deplacer(id: string, date: string, heure: string | null) {
+    const [row] = await db.update(taches).set({ date, heure, rappelEnvoyeA: null }).where(eq(taches.id, id)).returning();
+    return row ?? null;
+  },
   async parDate(date: string) {
     return db.select().from(taches).where(eq(taches.date, date));
   },

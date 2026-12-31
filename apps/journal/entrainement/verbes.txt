@@ -1,0 +1,142 @@
+appeler|appele|appelle|appelle|la banque;le dentiste;maman;papa;mon frère;la mairie;le plombier;Julie;le garage;l'assurance;mon patron;le propriétaire;ma grand-mère;la crèche;Karim;le service client
+rappeler|rappele|rappelle|rappelle|le notaire;Thomas;la clinique;mon oncle;l'agence
+envoyer|envoye|envoie|envoie|le mail;mon cv;la facture;le colis;les documents;un message à Paul;le devis;ma candidature;les photos;le contrat;la lettre de motivation
+payer|paye|paye|paye|le loyer;la facture;l'électricité;l'amende;la cantine;mes impôts;l'abonnement;le garagiste
+acheter|achete|achète|achète|du pain;du lait;un cadeau;des piles;le cadeau de Léa;des chaussures;un billet de train;des fleurs;de la peinture;une lampe;des croquettes;du café;un nouveau chargeur
+commander|commande|commande|commande|un gâteau;les livres;une pizza;le matériel;des lunettes;un taxi
+ranger|range|range|range|ma chambre;le bureau;le garage;mes papiers;la cuisine;le placard;mes vêtements;l'appart
+nettoyer|nettoye|nettoie|nettoie|la voiture;la salle de bain;le frigo;les vitres;le four;la terrasse
+laver|lave|lave|lave|le linge;la voiture;le chien;les draps;le sol
+faire|fait|fais|fasse|les courses;le ménage;la vaisselle;la lessive;mon lit;mes devoirs;ma séance de sport;du sport;mes étirements;la cuisine;une sauvegarde;les comptes;mes exercices;20 pompes;du yoga;le plein;ma valise;les papiers;un gâteau;une balade;mon budget;ma musculation;le tri;ma déclaration
+finir|fini|finis|finisse|mon rapport;le livre;le chapitre 3;la présentation;le projet;mon dossier;le module de sport;la maquette;l'exercice;mon mémoire
+terminer|termine|termine|termine|le dossier;le site;la lecture;le montage;l'article;la mise en page
+commencer|commence|commence|commence|le nouveau livre;le chapitre 2;mon mémoire;la formation;le projet;le tri des photos
+lire|lu|lis|lise|20 pages;un chapitre;le contrat;un article;mon livre;10 pages;la notice;le journal
+écrire|écrit|écris|écrive|à Julie;une lettre;mon article;le compte rendu;dans mon journal;une page;le discours;le scénario
+réviser|révisé|révise|révise|mes maths;la physique;l'anglais;l'examen;le code de la route;mes cours;le partiel;l'histoire;mes verbes
+étudier|étudié|étudie|étudie|la chimie;le droit;mes cours;le chapitre 4
+préparer|préparé|prépare|prépare|le repas;l'entretien;ma valise;la réunion;mon sac;l'exposé;le petit déjeuner;le voyage;les affaires du petit;la présentation
+passer|passé|passe|passe|l'aspirateur;à la poste;à la pharmacie;à la banque;chez mamie;chez le coiffeur;à la mairie;le balai;voir papi;au garage
+aller|allé|vais|aille|à la salle;à la poste;chez le médecin;à la piscine;au marché;à la bibliothèque;chez le dentiste;courir;au sport;chercher le colis
+prendre|pris|prends|prenne|rendez-vous chez le médecin;mes vitamines;mon traitement;rdv chez le dentiste;les billets;mes médicaments;une douche froide;mon rdv à la préfecture
+récupérer|récupéré|récupère|récupère|le colis;les clés;la voiture;les enfants;mon diplôme;le pressing
+rendre|rendu|rends|rende|le dossier;les livres;mon devoir;les clés;le devoir de maths;la perceuse au voisin
+répondre|répondu|réponds|réponde|au mail de Paul;à Sophie;au client;à l'invitation;aux messages
+réparer|réparé|répare|répare|le vélo;la fuite;l'étagère;mon téléphone;la porte;l'ordi
+changer|changé|change|change|l'ampoule;les draps;les pneus;le mot de passe;la litière;le filtre
+vérifier|vérifié|vérifie|vérifie|les freins;le compte;les horaires;la pression des pneus;mes mails;le devis
+sortir|sorti|sors|sorte|les poubelles;le chien;la poubelle;marcher
+arroser|arrosé|arrose|arrose|les plantes;le jardin;le basilic
+imprimer|imprimé|imprime|imprime|les billets;le dossier;l'attestation;les photos
+renouveler|renouvelé|renouvelle|renouvelle|mon passeport;ma carte d'identité;l'abonnement;l'ordonnance;mon titre de transport
+résilier|résilié|résilie|résilie|internet;l'abonnement;la salle de sport;le forfait
+réserver|réservé|réserve|réserve|l'hôtel;le restaurant;le train;une table;les vacances;un court de tennis
+organiser|organisé|organise|organise|l'anniversaire;la soirée;mes dossiers;le week-end;la réunion
+déposer|déposé|dépose|dépose|le chèque;les enfants;le dossier;la voiture au garage;le linge
+travailler sur|travaillé sur|travaille sur|travaille sur|le projet;mon site;mon portfolio;la présentation;le mémoire
+bosser sur|bossé sur|bosse sur|bosse sur|mon projet;le site;ma soutenance;mon cv;l'appli
+avancer sur|avancé sur|avance sur|avance sur|mon projet;le mémoire;le site;le dossier
+coder|codé|code|code|la page d'accueil;une fonctionnalité;le menu;mon site
+corriger|corrigé|corrige|corrige|le bug;les copies;le texte;mon cv
+publier|publié|publie|publie|la vidéo;un article;l'annonce;le post
+tourner|tourné|tourne|tourne|la vidéo;une scène
+monter|monté|monte|monte|la vidéo;le meuble;l'étagère
+cuisiner|cuisiné|cuisine|cuisine|pour la semaine;le repas;un plat;des légumes
+manger|mangé|mange|mange|un fruit;des légumes;sainement
+boire|bu|bois|boive|2 litres d'eau;de l'eau;un grand verre d'eau;moins de café
+méditer|médité|médite|médite|;10 minutes;15 min
+courir|couru|cours|coure|;5 km;10 km;30 minutes;au parc
+marcher|marché|marche|marche|;30 minutes;5 km;au parc
+nager|nagé|nage|nage|;1 km;45 minutes
+dormir|dormi|dors|dorme|8 heures;plus tôt
+s'entraîner|entraîné|m'entraîne|m'entraîne|;au basket;au piano;30 minutes
+jouer|joué|joue|joue|au foot;du piano;de la guitare;au tennis;aux échecs
+pratiquer|pratiqué|pratique|pratique|mon anglais;la guitare;le dessin
+dessiner|dessiné|dessine|dessine|;un croquis;30 minutes
+regarder|regardé|regarde|regarde|le cours en ligne;un tuto;la formation;les offres de stage;les annonces
+chercher|cherché|cherche|cherche|un stage;un appart;un cadeau;un job;une idée de cadeau;les horaires;les enfants à l'école
+postuler à|postulé à|postule à|postule à|3 offres;l'annonce;un job;la formation
+relancer|relancé|relance|relance|le client;le recruteur;l'assurance;l'école;mon prof
+contacter|contacté|contacte|contacte|le propriétaire;l'école;le support;le client;l'avocat
+voir|vu|vois|voie|le médecin;ma grand-mère;mon conseiller;le banquier;Sarah
+signer|signé|signe|signe|le contrat;le bail;les papiers
+remplir|rempli|remplis|remplisse|le formulaire;le dossier;la déclaration;le frigo
+déclarer|déclaré|déclare|déclare|mes impôts;mes revenus;le sinistre
+trier|trié|trie|trie|mes photos;mes mails;les vêtements;mes papiers
+sauvegarder|sauvegardé|sauvegarde|sauvegarde|mes photos;l'ordi;mes fichiers
+installer|installé|installe|installe|le logiciel;l'imprimante;la mise à jour;les rideaux
+repasser|repassé|repasse|repasse|ma chemise;le linge
+vider|vidé|vide|vide|le lave-vaisselle;la poubelle;la boîte mail;le grenier
+plier|plié|plie|plie|le linge;mes affaires
+repeindre|repeint|repeins|repeigne|la chambre;le mur;les volets
+vendre|vendu|vends|vende|mon vélo;la voiture;mes vieux livres;l'ancien téléphone
+apporter|apporté|apporte|apporte|le dossier;un dessert;les papiers à l'école
+emballer|emballé|emballe|emballe|le cadeau;les cartons
+planifier|planifié|planifie|planifie|ma semaine;les repas;les vacances
+noter|noté|note|note|mes dépenses;mes idées;3 gratitudes
+épargner|épargné|épargne|épargne|50 euros;100 euros
+virer|viré|vire|vire|50 euros sur le livret;l'argent à Tom
+m'inscrire|inscrit|m'inscris|m'inscrive|à l'auto-école;au concours;à la salle;à la fac;au cours de yoga
+me documenter sur|documenté sur|me documente sur|me documente sur|le piano;la bourse;le voyage;les bourses d'études
+m'occuper|occupé|m'occupe|m'occupe|du jardin;du dossier;de la voiture;du chat;des papiers
+me renseigner|renseigné|me renseigne|me renseigne|sur le prêt;pour le visa;sur la formation
+m'attaquer|attaqué|m'attaque|m'attaque|à la physique;au ménage;au dossier;aux cartons
+me lever|levé|me lève|me lève|à 6h;tôt;plus tôt
+me coucher|couché|me couche|me couche|avant 23h;tôt;plus tôt
+tondre|tondu|tonds|tonde|la pelouse
+accompagner|accompagné|accompagne|accompagne|mamie à l'hôpital;ma mère;les enfants
+négocier|négocié|négocie|négocie|mon salaire;le prix
+analyser|analysé|analyse|analyse|mes trades;le marché;les résultats
+investir|investi|investis|investisse|100 euros;en bourse
+tester|testé|teste|teste|l'appli;la nouvelle version;la recette
+donner|donné|donne|donne|à manger au chat;des nouvelles à mamie;les clés au voisin;mon sang;les vieux habits;mon préavis
+nourrir|nourri|nourris|nourrisse|le chat;le chien;les poissons
+passer|passé|passe|passe|un coup de fil à mon oncle;un coup de fil à la banque;un coup de balai;un appel au client;une commande;le test
+mettre|mis|mets|mette|à jour mon cv;à jour le site;la table;de l'argent de côté;le linge à sécher;une annonce;en vente le canapé
+monter|monté|monte|monte|le lit;l'armoire;le dossier
+créer|créé|crée|crée|un compte;une affiche;le logo;une page;un tableau
+ouvrir|ouvert|ouvre|ouvre|un compte;le courrier;un livret
+fermer|fermé|ferme|ferme|mon ancien compte;les volets
+porter|porté|porte|porte|les cartons;le colis à la poste;plainte
+ramener|ramené|ramène|ramène|les livres;la voiture;les enfants
+déménager|déménagé|déménage|déménage|les cartons;le bureau
+peindre|peint|peins|peigne|le mur;la porte;un tableau
+couper|coupé|coupe|coupe|la haie;mes cheveux;le bois
+planter|planté|plante|plante|les tomates;des fleurs;un arbre
+brosser|brossé|brosse|brosse|le chat;le chien
+promener|promené|promène|promène|le chien;le bébé
+télécharger|téléchargé|télécharge|télécharge|l'attestation;le relevé;les cours
+scanner|scanné|scanne|scanne|les papiers;le contrat;ma carte
+rédiger|rédigé|rédige|rédige|le compte rendu;la lettre;mon rapport;l'annonce
+relire|relu|relis|relise|mon mémoire;le contrat;mes notes
+traduire|traduit|traduis|traduise|le texte;le cv
+résoudre|résolu|résous|résolve|le problème;le bug
+calculer|calculé|calcule|calcule|mes impôts;le budget;ma moyenne
+comparer|comparé|compare|compare|les assurances;les forfaits;les prix
+choisir|choisi|choisis|choisisse|un cadeau;la peinture;une mutuelle;mes options
+annuler|annulé|annule|annule|le rdv;l'abonnement;la réservation
+confirmer|confirmé|confirme|confirme|le rdv;la réservation;ma présence
+valider|validé|valide|valide|le devis;mon inscription;ma candidature
+demander|demandé|demande|demande|un devis;une attestation;mes congés;un rendez-vous;une augmentation
+prévenir|prévenu|préviens|prévienne|le propriétaire;mon chef;l'école;Paul
+inviter|invité|invite|invite|les voisins;Sarah;la famille
+souhaiter|souhaité|souhaite|souhaite|l'anniversaire de Tom;la bonne année à mamie
+aider|aidé|aide|aide|mon frère;ma mère à déménager;Paul
+garder|gardé|garde|garde|mon neveu;le chien
+emmener|emmené|emmène|emmène|le chat chez le véto;les enfants au parc;la voiture au contrôle
+recevoir|reçu|reçois|reçoive|le colis;le plombier;le paiement
+racheter|racheté|rachète|rachète|du café;des piles;du papier
+retirer|retiré|retire|retire|de l'argent;le colis;ma carte
+tailler|taillé|taille|taille|la haie;les rosiers
+coudre|cousu|couds|couse|le bouton;le rideau
+enregistrer|enregistré|enregistre|enregistre|l'épisode;la voix off;la démo
+filmer|filmé|filme|filme|la recette;l'intro
+composer|composé|compose|compose|une chanson;un morceau
+répéter|répété|répète|répète|ma présentation;le morceau;mon texte
+apprendre|appris|apprends|apprenne|mon texte;ma leçon;mes tables;mes verbes irréguliers;le chapitre 2;ma poésie
+réussir|réussi|réussis|réussisse|mon oral;mon test
+jeter|jeté|jette|jette|les cartons;les vieux papiers
+dépoussiérer|dépoussiéré|dépoussière|dépoussière|les étagères;le salon
+désherber|désherbé|désherbe|désherbe|le potager;l'allée
+bricoler|bricolé|bricole|bricole|;dans le garage
+rénover|rénové|rénove|rénove|la salle de bain;le parquet

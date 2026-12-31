@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { showToast } from "@/lib/toast";
+import { ouvrirAgent } from "./agent/ouvrir";
 import { ProgressRing } from "./charts";
 import Segmented from "./Segmented";
 import DependancesEditor, { type OptionDependance } from "./DependancesEditor";
@@ -376,6 +377,7 @@ export default function JourClient({
                 onChange={(e) => onNoteChange(e.target.value)}
                 onBlur={onNoteBlur}
               />
+              <button type="button" className="agent-lien" style={{ marginTop: 10 }} disabled={!note.trim()} onClick={() => ouvrirAgent(note.trim())}>Trouver les tâches</button>
             </section>
           )}
 

@@ -1,4 +1,4 @@
-import { pgTable, text, real, integer, boolean, timestamp, uuid, primaryKey, type AnyPgColumn } from "drizzle-orm/pg-core";
+import { pgTable, text, real, integer, boolean, timestamp, uuid, primaryKey, type AnyPgColumn, jsonb } from "drizzle-orm/pg-core";
 
 // Schema de persistance du module Journal (adapter Postgres, base Neon distincte de Sport).
 
@@ -167,6 +167,22 @@ export const idees = pgTable("idees", {
   texte: text("texte").notNull(),
   lanceeLe: text("lancee_le"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Le fil validé avec l'acolyte : de quoi comprendre « plutôt demain » sur un autre appareil. */
+export const agentEchanges = pgTable("agent_echanges", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  texte: text("texte").notNull(),
+  propositions: jsonb("propositions").notNull(),
+  crees: jsonb("crees").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** « Cette phrase-là, pour moi, c'est une routine » : une correction retenue. */
+export const agentAppris = pgTable("agent_appris", {
+  cle: text("cle").primaryKey(),
+  genre: text("genre").notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

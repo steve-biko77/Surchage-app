@@ -26,6 +26,7 @@ import { Acolyte } from "@/components/rituel/Acolyte";
 import LobbyMissionList from "@/components/LobbyMissionList";
 import LobbySkillTree from "@/components/LobbySkillTree";
 import LobbyWorld from "@/components/LobbyWorld";
+import BoutonAgent from "@/components/agent/BoutonAgent";
 import LobbyJourney from "@/components/LobbyJourney";
 import { DisciplineGlyph, disciplineColor } from "@/components/DisciplineGlyph";
 import { dependancesRepository } from "@/lib/adapters/dependances";
@@ -377,7 +378,7 @@ export default async function LobbyPage() {
           <section className="lobby-panel lobby-guide-panel">
             <div className="lobby-panel-heading"><div><span className="lobby-overline">TON ACOLYTE</span><h2>À tes côtés</h2></div><span className="lobby-guide-status"><i /> présent</span></div>
             <div className="lobby-guide-row"><Acolyte taille={84} humeur={taches.length > 0 && !prochaineTache ? "complet" : "attente"} couleurs={branchesCompetences.map((b) => (b.validee ? disciplineColor(b.couleur) : null))} /><div className="lobby-guide-message">{messageGuide}</div></div>
-            <div className="lobby-guide-actions"><Link href={prochaineTache ? "/jour" : "/objectifs"}>{prochaineTache ? "Voir cette mission" : "Explorer mes objectifs"} <span aria-hidden="true">→</span></Link><small>Guide déterministe · ses suggestions viennent de tes données</small></div>
+            <div className="lobby-guide-actions"><Link href={prochaineTache ? "/jour" : "/objectifs"}>{prochaineTache ? "Voir cette mission" : "Explorer mes objectifs"} <span aria-hidden="true">→</span></Link><BoutonAgent className="agent-lien">Lui parler</BoutonAgent></div>
           </section>
 
           <details id="lobby-agenda" className="lobby-panel lobby-secondary-details">

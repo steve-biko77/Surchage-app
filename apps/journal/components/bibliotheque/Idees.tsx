@@ -5,6 +5,7 @@ import { ArrowRight, Check, Pencil, Trash2 } from "lucide-react";
 import type { IdeeNote } from "@/lib/domain/bibliotheque";
 import { titreIdee } from "@/lib/domain/idees";
 import { showToast } from "@/lib/toast";
+import { ouvrirAgent } from "../agent/ouvrir";
 
 async function appel(url: string, method: string, corps?: unknown) {
   const r = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: corps ? JSON.stringify(corps) : undefined });
@@ -45,7 +46,7 @@ export default function Idees({ idees, aujourdHui }: { idees: IdeeNote[]; aujour
       <form className="idees-saisie" onSubmit={garder}>
         <textarea ref={champ} value={texte} rows={3} maxLength={4000} onChange={(e) => setTexte(e.target.value)} placeholder="Une idée, avant qu’elle ne s’envole" aria-label="Nouvelle idée"
           onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) void garder(); }} />
-        <div><small>La première ligne sert de titre.</small><button className="btn btn-primary" disabled={!texte.trim() || envoi}>{envoi ? "Un instant…" : "Garder l’idée"}</button></div>
+        <div><small>La première ligne sert de titre.</small><button type="button" className="agent-lien" disabled={!texte.trim()} onClick={() => ouvrirAgent(texte.trim())}>Trouver les tâches</button><button className="btn btn-primary" disabled={!texte.trim() || envoi}>{envoi ? "Un instant…" : "Garder l’idée"}</button></div>
       </form>
       {!idees.length && <p className="idees-vide"><b>Aucune idée pour l’instant.</b> Écris-en une au-dessus. Elle rejoint le livre orange de ta bibliothèque, et tu pourras en faire une tâche quand tu voudras.</p>}
       <ul className="idees-liste">

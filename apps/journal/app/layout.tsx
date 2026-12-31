@@ -6,6 +6,8 @@ import "./ame.css";
 import "./bibliotheque.css";
 import "./rapport.css";
 import "./ouverture.css";
+import "./agent.css";
+import Agent from "@/components/agent/Agent";
 import { Sidebar, MobileBar } from "@/components/Nav";
 import ToastHost from "@/components/ToastHost";
 import AppNotices from "@/components/AppNotices";
@@ -78,6 +80,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </div>
         <MobileBar />
         <ToastHost />
+        <Agent />
         <ImpressionPage />
       </body>
     </html>

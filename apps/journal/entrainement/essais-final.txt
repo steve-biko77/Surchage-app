@@ -1,0 +1,30 @@
+slt jai recu mon colis et jai rappeler le medcin | F colis ; F medcin
+faudrai que je menvoi le dossier a lecole avant jeudi | T dossier
+ce matin levé a 7h jai mediter puis jai fait du piano | F mediter ; F piano
+jaimerai bien savoir jouer aux echecs | P echecs
+demain matin sport puis reunion a 11h | T sport ; T reunion
+jai pas encore envoyer mon cv | -
+faire mes abdos 2 fois par semaine | R abdos
+ah oui et je dois racheter du cafe | T cafe
+j'ai avancé sur l'appli, corrigé deux bugs et répondu à Karim | F appli ; F bugs ; F karim
+nan mets le samedi | corrige
+finalement laisse tomber la derniere | retire
+ya quoi de prevu demain | question
+je veux monter ma boite de livraison | P boite
+passer un coup de fil a mon oncle dimanche apres midi | T oncle
+jai rater le train et jai marcher 1h du coup | F marcher
+idee de cadeau : un album photo pour ma mere | I album
+bon jvais dormir bonne nuit | rien
+il faut que jimprime mon billet et que je prepare mon sac pour samedi | T billet ; T sac
+j'ai payé edf et la cantine | F edf
+lundi rdv banque 10h, mardi ostéo 18h | T banque ; T osteo
+appeler lucas chaque dimanche a 19h | R lucas
+jai reussi a finir mon expose de geo | F expose
+je dois maméliorer en maths | P maths
+la lessive c'est fait et le frigo aussi | F lessive ; F frigo
+journée de merde franchement | rien
+rappeler le notaire dans 3 jours | T notaire
+commencer a chercher un stage pour cet ete | T stage
+jai donné a manger au chat et sorti les poubelles | F chat ; F poubelles
+mets un rappel pour le renouvellement de ma carte vitale le 5 fevrier | T vitale
+je me suis remis au dessin ce soir ca fait du bien | F dessin

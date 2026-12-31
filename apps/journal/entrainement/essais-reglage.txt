@@ -1,0 +1,60 @@
+je dois apprendre le piano | P piano
+j'aimerais bien apprendre l'espagnol cette année | P espagnol
+sport tous les lundis et jeudis à 18h | R sport
+aujourd'hui j'ai couru et j'ai appelé la banque | F couru ; F banque
+il faut que j'appelle le dentiste demain | T dentiste
+demain faut que je passe à la poste et que j'achète du pain | T poste ; T pain
+rdv coiffeur vendredi 14h | T coiffeur
+jai fini mon rapport ce matin | F rapport
+méditer 10 min chaque matin | R mediter
+je veux passer le permis moto | P permis
+acheter du lait, appeler maman, ranger le bureau | T lait ; T maman ; T bureau
+ce matin j'ai fait ma séance de sport, ensuite j'ai mangé avec Paul et j'ai envoyé le mail à mon prof | F sport ; F mail
+j'ai pas eu le temps d'appeler la banque | -
+non plutôt demain | corrige
+mets la à 18h | corrige
+enlève la dernière | retire
+qu'est ce que j'ai à faire aujourd'hui | question
+salut | rien
+je suis crevé aujourd'hui | rien
+idée : une appli pour apprendre les échecs | I appli
+faut payer le loyer avant vendredi | T loyer
+lire 20 pages tous les soirs | R lire
+jdois rendre le dossier lundi | T dossier
+g fait la vaisselle et jai sorti le chien | F vaisselle ; F chien
+j'ai révisé mes maths pendant 2h, demain je dois m'attaquer à la physique | F maths ; T physique
+en fait tous les mardis | corrige
+rappelle moi d'arroser les plantes dimanche | T plantes
+prendre rendez-vous chez le médecin | T medecin
+je voudrais me mettre à la course à pied | P course
+hier j'ai terminé le livre de Zola | F livre
+payer l'électricité et résilier internet la semaine prochaine | T electricite ; T internet
+boire de l'eau tous les jours | R eau
+j'ai passé une super journée avec mes parents | rien
+je me suis levé tôt et j'ai fait mon lit | F lit
+est ce que j'ai fait mon sport | question
+apprendre à cuisiner | P cuisiner
+faire les courses samedi matin | T courses
+j'ai acheté le cadeau de Léa, il me reste à l'emballer | F cadeau ; T emballer
+aller à la salle 3 fois par semaine | R salle
+supprime la tâche du piano | retire
+j'ai réparé le vélo | F velo
+et aussi appeler la mairie | T mairie
+préparer l'entretien de mardi | T entretien
+j'ai enfin envoyé mon cv | F cv
+je pense à lancer une chaîne youtube un jour | I youtube
+faudrait que je répare la fuite | T fuite
+tous les dimanches appeler ma grand mère | R mere
+nettoyer la voiture | T voiture
+j'ai travaillé sur le projet surchage toute l'après midi | F projet
+bof journée, il a plu et j'ai rien fait | rien
+finir le chapitre 3 pour jeudi | T chapitre
+révision anglais lundi mercredi vendredi 17h | R anglais
+Marc a appelé la banque | rien
+j'ai médité et j'ai lu 10 pages | F medite ; F lu
+je veux perdre 5 kilos | P kilos
+c'est bon pour la banque | F banque
+j'ai oublié de payer la facture | T facture
+sortir les poubelles ce soir | T poubelles
+prendre mes vitamines le matin tous les jours | R vitamines
+merci | rien

@@ -1,0 +1,50 @@
+faut que je me remette à la guitare | P guitare
+jai appele le plombier et jai recu le colis | F plombier ; F colis
+demain 9h réunion avec l'équipe | T reunion
+j'aimerai savoir coder en python | P python
+ce soir je dois préparer mon sac et repasser ma chemise | T sac ; T chemise
+yoga chaque mercredi soir | R yoga
+bonjour toi | rien
+j'ai mangé une pizza c'était trop bon | rien
+la tâche de la banque c'est fait | F banque
+plutôt vendredi à 10h | corrige
+annule ça | retire
+il me reste quoi à faire ? | question
+renouveler mon passeport avant le 15 janvier | T passeport
+j'ai couru 5 km ce matin et après j'ai bossé sur mon mémoire | F couru ; F memoire
+je n'ai pas fait le ménage | -
+étirements tous les matins à 7h | R etirement
+acheter des piles, changer l'ampoule | T piles ; T ampoule
+une idée comme ça : organiser un voyage au Japon | I japon
+faut que j'écrive à Julie | T julie
+j'ai rangé ma chambre, demain je fais la cuisine | F chambre ; T cuisine
+je dois m'inscrire à l'auto école | T ecole
+je veux apprendre à nager | P nager
+relancer le client mardi matin | T client
+prendre mon traitement tous les soirs à 21h | R traitement
+ma soeur a eu son bac | rien
+déclarer mes impôts | T impots
+jai vidé le lave vaisselle, passé l'aspirateur et fait une lessive | F lave ; F aspirateur ; F lessive
+finalement tous les soirs | corrige
+c'est fait pour le dentiste | F dentiste
+dimanche on va chez mamie, faut acheter des fleurs | T fleurs
+faire 20 pompes tous les jours | R pompes
+mon train est à 8h demain | rien
+j'ai payé le loyer hier | F loyer
+je dois envoyer la facture au client et imprimer les billets | T facture ; T billets
+je dors mal en ce moment | rien
+apprendre le japonais en un an | P japonais
+retire la première | retire
+j'ai pas réussi à finir le rapport | -
+vérifier les freins de la voiture samedi | T freins
+réviser le code de la route tous les jours 30 min | R code
+sauvegarder mes photos | T photos
+j'ai commencé le livre de cuisine et j'ai appelé Sarah | F livre ; F sarah
+je veux arrêter de fumer | P fumer
+aujourdhui jai trop procrastiné mais jai quand meme fait mes devoirs | F devoirs
+commander un gateau pour samedi | T gateau
+est ce que j'ai quelque chose demain | question
+ok super | rien
+vaccin du chat jeudi 16h30 | T vaccin
+j'ai bu 2 litres d'eau et j'ai fait mon trading | F eau ; F trading
+passer voir papi ce week-end | T papi
